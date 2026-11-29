@@ -15,6 +15,9 @@ body {
    ne skálázza át a body rögzített (background-attachment: fixed) színátmenetét – e nélkül "beugrik" a háttér. */
 html {
     scrollbar-gutter: stable;
+    /* Android Chrome alapból egy kék négyzetet tesz minden megérintett gombra/linkre – ezt kapcsoljuk ki.
+       Öröklődik, ezért elég a html-en; a gombjainknak saját lenyomás-visszajelzésük van. */
+    -webkit-tap-highlight-color: transparent;
 }
 
 body {
