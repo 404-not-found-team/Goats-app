@@ -181,66 +181,30 @@ export async function toltsReszleteket(kontener, adosId, hitelezoId) {
   kontener.appendChild(elozmenyBlokk);
 }
 
-// ---------- Egyenlítés megerősítő modal ----------
-
-function bizonyosodjModalRol() {
-  if (document.getElementById('tartozas-egyenlites-modal')) return;
-
-  document.body.insertAdjacentHTML('beforeend', `
-    <div id="tartozas-egyenlites-modal" class="sm-overlay" role="dialog" aria-modal="true" aria-labelledby="tartozas-egyenlites-title" hidden>
-      <div class="sm-card tartozas-egyenlites-kartya">
-        <div class="sm-header">
-          <h3 id="tartozas-egyenlites-title">${tr('settle_debts', 'Tartozások egyenlítése')}</h3>
-          <button aria-label="${tr('close', 'Bezárás')}" id="tartozas-egyenlites-close-btn" class="sm-close-btn" type="button">&times;</button>
-        </div>
-        <div class="sm-body">
-          <p id="tartozas-egyenlites-elotte" class="tartozas-egyenlites-sor"></p>
-          <p id="tartozas-egyenlites-utana" class="tartozas-egyenlites-sor"></p>
-        </div>
-        <div class="sm-footer">
-          <button id="tartozas-egyenlites-ok-btn" class="sm-btn sm-btn-save sm-btn-lg" type="button">${tr('settle', 'Egyenlítés')}</button>
-        </div>
-      </div>
-    </div>
-  `);
-
-  const modal = document.getElementById('tartozas-egyenlites-modal');
-  const zar = () => { modal.hidden = true; };
-  document.getElementById('tartozas-egyenlites-close-btn').addEventListener('click', zar);
-  modal.addEventListener('click', (e) => { if (e.target === modal) zar(); });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !modal.hidden) zar();
-  });
-}
+// ---------- Egyenlítés megerősítése ----------
+// A közös megerősítő ablakkal (js/segedek/ablakok.js): cím, alatta a két "előtte → utána" sor,
+// gombok: Egyenlítés / Mégse.
 
 // a és b: a két érintett fél (nem kell, hogy a megnyitó felhasználó valamelyikük legyen –
 // a tartozások ma is mindenki-mindenkiét-kezeli modellt követnek, bárki csoporttag egyenlíthet).
-export function nyitEgyenlitesModal({ aId, aNev, bId, bNev, aTartozikBnek, bTartozikAnak, beszamithato }) {
-  bizonyosodjModalRol();
-  const modal = document.getElementById('tartozas-egyenlites-modal');
-
+export async function nyitEgyenlitesModal({ aId, aNev, bId, bNev, aTartozikBnek, bTartozikAnak, beszamithato }) {
   const utanaA = Math.max(aTartozikBnek - beszamithato, 0);
   const utanaB = Math.max(bTartozikAnak - beszamithato, 0);
+  const szoveg = [
+    tr('debt_of_change', '{name} tartozása: {from} => {to}.', { name: aNev, from: fmt(aTartozikBnek), to: fmt(utanaA) }),
+    tr('debt_of_change', '{name} tartozása: {from} => {to}.', { name: bNev, from: fmt(bTartozikAnak), to: fmt(utanaB) }),
+  ].join('\n');
 
-  document.getElementById('tartozas-egyenlites-elotte').textContent =
-    tr('debt_of_change', '{name} tartozása: {from} => {to}.', { name: aNev, from: fmt(aTartozikBnek), to: fmt(utanaA) });
-  document.getElementById('tartozas-egyenlites-utana').textContent =
-    tr('debt_of_change', '{name} tartozása: {from} => {to}.', { name: bNev, from: fmt(bTartozikAnak), to: fmt(utanaB) });
-
-  const okBtn = document.getElementById('tartozas-egyenlites-ok-btn');
-  const ujOkBtn = okBtn.cloneNode(true); // az előző megnyitás kattintás-figyelőjének eltávolítása
-  okBtn.replaceWith(ujOkBtn);
-  ujOkBtn.addEventListener('click', async () => {
-    ujOkBtn.disabled = true;
-    const hiba = await tartozasokEgyenlitese(aId, bId);
-    ujOkBtn.disabled = false;
-    if (hiba) {
-      goatsAblak.toast(hiba.message || tr('err_settle', 'Az egyenlítés nem sikerült.'), 'hiba');
-      return;
-    }
-    modal.hidden = true;
-    window.loadTartozasok?.();
+  const igen = await goatsAblak.megerosites(szoveg, {
+    cim: tr('settle_debts', 'Tartozások egyenlítése'),
+    gomb: tr('settle', 'Egyenlítés'),
   });
+  if (!igen) return;
 
-  modal.hidden = false;
+  const hiba = await tartozasokEgyenlitese(aId, bId);
+  if (hiba) {
+    goatsAblak.toast(hiba.message || tr('err_settle', 'Az egyenlítés nem sikerült.'), 'hiba');
+    return;
+  }
+  window.loadTartozasok?.();
 }

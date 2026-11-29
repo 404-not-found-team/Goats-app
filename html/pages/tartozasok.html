@@ -75,58 +75,41 @@
     </section>
 
     <!-- Új tartozás felvétele (a fejléc "Új tartozás" gombjára nyílik) -->
-    <div id="uj-tartozas-modal" class="tartozas-ablak-hatter" hidden>
-        <div class="tartozas-ablak" role="dialog" aria-modal="true" aria-labelledby="uj-tartozas-cim">
-            <h3 id="uj-tartozas-cim" class="tartozas-ablak-cim" data-i18n="new_debt">Új tartozás</h3>
-
-            <div class="input-tartozasok">
-                <div class="floating-group">
-                    <input type="text" id="miertInput" class="floating-input" placeholder=" " />
-                    <label class="floating-label" data-i18n="why">Miért?</label>
-                </div>
-                <div class="floating-group">
-                    <input type="number" min="1" id="mennyiertInput" class="floating-input" placeholder=" " />
-                    <label class="floating-label" data-i18n="how_much">Mennyivel?</label>
-                </div>
-
-                <div class="floating-group custom-dropdown" id="kinekDropdown">
-                    <div class="dropdown-btn" data-katt="toggleKinekDropdown">
-                        <span id="kinekDropdownLabel">&nbsp;</span>
-                    </div>
-                    <label class="floating-label active" data-i18n="who_owes_whom">Kinek tartozik?</label>
-                    <div class="dropdown-content" id="kinekDropdownContent"></div>
-                </div>
-
-                <div class="floating-group custom-dropdown" id="kiTartozikDropdown">
-                    <div class="dropdown-btn" data-katt="toggleDropdown">
-                        <span id="dropdownBtnLabel">&nbsp;</span>
-                    </div>
-                    <label class="floating-label active" data-i18n="who_owes">Ki tartozik?</label>
-                    <div class="dropdown-content" id="dropdownContent"></div>
-                </div>
+    <!-- Új tartozás (a fejléc "Új tartozás" / "+" gombjára nyílik). A közös ablak (css/elemek/ablak.css):
+         telefonon teljes képernyő, gépen középső kártya; felül × · cím · Hozzáad. -->
+    <div id="uj-tartozas-modal" class="ablak-hatter" hidden>
+        <div class="ablak" role="dialog" aria-modal="true" aria-labelledby="uj-tartozas-cim">
+            <div class="ablak-fej">
+                <button type="button" class="ablak-bezar" data-katt="zardUjTartozasModal" aria-label="Bezárás" data-i18n-attr="aria-label:close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+                <h2 id="uj-tartozas-cim" class="ablak-cim" data-i18n="new_debt">Új tartozás</h2>
+                <button type="button" id="tartozasHozzaadGomb" class="ablak-fo" data-katt="addTartozas" data-i18n="add_btn">Hozzáad</button>
             </div>
+            <div class="ablak-torzs">
+                <label class="ablak-osszeg">
+                    <span class="ablak-szakasz" data-i18n="how_much">Mennyivel?</span>
+                    <span class="ablak-osszeg-sor">
+                        <input type="number" min="1" id="mennyiertInput" inputmode="numeric" placeholder="0" />
+                        <span class="ablak-osszeg-egyseg" aria-hidden="true">Ft</span>
+                    </span>
+                </label>
 
-            <div class="kozos-koltseg">
-                <div class="kozos-koltseg-infok">
-                    <fieldset class="elosztas-mod">
-                        <legend data-i18n="shared_expense_distribution">Összeg elosztása</legend>
-                        <label class="kapcsolo-sor">
-                            <input type="radio" name="elosztasMod" value="egyenlo" checked>
-                            <span data-i18n="equal_distribution">Egyenlő elosztás</span>
-                        </label>
-                        <label class="kapcsolo-sor">
-                            <input type="radio" name="elosztasMod" value="egyedi">
-                            <span data-i18n="custom_amounts">Egyedi összegek</span>
-                        </label>
-                    </fieldset>
-                    <p id="elosztasElonezet" class="elosztas-elonezet" aria-live="polite"></p>
+                <div class="ablak-csoport">
+                    <label class="ablak-sor"><span class="ablak-cimke" data-i18n="why">Miért?</span><input type="text" id="miertInput" class="ablak-mezo" autocomplete="off" data-i18n-attr="placeholder:debt_why_placeholder" placeholder="pl. Pizza" /></label>
                 </div>
-                <div id="egyediOsszegek" class="egyedi-osszegek hidden"></div>
-            </div>
 
-            <div class="tartozas-ablak-gombok">
-                <button type="button" class="tartozas-ablak-megse" data-katt="zardUjTartozasModal" data-i18n="cancel">Mégse</button>
-                <button type="button" id="tartozasHozzaadGomb" class="terv-add-btn" data-katt="addTartozas" data-i18n="add_btn">Hozzáad</button>
+                <p id="kinek-cim" class="ablak-szakasz" data-i18n="who_owes_whom">Kinek tartozik?</p>
+                <div id="kinekDropdownContent" class="ablak-csoport" role="radiogroup" aria-labelledby="kinek-cim"></div>
+
+                <p id="ki-tartozik-cim" class="ablak-szakasz" data-i18n="who_owes">Ki tartozik?</p>
+                <div id="dropdownContent" class="ablak-csoport" role="group" aria-labelledby="ki-tartozik-cim"></div>
+
+                <p id="elosztas-cim" class="ablak-szakasz" data-i18n="shared_expense_distribution">Összeg elosztása</p>
+                <div class="ablak-szegmens" role="radiogroup" aria-labelledby="elosztas-cim">
+                    <label><input type="radio" name="elosztasMod" value="egyenlo" checked><span data-i18n="equal_distribution">Egyenlő elosztás</span></label>
+                    <label><input type="radio" name="elosztasMod" value="egyedi"><span data-i18n="custom_amounts">Egyedi összegek</span></label>
+                </div>
+                <p id="elosztasElonezet" class="ablak-megjegyzes" aria-live="polite"></p>
+                <div id="egyediOsszegek" class="ablak-csoport hidden"></div>
             </div>
         </div>
     </div>

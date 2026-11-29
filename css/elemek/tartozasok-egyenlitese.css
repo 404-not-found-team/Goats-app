@@ -189,42 +189,61 @@
     opacity: 0.6;
 }
 
-/* Telefon: a pár-panel alulról felcsúszó lap, mögötte sötétítés (a menüsor fölött, a modalok alatt) */
+/* Telefon: a pár-panel teljes képernyő (a "C" terv, mint a többi ablak): felül sáv –
+   balra a bezárás, középen a cím, jobbra az összeg; alatta görgethetően a tételek.
+   A menüsor fölött van, a megerősítő ablakok alatt. */
 @media (max-width: 600px) {
-    .par-hatter:not([hidden]) {
-        display: block;
-        position: fixed;
-        inset: 0;
-        z-index: 9997;
-        background: rgba(0, 0, 0, 0.55);
-    }
-
     .par-reszletek {
         position: fixed;
-        left: 0;
-        right: 0;
-        bottom: 0;
+        inset: 0;
         z-index: 9998;
-        max-height: 78vh;
         overflow-y: auto;
-        padding: 10px 16px calc(18px + env(safe-area-inset-bottom));
+        overscroll-behavior: contain;
+        padding: env(safe-area-inset-top) 0 calc(24px + env(safe-area-inset-bottom));
         border: 0;
-        border-top: 1px solid var(--accent-color);
-        border-radius: 18px 18px 0 0;
-        background-color: var(--card-bg);
+        border-radius: 0;
+        box-shadow: none;
+        background: linear-gradient(var(--card-bg), var(--card-bg)), var(--bg-color);
         box-sizing: border-box;
-        animation: par-felcsuszik 0.2s ease-out;
+        animation: par-be 0.18s ease-out;
     }
 
-    /* Húzó-fül: jelzi, hogy ez egy alulról felcsúszó lap (a sötét háttérre koppintva zárul) */
-    .par-reszletek::before {
-        content: '';
-        display: block;
-        width: 40px;
-        height: 4px;
-        margin: 0 auto 12px;
-        border-radius: 2px;
-        background: var(--border-color);
+    .par-fejlec {
+        position: sticky;
+        top: calc(-1 * env(safe-area-inset-top));
+        z-index: 1;
+        display: grid;
+        grid-template-columns: 44px minmax(0, 1fr) auto;
+        gap: 8px;
+        min-height: 60px;
+        margin: 0 0 14px;
+        padding: 0 14px 0 10px;
+        border-bottom: 1px solid var(--border-color);
+        background: inherit;
+    }
+
+    .par-bezar {
+        order: -1;
+        width: 44px;
+        height: 44px;
+        border: 0;
+        background: transparent;
+        font-size: 1.6rem;
+    }
+
+    .par-cim {
+        font-size: 1.05rem;
+        text-align: center;
+    }
+
+    .par-osszeg {
+        font-size: var(--fs-base);
+    }
+
+    .par-egyenlites,
+    .par-tetelek {
+        margin-left: 16px;
+        margin-right: 16px;
     }
 
     .tetel-gombok {
@@ -233,17 +252,14 @@
 
     .tetel-gomb {
         flex: 1;
-        min-height: 40px;
+        min-height: 44px;
     }
 }
 
-@keyframes par-felcsuszik {
+@keyframes par-be {
     from {
-        transform: translateY(100%);
-    }
-
-    to {
-        transform: translateY(0);
+        transform: translateY(24px);
+        opacity: 0;
     }
 }
 
@@ -305,19 +321,6 @@
 
 .tartozas-egyenlites-visszavon-btn:hover {
     opacity: 0.8;
-}
-
-/* Egyenlítés megerősítő modal (a közös .sm-overlay/.sm-card minta a modals.css-ből) */
-.tartozas-egyenlites-kartya {
-    height: auto;
-    max-height: 85vh;
-}
-
-.tartozas-egyenlites-sor {
-    color: var(--text-primary);
-    font-size: var(--fs-base);
-    line-height: 1.5;
-    margin: 0 0 12px 0;
 }
 
 @media (max-width: 480px) {

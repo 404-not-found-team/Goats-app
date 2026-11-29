@@ -27,10 +27,11 @@ window.onload = async function () {
     // Címkék, saját egyenleg sorai, pár-panel gombjai – egyszer felkötve, újrarajzoláskor is működik.
     // A .jobb-sav-ra kötjük (nem a konténerre), mert a pár-panel a konténeren KÍVÜL, de a .jobb-sav-on belül van.
     document.querySelector('.jobb-sav')?.addEventListener('click', kezeldTartozasKattintast);
-    // Esc a pár-panelt csukja (ha épp nincs fölötte modal)
+    // Esc a pár-panelt csukja – de csak ha nem egy fölötte lévő ablakot zárt be épp
+    // (azok az Esc-et "elfogyasztják": preventDefault, lásd ujTartozasAblakBekotese és ablakok.js)
     document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && document.getElementById('uj-tartozas-modal')?.hidden !== false
-            && document.getElementById('tartozas-egyenlites-modal')?.hidden !== false) zardPart();
+        if (e.key === 'Escape' && !e.defaultPrevented
+            && document.getElementById('uj-tartozas-modal')?.hidden !== false) zardPart();
     });
 };
 
@@ -91,108 +92,48 @@ function getMemberColor(index) {
 
 let selectedKinek = '';      // user_id
 
-function toggleDropdown() {
-    const content = document.getElementById('dropdownContent');
-    const isShowing = content ? content.classList.contains('show') : false;
-    closeAllDropdowns();
-    if (content && !isShowing) content.classList.add('show');
-}
+// A "Kinek?" és a "Ki tartozik?" pipás sorok az Új tartozás ablakban (css/elemek/ablak.css, .ablak-valaszto):
+// egy rejtett rádió / jelölőnégyzet, mellette a név, a sor végén a pipa.
+const PIPA_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L19 7"></path></svg>';
 
-function toggleKinekDropdown() {
-    const content = document.getElementById('kinekDropdownContent');
-    const isShowing = content ? content.classList.contains('show') : false;
-    closeAllDropdowns();
-    if (content && !isShowing) content.classList.add('show');
-}
-
-function closeAllDropdowns() {
-    const c1 = document.getElementById('dropdownContent');
-    const c2 = document.getElementById('kinekDropdownContent');
-    if (c1) c1.classList.remove('show');
-    if (c2) c2.classList.remove('show');
-}
-
-window.addEventListener('click', function (e) {
-    const d1 = document.getElementById('kiTartozikDropdown');
-    const d2 = document.getElementById('kinekDropdown');
-
-    if ((!d1 || !d1.contains(e.target)) && (!d2 || !d2.contains(e.target))) {
-        closeAllDropdowns();
-    }
-});
-
-function selectKinek(member, ragozottNev) {
-    selectedKinek = member;
-    const label = document.getElementById('kinekDropdownLabel');
-    if (label) {
-        label.textContent = ragozottNev;
-    }
-
-    const items = document.querySelectorAll('#kinekDropdownContent .dropdown-item');
-    items.forEach(item => {
-        if (item.dataset.value === member) {
-            item.classList.add('selected');
-        } else {
-            item.classList.remove('selected');
-        }
-    });
-
-    frissitKozosKoltseg();
-    closeAllDropdowns();
-}
-
-function updateDropdownLabel() {
-    const checkedBoxes = document.querySelectorAll('#dropdownContent input[type="checkbox"]:checked');
-    const label = document.getElementById('dropdownBtnLabel');
-    if (!label) return;
-
-    if (checkedBoxes.length === 0) {
-        label.textContent = tr('who_owes', 'Ki tartozik?');
-    } else if (checkedBoxes.length === 1) {
-        label.textContent = checkedBoxes[0].parentElement.querySelector('span')?.textContent || tr('who_owes', 'Ki tartozik?');
-    } else {
-        label.textContent = tr('n_people_selected', '{n} ember kiválasztva', { n: checkedBoxes.length });
-    }
+function valasztoSor(tipus, nev, ertek, szoveg) {
+    const sor = document.createElement('label');
+    sor.className = 'ablak-sor ablak-valaszto';
+    const input = document.createElement('input');
+    input.type = tipus;
+    input.name = nev;
+    input.value = ertek;
+    const felirat = document.createElement('span');
+    felirat.className = 'ablak-sor-szoveg';
+    felirat.textContent = szoveg;
+    const pipa = document.createElement('span');
+    pipa.className = 'ablak-pipa';
+    pipa.innerHTML = PIPA_SVG; // állandó ikon, nem felhasználói adat
+    sor.append(input, felirat, pipa);
+    return { sor, input };
 }
 
 function initMembersAndContainers() {
     const members = aktualisTagok();
 
+    // Kinek tartozik? – egyválasztós (rádió); a név ragozva: "Zalánnak"
     const kinekContent = document.getElementById('kinekDropdownContent');
-    const dropdownContent = document.getElementById('dropdownContent');
-
     if (kinekContent) {
-        kinekContent.innerHTML = '';
-        members.forEach(member => {
-            const ragozottNev = getNakNek(member.display_name);
-            const itemDiv = document.createElement('div');
-            itemDiv.className = 'dropdown-item';
-            itemDiv.dataset.value = member.user_id;
-            itemDiv.textContent = ragozottNev;
-
-            itemDiv.addEventListener('click', () => selectKinek(member.user_id, ragozottNev));
-            kinekContent.appendChild(itemDiv);
-        });
+        kinekContent.replaceChildren(...members.map(member => {
+            const { sor, input } = valasztoSor('radio', 'kinek', member.user_id, getNakNek(member.display_name));
+            input.addEventListener('change', () => {
+                selectedKinek = member.user_id;
+                frissitKozosKoltseg();
+            });
+            return sor;
+        }));
     }
 
+    // Ki tartozik? – többválasztós (jelölőnégyzet); a változást a konténer figyeli (window.onload)
+    const dropdownContent = document.getElementById('dropdownContent');
     if (dropdownContent) {
-        dropdownContent.innerHTML = '';
-        members.forEach(member => {
-            const itemDiv = document.createElement('label');
-            itemDiv.className = 'dropdown-item';
-
-            const checkbox = document.createElement('input');
-            checkbox.type = 'checkbox';
-            checkbox.value = member.user_id;
-            checkbox.addEventListener('change', updateDropdownLabel);
-
-            const span = document.createElement('span');
-            span.textContent = member.display_name;
-
-            itemDiv.appendChild(checkbox);
-            itemDiv.appendChild(span);
-            dropdownContent.appendChild(itemDiv);
-        });
+        dropdownContent.replaceChildren(...members.map(member =>
+            valasztoSor('checkbox', 'ki-tartozik', member.user_id, member.display_name).sor));
     }
 }
 
@@ -583,14 +524,17 @@ function egyediMezok(osszeg, resztvevok) {
     const alap = Math.floor(osszeg / resztvevok.length);
 
     konténer.replaceChildren(...resztvevok.map(id => {
-        const sor = document.createElement('div');
-        sor.className = 'egyedi-sor';
+        // C-sor: balra a név, jobbra az összeg (css/elemek/ablak.css)
+        const sor = document.createElement('label');
+        sor.className = 'ablak-sor';
         const nev = document.createElement('span');
+        nev.className = 'ablak-sor-szoveg';
         nev.textContent = tagNeve(id);
         const input = document.createElement('input');
         input.type = 'number';
         input.min = '0';
-        input.className = 'egyedi-input';
+        input.inputMode = 'numeric';
+        input.className = 'ablak-mezo jobbra egyedi-input';
         input.dataset.id = id;
         input.setAttribute('aria-label', tr('amount_of', '{name} összege', { name: tagNeve(id) }));
         input.value = elozo[id] !== undefined ? elozo[id] : alap;
@@ -684,25 +628,29 @@ function nyisdUjTartozasModal() {
         goatsAblak.toast(window.goatsKapcsolok.TILTVA_SZOVEG, 'info');
         return;
     }
+    // bezáráskor ide tér vissza a fókusz (a fejléc teljes vagy rövid "+" gombja, amelyik látszik)
+    ujTartozasNyito = document.activeElement;
     document.getElementById('uj-tartozas-modal').hidden = false;
-    document.getElementById('miertInput')?.focus();
+    document.getElementById('mennyiertInput')?.focus();
 }
+
+let ujTartozasNyito = null;
 
 function zardUjTartozasModal() {
-    closeAllDropdowns();
     document.getElementById('uj-tartozas-modal').hidden = true;
-    document.getElementById('uj-tartozas-gomb')?.focus();
+    if (ujTartozasNyito?.isConnected) ujTartozasNyito.focus();
+    ujTartozasNyito = null;
 }
 
-// Bezárás a háttérre kattintva és Esc-re (ha egy lenyíló nyitva van, az Esc előbb azt csukja be)
+// Bezárás a háttérre kattintva (gépen) és Esc-re
 function ujTartozasAblakBekotese() {
     const ablak = document.getElementById('uj-tartozas-modal');
     if (!ablak) return;
     ablak.addEventListener('click', (e) => { if (e.target === ablak) zardUjTartozasModal(); });
     document.addEventListener('keydown', (e) => {
-        if (e.key !== 'Escape' || ablak.hidden) return;
-        if (document.querySelector('#uj-tartozas-modal .dropdown-content.show')) closeAllDropdowns();
-        else zardUjTartozasModal();
+        if (e.key !== 'Escape' || ablak.hidden || e.defaultPrevented) return;
+        e.preventDefault();
+        zardUjTartozasModal();
     });
 }
 
@@ -768,11 +716,7 @@ async function addTartozas() {
     document.getElementById('mennyiertInput').value = '';
 
     selectedKinek = '';
-    document.getElementById('kinekDropdownLabel').textContent = tr('who_owes_whom', 'Kinek tartozik?');
-    document.querySelectorAll('#kinekDropdownContent .dropdown-item').forEach(i => i.classList.remove('selected'));
-
-    document.querySelectorAll('#dropdownContent input[type="checkbox"]:checked').forEach(cb => cb.checked = false);
-    updateDropdownLabel();
+    document.querySelectorAll('#kinekDropdownContent input:checked, #dropdownContent input:checked').forEach(i => { i.checked = false; });
     frissitKozosKoltseg();
 
     zardUjTartozasModal();
@@ -784,6 +728,6 @@ async function addTartozas() {
 // - a HTML data-katt gombjai (js/segedek/html-esemenyek.js a window-on keresi őket),
 // - az egyenlítés-modul (tartozasok-egyenlites.js): frissítés, kifizetés, törlés, névformázás.
 Object.assign(window, {
-    nyisdUjTartozasModal, zardUjTartozasModal, toggleDropdown, toggleKinekDropdown, addTartozas,
+    nyisdUjTartozasModal, zardUjTartozasModal, addTartozas,
     loadTartozasok, deleteTartozas, kifizetTartozas, formatFt, tagNev,
 });
