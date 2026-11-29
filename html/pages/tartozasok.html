@@ -97,11 +97,15 @@
                     <label class="ablak-sor"><span class="ablak-cimke" data-i18n="why">Miért?</span><input type="text" id="miertInput" class="ablak-mezo" autocomplete="off" data-i18n-attr="placeholder:debt_why_placeholder" placeholder="pl. Pizza" /></label>
                 </div>
 
+                <!-- a tagok címke-gombokként (chipek): sok tagnál is csak pár sor -->
                 <p id="kinek-cim" class="ablak-szakasz" data-i18n="who_owes_whom">Kinek tartozik?</p>
-                <div id="kinekDropdownContent" class="ablak-csoport" role="radiogroup" aria-labelledby="kinek-cim"></div>
+                <div id="kinekDropdownContent" class="ablak-chipek" role="radiogroup" aria-labelledby="kinek-cim"></div>
 
-                <p id="ki-tartozik-cim" class="ablak-szakasz" data-i18n="who_owes">Ki tartozik?</p>
-                <div id="dropdownContent" class="ablak-csoport" role="group" aria-labelledby="ki-tartozik-cim"></div>
+                <div class="ablak-szakasz-sor">
+                    <p id="ki-tartozik-cim" class="ablak-szakasz" data-i18n="who_owes">Ki tartozik?</p>
+                    <button type="button" id="mindenki-gomb" class="ablak-szakasz-gomb" data-i18n="everyone">Mindenki</button>
+                </div>
+                <div id="dropdownContent" class="ablak-chipek" role="group" aria-labelledby="ki-tartozik-cim"></div>
 
                 <p id="elosztas-cim" class="ablak-szakasz" data-i18n="shared_expense_distribution">Összeg elosztása</p>
                 <div class="ablak-szegmens" role="radiogroup" aria-labelledby="elosztas-cim">

@@ -131,6 +131,12 @@
     padding: 18px 16px 24px;
 }
 
+/* a törzs elemei ne zsugorodjanak össze (különben telefonon a csoportok lecsípődnek
+   ahelyett, hogy a törzs görgetne) */
+.ablak-torzs > * {
+    flex-shrink: 0;
+}
+
 .ablak-szakasz {
     margin: 12px 4px 0;
     font-size: var(--fs-xs);
@@ -140,6 +146,41 @@
 
 .ablak-szakasz:first-child {
     margin-top: 0;
+}
+
+/* szakaszcím jobb oldalán egy kis szöveges gomb (pl. "Mindenki") */
+.ablak-szakasz-sor {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.ablak-szakasz-sor .ablak-szakasz {
+    margin-top: 0;
+}
+
+.ablak-szakasz-gomb {
+    min-height: 32px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--accent-text);
+    font: inherit;
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.ablak-szakasz-gomb:hover {
+    background: color-mix(in srgb, var(--accent-color) 14%, transparent);
+}
+
+.ablak-szakasz-gomb:focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
 }
 
 .ablak-megjegyzes {
@@ -277,6 +318,63 @@
     box-shadow: none;
 }
 
+/* ---------- Címke-gombok (chipek): sok elemből választás tömören, több sorba tördelve ----------
+   <div class="ablak-chipek"><label class="ablak-chip"><input type="checkbox|radio"><span>Név</span></label>…</div>
+   Sok tagnál is kevés helyet foglal (20 embernél is csak pár sor). */
+.ablak-chipek {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.ablak-chip {
+    position: relative;
+    display: flex;
+}
+
+.ablak-chip > input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    pointer-events: none;
+}
+
+.ablak-chip > span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 14px;
+    box-sizing: border-box;
+    border-radius: 999px;
+    border: 1px solid var(--border-color);
+    background: color-mix(in srgb, var(--text-primary) 5%, transparent);
+    color: var(--text-primary);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.ablak-chip > input:checked + span {
+    border-color: var(--accent-color);
+    background: var(--accent-color);
+    color: var(--on-accent);
+}
+
+/* kijelölve egy kis pipa is jelzi (nem csak a szín) */
+.ablak-chip > input:checked + span::before {
+    content: '✓';
+    font-weight: 800;
+}
+
+.ablak-chip > input:focus-visible + span {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+}
+
 /* ---------- Kétállású kapcsoló (pl. Egyenlő / Egyedi) ---------- */
 .ablak-szegmens {
     display: flex;
@@ -339,8 +437,11 @@
 }
 
 .ablak-osszeg input {
-    flex: 1;
-    min-width: 0;
+    flex: 0 1 auto;
+    min-width: 2ch;
+    max-width: 100%;
+    /* a mező a tartalmához igazodik, így a "Ft" közvetlenül a szám mellett van */
+    field-sizing: content;
     padding: 0;
     border: 0;
     background: transparent;

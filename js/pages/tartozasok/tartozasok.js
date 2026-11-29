@@ -92,25 +92,27 @@ function getMemberColor(index) {
 
 let selectedKinek = '';      // user_id
 
-// A "Kinek?" és a "Ki tartozik?" pipás sorok az Új tartozás ablakban (css/elemek/ablak.css, .ablak-valaszto):
-// egy rejtett rádió / jelölőnégyzet, mellette a név, a sor végén a pipa.
-const PIPA_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L19 7"></path></svg>';
-
-function valasztoSor(tipus, nev, ertek, szoveg) {
-    const sor = document.createElement('label');
-    sor.className = 'ablak-sor ablak-valaszto';
+// A "Kinek?" és a "Ki tartozik?" címke-gombok (chipek) az Új tartozás ablakban (css/elemek/ablak.css, .ablak-chip):
+// egy rejtett rádió / jelölőnégyzet és a név. Sok tagnál is csak pár sor (több sorba tördelődnek).
+function chip(tipus, nev, ertek, szoveg) {
+    const cimke = document.createElement('label');
+    cimke.className = 'ablak-chip';
     const input = document.createElement('input');
     input.type = tipus;
     input.name = nev;
     input.value = ertek;
     const felirat = document.createElement('span');
-    felirat.className = 'ablak-sor-szoveg';
     felirat.textContent = szoveg;
-    const pipa = document.createElement('span');
-    pipa.className = 'ablak-pipa';
-    pipa.innerHTML = PIPA_SVG; // állandó ikon, nem felhasználói adat
-    sor.append(input, felirat, pipa);
-    return { sor, input };
+    cimke.append(input, felirat);
+    return { cimke, input };
+}
+
+// "Kinek?" alapból a bejelentkezett tag (legtöbbször az veszi fel, aki fizetett)
+function kinekAlapra() {
+    const sajat = sajatAzonosito();
+    const radio = [...document.querySelectorAll('#kinekDropdownContent input')].find(i => i.value === sajat);
+    if (radio) radio.checked = true;
+    selectedKinek = radio ? sajat : '';
 }
 
 function initMembersAndContainers() {
@@ -120,21 +122,30 @@ function initMembersAndContainers() {
     const kinekContent = document.getElementById('kinekDropdownContent');
     if (kinekContent) {
         kinekContent.replaceChildren(...members.map(member => {
-            const { sor, input } = valasztoSor('radio', 'kinek', member.user_id, getNakNek(member.display_name));
+            const { cimke, input } = chip('radio', 'kinek', member.user_id, getNakNek(member.display_name));
             input.addEventListener('change', () => {
                 selectedKinek = member.user_id;
                 frissitKozosKoltseg();
             });
-            return sor;
+            return cimke;
         }));
+        kinekAlapra();
     }
 
     // Ki tartozik? – többválasztós (jelölőnégyzet); a változást a konténer figyeli (window.onload)
     const dropdownContent = document.getElementById('dropdownContent');
     if (dropdownContent) {
         dropdownContent.replaceChildren(...members.map(member =>
-            valasztoSor('checkbox', 'ki-tartozik', member.user_id, member.display_name).sor));
+            chip('checkbox', 'ki-tartozik', member.user_id, member.display_name).cimke));
     }
+
+    // "Mindenki": ha nincs mindenki kijelölve, mindenkit kijelöl; ha igen, senkit
+    document.getElementById('mindenki-gomb')?.addEventListener('click', () => {
+        const dobozok = [...document.querySelectorAll('#dropdownContent input')];
+        const mind = dobozok.length > 0 && dobozok.every(d => d.checked);
+        dobozok.forEach(d => { d.checked = !mind; });
+        frissitKozosKoltseg();
+    });
 }
 
 function sajatAzonosito() {
@@ -715,8 +726,8 @@ async function addTartozas() {
     document.getElementById('miertInput').value = '';
     document.getElementById('mennyiertInput').value = '';
 
-    selectedKinek = '';
-    document.querySelectorAll('#kinekDropdownContent input:checked, #dropdownContent input:checked').forEach(i => { i.checked = false; });
+    document.querySelectorAll('#dropdownContent input:checked').forEach(i => { i.checked = false; });
+    kinekAlapra();
     frissitKozosKoltseg();
 
     zardUjTartozasModal();
