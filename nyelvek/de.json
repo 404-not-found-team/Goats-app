@@ -356,6 +356,7 @@
     "err_custom_sum": "Die Summe der eigenen Beträge ({sum}) stimmt nicht mit dem Gesamtbetrag ({total}) überein.",
     "err_debt_no_permission": "Keine Berechtigung: Nur Gruppenmitglieder können Schulden hinzufügen.",
     "err_member_not_in_group": "Das ausgewählte Mitglied ist nicht in dieser Gruppe.",
+    "err_debt_too_big": "Betrag zu hoch: höchstens {max} pro Person.",
     "err_fill_all_debt": "Bitte fülle alle Felder aus und wähle mindestens eine beteiligte Person!",
     "err_login_for_debt": "Zum Hinzufügen einer Schuld musst du angemeldet sein!",
     "err_need_debtor": "Neben dem Gläubiger muss es mindestens einen Schuldner geben.",

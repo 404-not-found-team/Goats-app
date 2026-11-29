@@ -356,6 +356,7 @@
     "err_custom_sum": "Az egyedi összegek összege ({sum}) nem egyezik a teljes összeggel ({total}).",
     "err_debt_no_permission": "Ehhez nincs jogosultságod: csak a csoport tagjai rögzíthetnek tartozást.",
     "err_member_not_in_group": "A kiválasztott tag nem tagja ennek a csoportnak.",
+    "err_debt_too_big": "Túl nagy összeg: egy főre legfeljebb {max} jöhet ki.",
     "err_fill_all_debt": "Kérlek töltsd ki az összes mezőt és válassz ki legalább egy résztvevőt!",
     "err_login_for_debt": "A tartozás felvételéhez be kell jelentkezned!",
     "err_need_debtor": "Legalább egy adósnak kell lennie a hitelezőn kívül.",

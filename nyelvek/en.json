@@ -356,6 +356,7 @@
     "err_custom_sum": "The sum of the custom amounts ({sum}) does not match the total ({total}).",
     "err_debt_no_permission": "You do not have permission: only group members can add debts.",
     "err_member_not_in_group": "The selected member is not in this group.",
+    "err_debt_too_big": "Amount too large: at most {max} per person.",
     "err_fill_all_debt": "Please fill in all fields and select at least one participant!",
     "err_login_for_debt": "You need to log in to add a debt!",
     "err_need_debtor": "There must be at least one debtor besides the creditor.",

@@ -4,6 +4,9 @@
 import { betolt } from '../../segedek/adat-gyorsitotar.js';
 import { tartozasokLekerese, tartozasokMentese, tartozasTorlese } from './tartozasok-adat.js';
 
+// Egy tartozás-sor (egy főre jutó rész) felső határa Ft-ban – az adatbázis is ezt kényszeríti ki
+const MAX_TARTOZAS_FORE = 100000000;
+
 window.onload = async function () {
     if (window.goatsAuth) await window.goatsAuth.ready;
     // Globálisan kikapcsolt tartozás-felvétel (FELADAT15): a gomb letiltva, a szerver is elutasítaná
@@ -725,6 +728,12 @@ async function addTartozas() {
     const { sorok, mod, hiba } = tartozasSorok(osszeg, resztvevok, kinek);
     if (hiba) {
         goatsAblak.toast(hiba, 'hiba');
+        return;
+    }
+    // Egy főre jutó felső határ: egyezik az adatbázis tartozasok_mennyiert_korlat megszorításával
+    // (a túl nagy összeg a tartozás-összesítést is elrontaná az egész csoportnak)
+    if (sorok.some(s => s.osszeg > MAX_TARTOZAS_FORE)) {
+        goatsAblak.toast(tr('err_debt_too_big', 'Túl nagy összeg: egy főre legfeljebb {max} jöhet ki.', { max: formatFt(MAX_TARTOZAS_FORE) }), 'hiba');
         return;
     }
     if (sorok.length === 0) {
