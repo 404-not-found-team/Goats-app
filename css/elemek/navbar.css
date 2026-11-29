@@ -129,6 +129,12 @@ ul li.active a {
     display: none;
 }
 
+.sav-profil .google-avatar-circle{
+    width: 26px;
+    height: 26px;
+    font-size: var(--fs-sm);
+}
+
 /* Asztali nézet: jobb oldali sáv, felül a profilkártya, alatta a menükártya.
    Az egész oldal (tartalom + sáv) egy legfeljebb 1500px széles, középre tett sávban van, így nagy
    monitoron sem szakad el a menü a tartalomtól. A sáv teteje egy vonalban van az oldalfejléccel. */

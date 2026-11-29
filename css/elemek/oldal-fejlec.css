@@ -33,6 +33,17 @@
     gap: 12px;
 }
 
+/* Reszponzív fejlécgomb: ugyanazt a műveletet két példányban tesszük ki – egy teljes szöveges
+   (.csak-teljes, pl. "Új tartozás") és egy rövid (.csak-rovid, pl. "+"). Alapból a rövid rejtve van,
+   keskeny nézetben pedig a teljes rejtve és a rövid látszik (lásd a lenti @media blokkot).
+   FONTOS a specificitás: a .fejlec-gombok .fejlec-gomb { display: inline-flex } két osztály (0,2,0).
+   Egy sima .csak-rovid { display:none } (0,1,0) NEM tudná felülírni, ezért a kapcsolót is három
+   osztállyal írjuk (.fejlec-gombok .fejlec-gomb.csak-rovid = 0,3,0), így már erősebb nála.
+   Ezt a mintát bármelyik oldal fejléce használhatja. */
+.fejlec-gombok .fejlec-gomb.csak-rovid {
+    display: none;
+}
+
 /* Egységes fejlécgomb minden oldalon (a .fejlec-gombok-on belül, ezért erősebb az oldalak saját gombstílusainál).
    Elsődleges: kiemelő színű. Másodlagos (.masodlagos): keretes, sötét. A beviteli mező ugyanilyen magas. */
 .fejlec-gombok .fejlec-gomb {
@@ -157,50 +168,107 @@
 }
 
 /* A fejléc és a tartalom között minden oldalon ugyanannyi a hely: a .jobb-sav rács sorköze (24px, navbar.css) */
-.jobb-sav > .fejlec-gombok-tarolo {
+.jobb-sav>.fejlec-gombok-tarolo {
     margin-bottom: 0;
 }
 
 @media (max-width: 600px) {
+    /* Telefonon egy sor: balra a cím, jobbra a gombok, a sor végén a profil (a profilt a
+       js/settings/beallitasok-sablonok.js teszi ide). A köz 8px, így a "+" pár pixelre van a profiltól.
+       Ha nem fér ki (pl. a Játékoknál a fülek miatt), a sor tördelődik, a gombok jobbra maradnak. */
     .fejlec-gombok-tarolo {
-        flex-direction: column;
-        /* a csak címes fejlécben is középen legyen a cím (a min. magasság miatt) */
-        justify-content: center;
-        gap: 15px;
+        flex-wrap: wrap;
+        gap: 8px;
         padding: 16px;
-        text-align: center;
+        text-align: left;
+        background: none;
+        border: none;
+        box-shadow: none;
     }
 
     .fejlec-gombok-tarolo h1 {
         font-size: var(--fs-xl);
-        text-align: center;
+        text-align: left;
+        /* a cím balra "lebeg", minden más jobbra tolódik */
+        margin-right: auto;
     }
 
-    /* telefonon a fülek a cím alatt, vonal nélkül; ami nem fér ki, oldalra görgethető */
+    /* a profil a fejléc sorában: nem lebeg (position: static), és ugyanolyan magas, mint a gombok (40px).
+       Három osztály (0,3,0), hogy erősebb legyen a navbar.css lebegő .top-user-nav szabályánál. */
+    .fejlec-gombok-tarolo > .top-user-nav.fejlec-profil {
+        position: static;
+        flex: 0 0 auto;
+    }
+
+    .fejlec-gombok-tarolo .fejlec-profil .google-avatar-circle {
+        width: 40px;
+        height: 40px;
+        font-size: var(--fs-base);
+    }
+
+    /* Telefonon a cím-sor dobozát "feloldjuk" (display: contents): a cím és a fülek közvetlenül a fejléc
+       sorába kerülnek. Így az első sor: cím balra, jobbra a gombok és a profil; a fülek pedig (order: 10,
+       100% szélesség) egy saját sort kapnak alattuk – ami nem fér ki belőlük, oldalra görgethető.
+       (Admin, Játékok: e nélkül a hosszú fülek kilökték a profilt egy külön sorba.) */
     .fejlec-cim-sor {
-        flex-direction: column;
-        gap: 8px;
-        width: 100%;
+        display: contents;
     }
 
     .oldal-fulek {
+        order: 10;
+        flex: 1 0 100%;
+        min-width: 0;
         max-width: 100%;
         gap: 18px;
         padding-left: 0;
         border-left: 0;
-        justify-content: safe center;
+        justify-content: flex-start;
     }
 
     .oldal-ful {
         font-size: var(--fs-base);
     }
 
+    /* a gombok csak akkorák, amekkorák (nem nyúlnak a teljes szélességre), a köz 8px */
     .fejlec-gombok {
-        width: 100%;
-        gap: 10px;
+        width: auto;
+        gap: 8px;
     }
 
-    .fejlec-gombok > button {
+    .fejlec-gombok>button {
         flex: 1;
+    }
+
+    /* Keskeny nézet: a teljes szöveges gomb rejtve, a rövid ("+") látszik és nem nyúlik szét */
+    .fejlec-gombok .fejlec-gomb.csak-teljes {
+        display: none;
+    }
+
+    /* A rövid (ikon) gombok kerekek, mint a profil, de halványak, hogy a profil maradjon a kiemelt.
+       Ha egy oldalon több ikon van (pl. Ranglista: szűrő + "+"), egy közös "kapszulában" ülnek;
+       egyetlen ikonnál a kapszula épp egy kör. A :has() csak ott ad hátteret, ahol van ikon-gomb
+       (a Játékok szerkesztő "Mégse/Mentés" szöveges gombjai így nem kapnak kapszulát). */
+    .fejlec-gombok:has(.csak-rovid) {
+        gap: 0;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--accent-color) 18%, transparent);
+    }
+
+    .fejlec-gombok .fejlec-gomb.csak-rovid {
+        display: inline-flex;
+        flex: 0 0 auto;
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        color: var(--accent-text);
+        font-size: 20px;
+        font-weight: 500;
+    }
+
+    .fejlec-gombok .fejlec-gomb.csak-rovid:hover {
+        background: color-mix(in srgb, var(--accent-color) 22%, transparent);
     }
 }

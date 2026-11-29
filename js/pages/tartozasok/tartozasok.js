@@ -13,6 +13,7 @@ window.onload = async function () {
     // Globálisan kikapcsolt tartozás-felvétel (FELADAT15): a gomb letiltva, a szerver is elutasítaná
     window.goatsKapcsolok?.funkcioGombTiltas(document.getElementById('tartozasHozzaadGomb'), 'funkcio_tartozas_felvetel');
     window.goatsKapcsolok?.funkcioGombTiltas(document.getElementById('uj-tartozas-gomb'), 'funkcio_tartozas_felvetel');
+    window.goatsKapcsolok?.funkcioGombTiltas(document.getElementById('uj-tartozas-gomb-rovid'), 'funkcio_tartozas_felvetel');
     ujTartozasAblakBekotese();
     initMembersAndContainers();
     loadTartozasok(true);

@@ -7,15 +7,12 @@ export const UJDONSAGOK = [
         datum: '2026-11-29',
         hu: [
             'Új menüikonok: az alsó sávban saját ikonok vannak az emojik helyett, az éppen megnyitott oldal ikonja kitöltve, a téma színében',
-            'Tartozások: az oldal új megjelenést kapott.',
         ],
         en: [
             'New menu icons: the bottom bar uses custom icons instead of emojis, and the icon of the page you’re on is filled in, in the theme’s colour',
-            'Debts: the page has a new look.',
         ],
         de: [
             'Neue Menüsymbole: In der unteren Leiste gibt es eigene Symbole statt Emojis, das Symbol der geöffneten Seite ist ausgefüllt, in der Farbe des Designs',
-            'Schulden: Die Seite hat einen neuen Look.',
         ],
     },
     {

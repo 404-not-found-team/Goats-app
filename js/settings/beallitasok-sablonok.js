@@ -224,6 +224,25 @@ const MODALOK = [
   BEALLITASOK_MODAL,
 ];
 
+// Telefonon (≤600px) a profil a lap fejlécének sorába költözik: balra a cím, jobbra a gombok, a sor végén
+// a profil – így a gombokkal egy sorban és egy magasságban van (nem lebeg a sarokban). Szélesebb nézetben
+// visszakerül az oldalsávba, a menü fölé. A matchMedia figyeli az átméretezést / elforgatást is.
+function profilHelyeTelefonon(profil, oldalsav) {
+  const fejlec = document.querySelector('.fejlec-gombok-tarolo');
+  if (!fejlec) return;
+  const telefon = window.matchMedia('(max-width: 600px)');
+  const igazit = () => {
+    if (telefon.matches) {
+      if (profil.parentElement !== fejlec) fejlec.appendChild(profil);
+    } else if (profil.parentElement !== oldalsav) {
+      oldalsav.prepend(profil);
+    }
+    profil.classList.toggle('fejlec-profil', telefon.matches);
+  };
+  igazit();
+  telefon.addEventListener('change', igazit);
+}
+
 export function injectUserNavHTML(state) {
   const isLogged = !!state?.user;
 
@@ -258,6 +277,7 @@ export function injectUserNavHTML(state) {
   if (oldalsav) {
     headerContainer.classList.add('sav-profil');
     oldalsav.prepend(headerContainer);
+    profilHelyeTelefonon(headerContainer, oldalsav);
   } else {
     document.body.appendChild(headerContainer);
   }

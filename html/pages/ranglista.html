@@ -40,8 +40,12 @@
     <div class="fejlec-gombok-tarolo">
         <h1 data-i18n="drink_tierlist">Ital ranglista</h1>
         <div class="fejlec-gombok">
-            <button id="szuro-gomb" data-katt="nyisdSzuroModal" class="gomb-szuro fejlec-gomb" data-i18n="filters">Szűrők</button>
-            <button id="uj-ital-gomb" data-katt="nyisdUjItalModal" class="gomb-uj-ital fejlec-gomb" data-i18n="add_new_drink">Új ital hozzáadása</button>
+            <button id="szuro-gomb" data-katt="nyisdSzuroModal" class="gomb-szuro fejlec-gomb csak-teljes" data-i18n="filters">Szűrők</button>
+            <button data-katt="nyisdSzuroModal" class="gomb-szuro fejlec-gomb csak-rovid" data-i18n-attr="aria-label:filters" aria-label="Szűrők">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"></path></svg>
+            </button>
+            <button id="uj-ital-gomb" data-katt="nyisdUjItalModal" class="gomb-uj-ital fejlec-gomb csak-teljes" data-i18n="add_new_drink">Új ital hozzáadása</button>
+            <button id="uj-ital-gomb-rovid" data-katt="nyisdUjItalModal" class="gomb-uj-ital fejlec-gomb csak-rovid" data-i18n-attr="aria-label:add_new_drink" aria-label="Új ital hozzáadása"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
         </div>
     </div>
 

@@ -637,10 +637,7 @@ select.hn-mezo {
 
 /* telefonon az űrlap elemei egymás alá, teljes szélességben */
 @media (max-width: 600px) {
-    .hn-uj-nyito {
-        display: block;
-        width: 100%;
-    }
+    /* a nyitó gomb a közös kerek ikon-gomb (oldal-fejlec.css, .fejlec-gombok .fejlec-gomb.csak-rovid) */
 
     .hn-uj-hatter {
         display: none;
@@ -787,4 +784,11 @@ select.hn-mezo {
 
 .hn-kartya-csoport .hn-cim {
     margin: 0 0 10px;
+}
+
+/* gépen a "+" nyitó gomb kerete se foglaljon helyet (ott az űrlap közvetlenül a fejlécben van) */
+@media (min-width: 601px) {
+    .hn-nyito-sor {
+        display: none;
+    }
 }
