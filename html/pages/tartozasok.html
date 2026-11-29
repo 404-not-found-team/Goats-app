@@ -93,19 +93,23 @@
                     </span>
                 </label>
 
+                <!-- Miért, Kinek, Ki tartozik egy csoportban; a két utóbbi lenyíló sor (a lista a sor alatt nyílik) -->
                 <div class="ablak-csoport">
                     <label class="ablak-sor"><span class="ablak-cimke" data-i18n="why">Miért?</span><input type="text" id="miertInput" class="ablak-mezo" autocomplete="off" data-i18n-attr="placeholder:debt_why_placeholder" placeholder="pl. Pizza" /></label>
-                </div>
 
-                <!-- a tagok címke-gombokként (chipek): sok tagnál is csak pár sor -->
-                <p id="kinek-cim" class="ablak-szakasz" data-i18n="who_owes_whom">Kinek tartozik?</p>
-                <div id="kinekDropdownContent" class="ablak-chipek" role="radiogroup" aria-labelledby="kinek-cim"></div>
+                    <div class="ablak-lenyilo">
+                        <button type="button" id="kinekGomb" class="ablak-sor ablak-lenyilo-gomb" aria-expanded="false" aria-controls="kinekDropdownContent"><span class="ablak-cimke" data-i18n="who_owes_whom_short">Kinek?</span><span id="kinekDropdownLabel" class="ablak-sor-szoveg"></span><svg class="ablak-lenyilo-nyil" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+                        <div id="kinekDropdownContent" class="ablak-lenyilo-lista" role="radiogroup" data-i18n-attr="aria-label:who_owes_whom" aria-label="Kinek tartozik?" hidden></div>
+                    </div>
 
-                <div class="ablak-szakasz-sor">
-                    <p id="ki-tartozik-cim" class="ablak-szakasz" data-i18n="who_owes">Ki tartozik?</p>
-                    <button type="button" id="mindenki-gomb" class="ablak-szakasz-gomb" data-i18n="everyone">Mindenki</button>
+                    <div class="ablak-lenyilo">
+                        <button type="button" id="kiTartozikGomb" class="ablak-sor ablak-lenyilo-gomb" aria-expanded="false" aria-controls="kiTartozikLista"><span class="ablak-cimke" data-i18n="who_owes">Ki tartozik?</span><span id="dropdownBtnLabel" class="ablak-sor-szoveg"></span><svg class="ablak-lenyilo-nyil" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+                        <div id="kiTartozikLista" class="ablak-lenyilo-lista" hidden>
+                            <button type="button" id="mindenki-gomb" class="ablak-sor ablak-lenyilo-mind" data-i18n="everyone">Mindenki</button>
+                            <div id="dropdownContent" role="group" data-i18n-attr="aria-label:who_owes" aria-label="Ki tartozik?"></div>
+                        </div>
+                    </div>
                 </div>
-                <div id="dropdownContent" class="ablak-chipek" role="group" aria-labelledby="ki-tartozik-cim"></div>
 
                 <p id="elosztas-cim" class="ablak-szakasz" data-i18n="shared_expense_distribution">Összeg elosztása</p>
                 <div class="ablak-szegmens" role="radiogroup" aria-labelledby="elosztas-cim">

@@ -148,41 +148,6 @@
     margin-top: 0;
 }
 
-/* szakaszcím jobb oldalán egy kis szöveges gomb (pl. "Mindenki") */
-.ablak-szakasz-sor {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 12px;
-    margin-top: 12px;
-}
-
-.ablak-szakasz-sor .ablak-szakasz {
-    margin-top: 0;
-}
-
-.ablak-szakasz-gomb {
-    min-height: 32px;
-    padding: 0 10px;
-    border: 0;
-    border-radius: 8px;
-    background: transparent;
-    color: var(--accent-text);
-    font: inherit;
-    font-size: var(--fs-sm);
-    font-weight: 700;
-    cursor: pointer;
-}
-
-.ablak-szakasz-gomb:hover {
-    background: color-mix(in srgb, var(--accent-color) 14%, transparent);
-}
-
-.ablak-szakasz-gomb:focus-visible {
-    outline: 2px solid var(--accent-text);
-    outline-offset: 2px;
-}
-
 .ablak-megjegyzes {
     margin: 2px 4px 0;
     font-size: var(--fs-xs);
@@ -318,61 +283,88 @@
     box-shadow: none;
 }
 
-/* ---------- Címke-gombok (chipek): sok elemből választás tömören, több sorba tördelve ----------
-   <div class="ablak-chipek"><label class="ablak-chip"><input type="checkbox|radio"><span>Név</span></label>…</div>
-   Sok tagnál is kevés helyet foglal (20 embernél is csak pár sor). */
-.ablak-chipek {
+/* ---------- Lenyíló sor: a választott érték a sor végén, koppintásra a sor ALATT nyílik a lista ----------
+   <div class="ablak-lenyilo">
+     <button type="button" class="ablak-sor ablak-lenyilo-gomb" aria-expanded="false" aria-controls="lista">
+       <span class="ablak-cimke">Kinek?</span><span class="ablak-sor-szoveg">Zalánnak</span>(nyíl svg)
+     </button>
+     <div id="lista" class="ablak-lenyilo-lista" hidden>…ablak-valaszto sorok…</div>
+   </div>
+   A lista nem lebeg, hanem a csoportban nyílik le, így görgetéskor sem csípődik le; sok elemnél
+   max. fél képernyő magas, és azon belül görget. */
+.ablak-lenyilo {
     display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
+    flex-direction: column;
+    border-bottom: 1px solid var(--border-color);
 }
 
-.ablak-chip {
-    position: relative;
-    display: flex;
+.ablak-lenyilo:last-child {
+    border-bottom: 0;
 }
 
-.ablak-chip > input {
-    position: absolute;
-    opacity: 0;
-    width: 1px;
-    height: 1px;
-    margin: 0;
-    pointer-events: none;
+.ablak-lenyilo > .ablak-sor {
+    border-bottom: 0;
 }
 
-.ablak-chip > span {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    min-height: 40px;
-    padding: 0 14px;
-    box-sizing: border-box;
-    border-radius: 999px;
-    border: 1px solid var(--border-color);
-    background: color-mix(in srgb, var(--text-primary) 5%, transparent);
-    color: var(--text-primary);
-    font-size: var(--fs-sm);
-    font-weight: 600;
+.ablak-lenyilo-gomb {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-size: var(--fs-base);
+    text-align: left;
     cursor: pointer;
-    transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
-.ablak-chip > input:checked + span {
-    border-color: var(--accent-color);
-    background: var(--accent-color);
-    color: var(--on-accent);
+.ablak-lenyilo-gomb .ablak-sor-szoveg {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
-/* kijelölve egy kis pipa is jelzi (nem csak a szín) */
-.ablak-chip > input:checked + span::before {
-    content: '✓';
-    font-weight: 800;
+.ablak-lenyilo-gomb .ablak-sor-szoveg.ures {
+    color: var(--text-secondary);
 }
 
-.ablak-chip > input:focus-visible + span {
-    outline: 2px solid var(--accent-text);
-    outline-offset: 2px;
+.ablak-lenyilo-nyil {
+    flex-shrink: 0;
+    color: var(--text-secondary);
+    transition: transform 0.15s ease;
+}
+
+.ablak-lenyilo-gomb[aria-expanded="true"] .ablak-lenyilo-nyil {
+    transform: rotate(180deg);
+}
+
+.ablak-lenyilo-gomb:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--accent-color);
+}
+
+.ablak-lenyilo-lista {
+    max-height: min(50vh, 320px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-top: 1px solid var(--border-color);
+    background: color-mix(in srgb, var(--text-primary) 4%, transparent);
+}
+
+.ablak-lenyilo-lista .ablak-sor {
+    min-height: 48px;
+    padding-left: 24px;
+}
+
+/* a "Mindenki" sor a lista tetején */
+.ablak-lenyilo-mind {
+    width: 100%;
+    border: 0;
+    border-bottom: 1px solid var(--border-color);
+    background: transparent;
+    font: inherit;
+    font-weight: 700;
+    color: var(--accent-text);
+    text-align: left;
+    cursor: pointer;
 }
 
 /* ---------- Kétállású kapcsoló (pl. Egyenlő / Egyedi) ---------- */
