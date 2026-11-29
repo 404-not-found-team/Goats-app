@@ -277,6 +277,19 @@ ul li.active a {
     display: none;
 }
 
+/* Alsó sávi / fiók nav-ikon: az img/nav/*.webp csak maszk (forma), a színe a link színe
+   (currentColor) - így a kódból színeződik, minden témán látszik. Aktív oldalon a _filled változat. */
+.nav-ikon {
+    display: block;
+    width: 26px;
+    height: 26px;
+    margin: 0 auto;
+    background-color: currentColor;
+    -webkit-mask: var(--ikon) center / contain no-repeat;
+    mask: var(--ikon) center / contain no-repeat;
+    transition: background-color 0.2s ease;
+}
+
 /* Mobil reszponzív navbar & felnyíló fiók (Drawer)
    A szabályok azért győznek !important nélkül, mert a média blokk
    a fájlban az alapszabályok UTÁN van, és a szelektorok legalább
@@ -433,9 +446,22 @@ ul li.active a {
     }
 
     /* (0,2,2) > ul li.active a (0,1,3) */
+    /* a fiókban az aktív sor egészének accent háttere van; az ikon a szövegszínt (on-accent) kapja */
     .drawer-list li.active a {
         background: var(--accent-color);
         color: var(--on-accent);
+    }
+
+    /* alsó sáv: nincs háttér-gomb, az aktív fület a kitöltött, accent színű ikon jelzi
+       (1,1,3) > ul li.active a / ul li a:hover (0,1,3) */
+    ul#navBar li a,
+    ul#navBar li a:hover,
+    ul#navBar li.active a {
+        background: transparent;
+    }
+
+    ul#navBar li.active a {
+        color: var(--accent-text);
     }
 
     /* (0,2,0) > .rovid-szoveg / .teljes-szoveg (0,1,0) */

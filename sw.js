@@ -1,6 +1,6 @@
 // Cache verzió: minden éles kiadás után EMELD (pl. 'goats-v8'), hogy a felhasználók
 // eszközén a régi, lecserélt fájlok biztosan frissüljenek.
-const CACHE_NEV = 'goats-v118';
+const CACHE_NEV = 'goats-v122';
 
 // Az italok rétegképei (a ?v= verzióval együtt) külön, tartós tárba kerülnek: onnan azonnal jönnek,
 // nem kérjük le őket újra minden megnyitáskor, és a CACHE_NEV emelésekor sem törlődnek (az activate a
@@ -23,6 +23,20 @@ const ALAP = [
     'img/favicon-192.png',
     'img/icon-192.png',
     'img/ertesites-jelveny.png',
+    'img/nav/home.webp',
+    'img/nav/home_filled.webp',
+    'img/nav/debts.webp',
+    'img/nav/debts_filled.webp',
+    'img/nav/drinks.webp',
+    'img/nav/drinks_filled.webp',
+    'img/nav/plans.webp',
+    'img/nav/plans_filled.webp',
+    'img/nav/games.webp',
+    'img/nav/games_filled.webp',
+    'img/nav/testers.webp',
+    'img/nav/testers_filled.webp',
+    'img/nav/admin.webp',
+    'img/nav/admin_filled.webp',
     'img/zaszlok/de.svg',
     'img/zaszlok/en.svg',
     'img/zaszlok/hu.svg',
