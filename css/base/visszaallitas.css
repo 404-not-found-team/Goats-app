@@ -11,6 +11,12 @@ body {
     width: 100%;
 }
 
+/* A görgetősáv helyét mindig lefoglaljuk, hogy a megjelenése/eltűnése (pl. egy panel nyílásakor)
+   ne skálázza át a body rögzített (background-attachment: fixed) színátmenetét – e nélkül "beugrik" a háttér. */
+html {
+    scrollbar-gutter: stable;
+}
+
 body {
     font-size: var(--fs-base);
     background: var(--bg-gradient, var(--bg-color));
