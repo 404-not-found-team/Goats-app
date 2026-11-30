@@ -118,21 +118,24 @@ function zeroValaszto(ertek, valtas) {
 // Egy kategória-csempe: ikon, név, darabszám; bekapcsolva kerettel és pipával (aktív = látszik).
 // Alkategóriánként nem lehet szűrni: egy kategória vagy teljesen látszik, vagy egyáltalán nem.
 function kategoriaCsempe(fo, aktiv, valtas) {
-    const gomb = ujElem('button', 'szuro-csempe');
-    gomb.type = 'button';
-    gomb.classList.toggle('aktiv', aktiv);
-    gomb.setAttribute('aria-pressed', String(aktiv));
-    const ikon = ujElem('span', `ital-ikon ikon-${fo.ikon && /^[a-z0-9-]{1,30}$/.test(fo.ikon) ? fo.ikon : window.italKep.ikonFajl(fo.kod)}`);
-    ikon.setAttribute('aria-hidden', 'true');
-    const db = document.querySelectorAll(`.ital-kartya[data-kategoria="${fo.kod}"]`).length;
-    gomb.append(
-        ujElem('span', 'szuro-csempe-jel', '✓'),
-        ikon,
-        ujElem('span', 'szuro-csempe-nev', K().nevForditva(fo)),
-        ujElem('span', 'szuro-csempe-db', tr('drinks_count', '{n} ital', { n: db })),
+    const sor = ujElem('label', 'ablak-sor ablak-valaszto');
+    sor.classList.toggle('aktiv', aktiv);
+
+    const cb = ujElem('input');
+    cb.type = 'checkbox';
+    cb.checked = aktiv;
+
+    const allapot = ujElem('span', 'ablak-pipa');
+    allapot.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L19 7"></path></svg>';
+
+    sor.append(
+        cb,
+        ujElem('span', 'ablak-sor-szoveg', K().nevForditva(fo)),
+        allapot,
     );
-    gomb.addEventListener('click', valtas);
-    return gomb;
+
+    cb.addEventListener('change', valtas);
+    return sor;
 }
 
 // A kategória-csempék rácsa egy szűrőhöz, alatta a cukor-választó(k) a bekapcsolt, zero-szűrős kategóriákhoz.
@@ -242,7 +245,6 @@ export function alkalmazSzurot() {
     document.querySelectorAll('.ital-kartya').forEach(kartya => {
         kartya.hidden = !kartyaLathato(kartya);
     });
-    document.getElementById('csoport-szuro-hianyzik').hidden = !!allapot.csoportSzuro;
     frissitsSzamlalokat();
 }
 

@@ -59,13 +59,6 @@
             </div>
         </div>
 
-        <div id="csoport-szuro-hianyzik" class="szuro-hianyzik" hidden>
-            <p data-i18n="not_selected_drink_filter">A csoport még nem választotta ki, mely italok jelenjenek meg a
-                ranglistán.</p>
-            <button type="button" id="csoport-szuro-beallitas-gomb" class="gomb-szuro" data-i18n="set_now">Beállítás
-                most</button>
-        </div>
-
         <div class="ranglista-fo-tarolo">
             <div id="kategoriak-kontener"></div>
             <div id="forras-dobozok-kontener"></div>
@@ -76,8 +69,8 @@
 
                 <!-- Fejléc: Bezárás balra, Ital neve középen, Superadmin szerkesztés jobbra -->
                 <div class="ablak-fej">
-                    <button type="button" class="ablak-bezar" data-katt="zardItalErtekelesModal"
-                        aria-label="Bezárás" data-i18n-attr="aria-label:close">
+                    <button type="button" class="ablak-bezar" data-katt="zardItalErtekelesModal" aria-label="Bezárás"
+                        data-i18n-attr="aria-label:close">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                             stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
                             <path d="M6 6l12 12M18 6L6 18"></path>
@@ -247,47 +240,36 @@
             </div>
         </div>
 
-        <div id="szuro-modal" class="modal-hatter-ui" hidden>
-            <div class="modal-doboz-ui szuro-modal-doboz" role="dialog" aria-modal="true"
-                aria-labelledby="szuro-modal-cim">
-                <h3 id="szuro-modal-cim" class="szuro-modal-cim" data-i18n="tierlist_filters">Mit mutasson a ranglista?
-                </h3>
+        <div id="szuro-modal" class="ablak-hatter" hidden>
+            <div class="ablak" role="dialog" aria-modal="true" aria-labelledby="szuro-modal-cim">
 
-                <div class="szuro-fulek" role="tablist">
-                    <button type="button" id="szuro-ful-sajat" class="szuro-ful aktiv" role="tab" aria-selected="true"
-                        aria-controls="szuro-panel-sajat" data-i18n="filter_own_view">Nekem</button>
-                    <button type="button" id="szuro-ful-csoport" class="szuro-ful" role="tab" aria-selected="false"
-                        aria-controls="szuro-panel-csoport" data-i18n="filter_group_setting">Csoportnak</button>
+                <!-- Fejléc: Bezárás balra, cím középen, "Kész" gomb jobbra -->
+                <div class="ablak-fej">
+                    <button type="button" class="ablak-bezar szuro-bezar" aria-label="Bezárás"
+                        data-i18n-attr="aria-label:close">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                            <path d="M6 6l12 12M18 6L6 18"></path>
+                        </svg>
+                    </button>
+
+                    <h3 id="szuro-modal-cim" data-i18n="tierlist_filters">Mit mutasson?</h3>
+
+                    <button type="button" class="ablak-fo szuro-bezar" data-i18n="done">Kész</button>
                 </div>
 
-                <!-- Saját nézet: csak ebben a böngészőablakban él, nem mentjük el sehova -->
-                <div id="szuro-panel-sajat" class="szuro-panel" role="tabpanel">
-                    <p class="szuro-leiras" data-i18n="filter_own_desc">Koppints egy kategóriára a ki- és
-                        bekapcsoláshoz. Pipa = látszik. Ez csak nálad változik, és megmarad.</p>
-                    <div id="sajat-szuro-kategoriak" class="szuro-kategoria-lista"></div>
+                <!-- Törzs: Leírás, kategória kapcsolók és az Alaphelyzet gomb -->
+                <div class="ablak-torzs">
+                    <p class="ablak-szakasz">Kategóriák</p>
+                    <div id="szuro-panel-sajat" class="ablak-csoport" role="tabpanel">
 
-                    <div class="szuro-footer">
-                        <button type="button" id="sajat-szuro-alaphelyzet" class="sm-btn gomb-masodlagos"
-                            data-i18n="reset_default">Alaphelyzet</button>
-                        <button type="button" class="sm-btn gomb-kesz szuro-bezar" data-i18n="done">Kész</button>
+                        <div id="sajat-szuro-kategoriak" class="szuro-kategoria-lista"></div>
                     </div>
                 </div>
 
-                <!-- Csoport beállítás: elmentjük, a csoport minden tagjánál ez az alap -->
-                <div id="szuro-panel-csoport" class="szuro-panel" role="tabpanel" hidden>
-                    <p class="szuro-leiras" data-i18n="filter_group_desc">Ezek a kategóriák látszanak alapból a csoport
-                        minden tagjánál. Mentés után érvényes.</p>
-                    <div id="csoport-szuro-kategoriak" class="szuro-kategoria-lista"></div>
-                    <p id="csoport-szuro-allapot" class="szuro-allapot" role="status" aria-live="polite"></p>
-                    <div class="szuro-footer">
-                        <button type="button" class="sm-btn gomb-masodlagos szuro-bezar"
-                            data-i18n="cancel">Mégse</button>
-                        <button type="button" id="csoport-szuro-mentes" class="sm-btn gomb-kesz"
-                            data-i18n="save">Mentés</button>
-                    </div>
-                </div>
             </div>
         </div>
+
     </div>
 </body>
 
