@@ -60,6 +60,14 @@ export async function tartozasokEgyenlitese(aId, bId) {
     return error;
 }
 
+// Egy tétel kifizetettnek jelölése (RPC): a nyitott része egy 'kifizetes' típusú egyenlítésként kerül
+// az előzményekbe, így ugyanúgy visszavonható, mint a beszámítás. Visszaadja a hibát (sikernél null).
+export async function tartozasKifizetese(tartozasId) {
+    const { error } = await client.rpc('tartozas_kifizetese', { p_tartozas: tartozasId });
+    hibaVan(error, 'a kifizetés rögzítésekor');
+    return error;
+}
+
 // Egy egyenlítés visszavonása (RPC); visszaadja a hibát (sikernél null)
 export async function egyenlitesVisszavonasa(egyenlitesId) {
     const { error } = await client.rpc('tartozas_egyenlites_visszavonasa', { p_egyenlites: egyenlitesId });

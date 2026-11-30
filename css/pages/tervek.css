@@ -123,22 +123,6 @@
     color: var(--text-secondary);
 }
 
-/* Egy sorba rendező konténer */
-.terv-input-sor {
-    display: flex;
-    gap: 12px;
-    align-items: center;
-    width: 100%;
-    margin-bottom: 20px;
-}
-
-/* Az input mező kitölti a rendelkezésre álló helyet */
-.terv-input-sor .floating-group {
-    flex: 1;
-    margin-bottom: 0;
-}
-
-/* A Hozzáad gomb stílusa: a közös fejlécgomb (css/elemek/oldal-fejlec.css, .fejlec-gomb) */
 
 /* ==========================================================================
    3. RESZPONZÍV SZABÁLYOK
@@ -154,15 +138,12 @@
     }
 }
 
-/* a fejlécben (jobbra) a beviteli sor: nincs alatta térköz, így függőlegesen középen van */
-.fejlec-gombok .terv-input-sor {
-    width: 420px;
-    max-width: 100%;
-    margin-bottom: 0;
+/* Új terv ablak: a közös .sm-card alapból 480px magas – ez a kis űrlap a tartalmához igazodik */
+.terv-ablak-kartya {
+    height: auto;
+    gap: 16px;
 }
 
-@media (max-width: 600px) {
-    .fejlec-gombok .terv-input-sor {
-        width: 100%;
-    }
+.terv-ablak-kartya .floating-group {
+    margin: 8px 0 0;
 }

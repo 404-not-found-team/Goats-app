@@ -679,6 +679,7 @@ async function reszletFrissites(jatek) {
 
 function esemenyekBekotese() {
     $('uj-jatek-gomb').addEventListener('click', () => ugras('uj'));
+    $('uj-jatek-gomb-rovid').addEventListener('click', () => ugras('uj'));
     $('jsz-vissza').addEventListener('click', vissza);
 
     $('jsz-kereso').addEventListener('input', (e) => { keresett = e.target.value; kirajzolasLista(); });

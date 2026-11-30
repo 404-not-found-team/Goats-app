@@ -59,11 +59,12 @@ export function toast(szoveg, tipus = 'info') {
 
 // Egy ablak megnyitása: fókusz az első gombra (veszélyes műveletnél a Mégse-re), Tab nem megy ki belőle,
 // Esc vagy a háttérre kattintás = Mégse. A visszatérési érték a lezaro() függvénynek átadott érték.
-function ablak({ ikon, veszely, cim, szoveg, tartalom, gombok, alapFokusz }) {
+function ablak({ ikon, veszely, cim, szoveg, tartalom, gombok, alapFokusz, kerdes = false }) {
     return new Promise((megold) => {
         const elozoFokusz = document.activeElement;
         const hatter = elem('div', 'sm-overlay app-ablak-hatter');
-        const kartya = elem('div', 'sm-card app-ablak');
+        // kerdes: igen/nem kérdés → kis középső ablak, a gombok soronként (lásd ablakok.css, .app-ablak-kerdes)
+        const kartya = elem('div', `sm-card app-ablak${kerdes ? ' app-ablak-kerdes' : ''}`);
         kartya.setAttribute('role', 'alertdialog');
         kartya.setAttribute('aria-modal', 'true');
         const cimId = `app-ablak-cim-${Date.now()}`;
@@ -120,9 +121,10 @@ function ablak({ ikon, veszely, cim, szoveg, tartalom, gombok, alapFokusz }) {
 
 // ---------- Megerősítés ----------
 
-// A rövid kérdés a cím; a hosszabb szöveg alá kerül egy általános „Biztos vagy benne?” cím alá
-export function megerosites(szoveg, { gomb, veszely = false } = {}) {
-    const rovid = String(szoveg).length <= 80;
+// A rövid kérdés a cím; a hosszabb szöveg alá kerül egy általános „Biztos vagy benne?” cím alá.
+// cim: saját cím (ekkor a szoveg mindig alatta van, pl. az Egyenlítés két sora)
+export function megerosites(szoveg, { gomb, veszely = false, cim } = {}) {
+    const rovid = !cim && String(szoveg).length <= 80;
     const gombok = (lezaro) => [
         { szoveg: t('cancel', 'Mégse'), osztaly: 'app-gomb-masodlagos', kattintas: () => lezaro(false) },
         { szoveg: gomb || t('ok', 'OK'), osztaly: veszely ? 'app-gomb-veszely' : 'app-gomb-fo', kattintas: () => lezaro(true) },
@@ -131,9 +133,10 @@ export function megerosites(szoveg, { gomb, veszely = false } = {}) {
     return ablak({
         ikon: veszely ? '!' : '?',
         veszely,
-        cim: rovid ? szoveg : t('dlg_sure', 'Biztos vagy benne?'),
+        cim: cim || (rovid ? szoveg : t('dlg_sure', 'Biztos vagy benne?')),
         szoveg: rovid ? '' : szoveg,
         gombok,
+        kerdes: true,
         // veszélyes műveletnél a Mégse kapja a fókuszt, hogy egy véletlen Enter ne töröljön
         alapFokusz: (kartya) => kartya.querySelector(veszely ? '.app-gomb-masodlagos' : '.app-gomb-fo'),
     });
@@ -162,6 +165,7 @@ export function begepeloMegerosites({ cim, szoveg, szo, gomb }) {
         tartalom: mezo,
         gombok,
         alapFokusz: () => mezo,
+        kerdes: true,
     });
     // a törlés gomb csak a pontos szó beírása után nyomható
     const torlesGomb = mezo.closest('.app-ablak')?.querySelector('.app-gomb-veszely');

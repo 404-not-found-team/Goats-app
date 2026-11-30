@@ -1,14 +1,19 @@
-// Tartozások oldal: ki kinek tartozik (összevont kártyák), új tartozás felvétele közös költség-elosztással.
-// Modul: az adatréteg (tartozasok-adat.js) végzi a Supabase-hívásokat; a lenyíló részletek és az egyenlítés
+// Tartozások oldal: saját egyenleg + csoport-táblázat címkékkel ("+3 000 Ákostól", "−500 Ferinek"), egy címkére
+// koppintva a pár tételei (Kifizetve / Törlés, kölcsönös tartozásnál Egyenlítés); új tartozás közös költség-elosztással.
+// Modul: az adatréteg (tartozasok-adat.js) végzi a Supabase-hívásokat; a pár tételei és az egyenlítés
 // a tartozasok-egyenlites.js-ben vannak, csak első használatkor töltődnek be.
 import { betolt } from '../../segedek/adat-gyorsitotar.js';
-import { tartozasokLekerese, tartozasokMentese, tartozasTorlese } from './tartozasok-adat.js';
+import { tartozasokLekerese, tartozasokMentese, tartozasTorlese, tartozasKifizetese } from './tartozasok-adat.js';
+
+// Egy tartozás-sor (egy főre jutó rész) felső határa Ft-ban – az adatbázis is ezt kényszeríti ki
+const MAX_TARTOZAS_FORE = 100000000;
 
 window.onload = async function () {
     if (window.goatsAuth) await window.goatsAuth.ready;
     // Globálisan kikapcsolt tartozás-felvétel (FELADAT15): a gomb letiltva, a szerver is elutasítaná
     window.goatsKapcsolok?.funkcioGombTiltas(document.getElementById('tartozasHozzaadGomb'), 'funkcio_tartozas_felvetel');
     window.goatsKapcsolok?.funkcioGombTiltas(document.getElementById('uj-tartozas-gomb'), 'funkcio_tartozas_felvetel');
+    window.goatsKapcsolok?.funkcioGombTiltas(document.getElementById('uj-tartozas-gomb-rovid'), 'funkcio_tartozas_felvetel');
     ujTartozasAblakBekotese();
     initMembersAndContainers();
     loadTartozasok(true);
@@ -19,8 +24,15 @@ window.onload = async function () {
     document.getElementById('dropdownContent')?.addEventListener('change', frissitKozosKoltseg);
     document.getElementById('egyediOsszegek')?.addEventListener('input', frissitOsszesen);
 
-    // Összevont sorok nyila / egyenlítés gomb – egyszer felkötve, a kártyák újrarajzolásakor is működik
-    document.querySelector('.tartozasok-grid')?.addEventListener('click', kezeldTartozasKattintast);
+    // Címkék, saját egyenleg sorai, pár-panel gombjai – egyszer felkötve, újrarajzoláskor is működik.
+    // A .jobb-sav-ra kötjük (nem a konténerre), mert a pár-panel a konténeren KÍVÜL, de a .jobb-sav-on belül van.
+    document.querySelector('.jobb-sav')?.addEventListener('click', kezeldTartozasKattintast);
+    // Esc a pár-panelt csukja – de csak ha nem egy fölötte lévő ablakot zárt be épp
+    // (azok az Esc-et "elfogyasztják": preventDefault, lásd ujTartozasAblakBekotese és ablakok.js)
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !e.defaultPrevented
+            && document.getElementById('uj-tartozas-modal')?.hidden !== false) zardPart();
+    });
 };
 
 // aktualisGroupCode(): lásd js/segedek/csoport-kod.js (közös, minden klasszikus oldalscript használja)
@@ -80,174 +92,136 @@ function getMemberColor(index) {
 
 let selectedKinek = '';      // user_id
 
-function toggleDropdown() {
-    const content = document.getElementById('dropdownContent');
-    const isShowing = content ? content.classList.contains('show') : false;
-    closeAllDropdowns();
-    if (content && !isShowing) content.classList.add('show');
+// A "Kinek?" és a "Ki tartozik?" lenyíló sorok az Új tartozás ablakban (css/elemek/ablak.css, .ablak-lenyilo):
+// a sor végén a választott érték, koppintásra a sor alatt nyílik a lista (pipás sorok: rejtett rádió /
+// jelölőnégyzet, a név, a végén a pipa).
+const PIPA_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L19 7"></path></svg>';
+
+function valasztoSor(tipus, nev, ertek, szoveg) {
+    const sor = document.createElement('label');
+    sor.className = 'ablak-sor ablak-valaszto';
+    const input = document.createElement('input');
+    input.type = tipus;
+    input.name = nev;
+    input.value = ertek;
+    const felirat = document.createElement('span');
+    felirat.className = 'ablak-sor-szoveg';
+    felirat.textContent = szoveg;
+    const pipa = document.createElement('span');
+    pipa.className = 'ablak-pipa';
+    pipa.innerHTML = PIPA_SVG; // állandó ikon, nem felhasználói adat
+    sor.append(input, felirat, pipa);
+    return { sor, input };
 }
 
-function toggleKinekDropdown() {
-    const content = document.getElementById('kinekDropdownContent');
-    const isShowing = content ? content.classList.contains('show') : false;
-    closeAllDropdowns();
-    if (content && !isShowing) content.classList.add('show');
+// Egy lenyíló sor nyitása/csukása (egyszerre csak egy lehet nyitva)
+function lenyiloAllit(gombId, nyitva) {
+    const gomb = document.getElementById(gombId);
+    if (!gomb) return;
+    gomb.setAttribute('aria-expanded', String(nyitva));
+    document.getElementById(gomb.getAttribute('aria-controls')).hidden = !nyitva;
 }
 
-function closeAllDropdowns() {
-    const c1 = document.getElementById('dropdownContent');
-    const c2 = document.getElementById('kinekDropdownContent');
-    if (c1) c1.classList.remove('show');
-    if (c2) c2.classList.remove('show');
+function lenyilokZarasa() {
+    lenyiloAllit('kinekGomb', false);
+    lenyiloAllit('kiTartozikGomb', false);
 }
 
-window.addEventListener('click', function (e) {
-    const d1 = document.getElementById('kiTartozikDropdown');
-    const d2 = document.getElementById('kinekDropdown');
-
-    if ((!d1 || !d1.contains(e.target)) && (!d2 || !d2.contains(e.target))) {
-        closeAllDropdowns();
-    }
-});
-
-function selectKinek(member, ragozottNev) {
-    selectedKinek = member;
-    const label = document.getElementById('kinekDropdownLabel');
-    if (label) {
-        label.textContent = ragozottNev;
-    }
-
-    const items = document.querySelectorAll('#kinekDropdownContent .dropdown-item');
-    items.forEach(item => {
-        if (item.dataset.value === member) {
-            item.classList.add('selected');
-        } else {
-            item.classList.remove('selected');
-        }
-    });
-
-    frissitKozosKoltseg();
-    closeAllDropdowns();
+function lenyiloValt(gombId) {
+    const nyitva = document.getElementById(gombId)?.getAttribute('aria-expanded') === 'true';
+    lenyilokZarasa();
+    lenyiloAllit(gombId, !nyitva);
 }
 
-function updateDropdownLabel() {
-    const checkedBoxes = document.querySelectorAll('#dropdownContent input[type="checkbox"]:checked');
-    const label = document.getElementById('dropdownBtnLabel');
-    if (!label) return;
-
-    if (checkedBoxes.length === 0) {
-        label.textContent = tr('who_owes', 'Ki tartozik?');
-    } else if (checkedBoxes.length === 1) {
-        label.textContent = checkedBoxes[0].parentElement.querySelector('span')?.textContent || tr('who_owes', 'Ki tartozik?');
-    } else {
-        label.textContent = tr('n_people_selected', '{n} ember kiválasztva', { n: checkedBoxes.length });
-    }
+function feliratBeallit(elem, szoveg) {
+    const ures = !szoveg;
+    elem.textContent = szoveg || tr('tap_to_choose', 'Válassz');
+    elem.classList.toggle('ures', ures);
 }
 
-async function initMembersAndContainers() {
+function frissitKinekFelirat() {
+    const valasztott = document.querySelector('#kinekDropdownContent input:checked');
+    feliratBeallit(document.getElementById('kinekDropdownLabel'),
+        valasztott?.closest('label')?.querySelector('.ablak-sor-szoveg')?.textContent || '');
+}
+
+function frissitKiTartozikFelirat() {
+    const dobozok = [...document.querySelectorAll('#dropdownContent input')];
+    const jelolt = dobozok.filter(d => d.checked);
+    let szoveg = '';
+    if (jelolt.length && jelolt.length === dobozok.length) szoveg = tr('everyone', 'Mindenki');
+    else if (jelolt.length > 2) szoveg = tr('n_people_selected', '{n} ember kiválasztva', { n: jelolt.length });
+    else szoveg = jelolt.map(d => d.closest('label').querySelector('.ablak-sor-szoveg').textContent).join(', ');
+    feliratBeallit(document.getElementById('dropdownBtnLabel'), szoveg);
+}
+
+// "Kinek?" alapból a bejelentkezett tag (nagy eséllyel neki tartoznak: az veszi fel, aki fizetett)
+function kinekAlapra() {
+    const sajat = sajatAzonosito();
+    const radio = [...document.querySelectorAll('#kinekDropdownContent input')].find(i => i.value === sajat);
+    if (radio) radio.checked = true;
+    selectedKinek = radio ? sajat : '';
+    frissitKinekFelirat();
+}
+
+function initMembersAndContainers() {
     const members = aktualisTagok();
 
+    // Kinek tartozik? – egyválasztós (rádió); a név ragozva: "Zalánnak". Választás után becsukódik.
     const kinekContent = document.getElementById('kinekDropdownContent');
-    const dropdownContent = document.getElementById('dropdownContent');
-
     if (kinekContent) {
-        kinekContent.innerHTML = '';
-        members.forEach(member => {
-            const ragozottNev = getNakNek(member.display_name);
-            const itemDiv = document.createElement('div');
-            itemDiv.className = 'dropdown-item';
-            itemDiv.dataset.value = member.user_id;
-            itemDiv.textContent = ragozottNev;
-
-            itemDiv.addEventListener('click', () => selectKinek(member.user_id, ragozottNev));
-            kinekContent.appendChild(itemDiv);
-        });
+        kinekContent.replaceChildren(...members.map(member => {
+            const { sor, input } = valasztoSor('radio', 'kinek', member.user_id, getNakNek(member.display_name));
+            input.addEventListener('change', () => {
+                selectedKinek = member.user_id;
+                frissitKinekFelirat();
+                lenyiloAllit('kinekGomb', false);
+                document.getElementById('kinekGomb')?.focus();
+                frissitKozosKoltseg();
+            });
+            return sor;
+        }));
+        kinekAlapra();
     }
 
+    // Ki tartozik? – többválasztós (jelölőnégyzet), nyitva marad; a költség-előnézetet a konténer
+    // 'change' figyelője frissíti (window.onload)
+    const dropdownContent = document.getElementById('dropdownContent');
     if (dropdownContent) {
-        dropdownContent.innerHTML = '';
-        members.forEach(member => {
-            const itemDiv = document.createElement('label');
-            itemDiv.className = 'dropdown-item';
-
-            const checkbox = document.createElement('input');
-            checkbox.type = 'checkbox';
-            checkbox.value = member.user_id;
-            checkbox.addEventListener('change', updateDropdownLabel);
-
-            const span = document.createElement('span');
-            span.textContent = member.display_name;
-
-            itemDiv.appendChild(checkbox);
-            itemDiv.appendChild(span);
-            dropdownContent.appendChild(itemDiv);
-        });
+        dropdownContent.replaceChildren(...members.map(member =>
+            valasztoSor('checkbox', 'ki-tartozik', member.user_id, member.display_name).sor));
+        dropdownContent.addEventListener('change', frissitKiTartozikFelirat);
+        frissitKiTartozikFelirat();
     }
 
-    // A saját doboz kerül előre (a szín a tag eredeti sorszámából jön, így nem változik).
-    // Telefonon a dobozok összecsukott sorok (név, összeg); a sajátunk nyitva indul.
-    const gridContainer = document.querySelector('.tartozasok-grid');
-    if (gridContainer) {
-        gridContainer.innerHTML = '';
-        const sajatId = sajatAzonosito();
-        const sorrend = members.map((member, index) => ({ member, index }))
-            .sort((a, b) => (b.member.user_id === sajatId) - (a.member.user_id === sajatId));
-        sorrend.forEach(({ member, index }) => {
-            const sajat = member.user_id === sajatId;
-            const boxDiv = document.createElement('div');
-            boxDiv.className = 'box';
-            boxDiv.classList.add('tagdoboz', szinOsztaly(getMemberColor(index)));
-            boxDiv.classList.toggle('nyitva', sajat);
-            boxDiv.classList.toggle('sajat', sajat);
+    document.getElementById('kinekGomb')?.addEventListener('click', () => lenyiloValt('kinekGomb'));
+    document.getElementById('kiTartozikGomb')?.addEventListener('click', () => lenyiloValt('kiTartozikGomb'));
 
-            const h3 = document.createElement('h3');
-            const fejlec = document.createElement('button');
-            fejlec.type = 'button';
-            fejlec.className = 'tagdoboz-fejlec';
-            fejlec.setAttribute('aria-expanded', String(sajat));
-
-            const nevBlokk = document.createElement('span');
-            nevBlokk.className = 'tagdoboz-nevblokk';
-            const nev = document.createElement('span');
-            nev.className = 'tagdoboz-nev';
-            nev.textContent = member.display_name;
-            const info = document.createElement('span');
-            info.className = 'tagdoboz-info';
-            nevBlokk.append(nev, info);
-
-            const osszeg = document.createElement('span');
-            osszeg.className = 'tagdoboz-osszeg';
-
-            const nyil = document.createElement('span');
-            nyil.className = 'tagdoboz-nyil';
-            nyil.setAttribute('aria-hidden', 'true');
-            nyil.textContent = '›';
-
-            fejlec.append(nevBlokk, osszeg, nyil);
-            h3.appendChild(fejlec);
-
-            const listDiv = document.createElement('div');
-            listDiv.className = 'tagdoboz-lista';
-            listDiv.dataset.memberId = member.user_id;
-
-            boxDiv.appendChild(h3);
-            boxDiv.appendChild(listDiv);
-            gridContainer.appendChild(boxDiv);
-        });
-    }
+    // "Mindenki": ha nincs mindenki kijelölve, mindenkit kijelöl; ha igen, senkit
+    document.getElementById('mindenki-gomb')?.addEventListener('click', () => {
+        const dobozok = [...document.querySelectorAll('#dropdownContent input')];
+        const mind = dobozok.length > 0 && dobozok.every(d => d.checked);
+        dobozok.forEach(d => { d.checked = !mind; });
+        frissitKiTartozikFelirat();
+        frissitKozosKoltseg();
+    });
 }
 
 function sajatAzonosito() {
     return window.goatsAuth?.getState()?.user?.id || null;
 }
 
-// Az utolsó betöltött összesítés ([{ados_id, hitelezo_id, nyitott_osszeg}]) – az egyenlítés-modal
-// "előtte" összegeit ebből olvassuk ki, nem kell külön RPC-hívás a gomb megnyitásakor.
+// Az utolsó betöltött összesítés ([{ados_id, hitelezo_id, nyitott_osszeg}]) – a címkék, a saját egyenleg
+// és az egyenlítés-modal "előtte" összegei is ebből jönnek, nem kell külön RPC-hívás.
 let osszesitesAdatok = [];
+
+// A nyitott pár-panel: { ados, hitelezo } vagy null; és az elem, amelyik megnyitotta (bezáráskor oda megy a fókusz)
+let nyitottPar = null;
+let parNyitoElem = null;
 
 function nyitottOsszeg(adosId, hitelezoId) {
     const sor = osszesitesAdatok.find(s => s.ados_id === adosId && s.hitelezo_id === hitelezoId);
-    return sor ? sor.nyitott_osszeg : 0;
+    return sor ? Number(sor.nyitott_osszeg) : 0;
 }
 
 // Oldalbetöltéskor (elsoBetoltes) előbb az utoljára látott tartozások jelennek meg azonnal, a friss
@@ -258,110 +232,136 @@ async function loadTartozasok(elsoBetoltes = false) {
     await betolt('tartozasok', () => tartozasokLekerese(groupCode), megjelenitTartozasok, { taroltElobb: elsoBetoltes === true });
 }
 
+// Magyar ablativusz-rag (-tól/-től), a getNakNek párja; más nyelven a név változatlan
+function getTolTol(name) {
+    if (!name) return '';
+    if (window.goatsNyelv && goatsNyelv.aktualis() !== 'hu') return name;
+    const vanBenneMely = name.toLowerCase().split('').some(c => 'aáoóuú'.includes(c));
+    return name + (vanBenneMely ? 'tól' : 'től');
+}
+
+// Ezres tagolás "Ft" nélkül (a címkékben: "+3 000 Ákostól")
+function formatSzam(szam) {
+    return String(Math.round(szam)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+}
+
+// Kerek monogram a tag színével (a szín a tag eredeti sorszámából jön, így nem változik)
+function tagAvatar(member, index) {
+    const avatar = document.createElement('span');
+    avatar.className = 'tag-avatar';
+    if (index !== -1) avatar.classList.add(szinOsztaly(getMemberColor(index)));
+    avatar.setAttribute('aria-hidden', 'true');
+    avatar.textContent = (member?.display_name || '?').trim().slice(0, 2);
+    return avatar;
+}
+
 function megjelenitTartozasok(adat) {
     const members = aktualisTagok();
-    const tagById = id => members.find(m => m.user_id === id);
-    // A migráció előtti, nem párosított sorokhoz: név alapú tartalék
-    const tagByName = nev => members.find(m => m.display_name === nev);
+    osszesitesAdatok = (adat.osszesites || []).filter(s => Number(s.nyitott_osszeg) > 0);
 
-    osszesitesAdatok = adat.osszesites || [];
-
-    members.forEach(member => {
-        const targetDiv = document.querySelector(`[data-member-id="${CSS.escape(member.user_id)}"]`);
-        if (targetDiv) targetDiv.innerHTML = '';
-    });
-
-    members.forEach((ados, memberIndex) => {
-        const targetDiv = document.querySelector(`[data-member-id="${CSS.escape(ados.user_id)}"]`);
-        if (!targetDiv) return;
-
-        const sajatSorok = osszesitesAdatok.filter(s => s.ados_id === ados.user_id && s.nyitott_osszeg > 0);
-        sajatSorok.forEach(sor => {
-            targetDiv.appendChild(epitsOsszevontKartyat(sor, ados, memberIndex, members));
-        });
-    });
-
-    // Régi, azonosító nélküli sorok (a jelenlegi kód nem tud párba állítani se egyenlítéshez,
-    // se összevonáshoz) – ugyanúgy, flat kártyaként jelenítjük meg, mint korábban.
-    (adat.legacy || []).forEach(item => {
-        const ados = tagById(item.ados_id) || tagByName(item.kitartozik);
-        if (!ados) return; // törölt vagy ismeretlen adós – nincs doboza
-
-        const targetDiv = document.querySelector(`[data-member-id="${CSS.escape(ados.user_id)}"]`);
-        if (!targetDiv) return;
-
-        const hitelezo = tagById(item.hitelezo_id) || tagByName(item.kinek);
-        const hitelezoNev = hitelezo ? hitelezo.display_name : (item.kinek || tr('deleted_member', 'Törölt tag'));
-        const felvette = tagById(item.felvette_id);
-        const memberIndex = members.indexOf(ados);
-
-        const card = document.createElement('div');
-        card.className = 'tartozas-kartya';
-        if (memberIndex !== -1) card.classList.add('tagkartya', szinOsztaly(getMemberColor(memberIndex)));
-
-        const row = document.createElement('div');
-        row.className = 'tartozas-sor';
-
-        const textSpan = document.createElement('span');
-        textSpan.textContent = tr('debt_row', '{name} {amount} Ft-tal - {why}', { name: getNakNek(hitelezoNev), amount: item.mennyiert, why: item.miert });
-
-        const deleteSpan = document.createElement('span');
-        deleteSpan.textContent = '🗑️';
-        deleteSpan.title = tr('delete', 'Törlés');
-        deleteSpan.className = 'torles-jel';
-        deleteSpan.addEventListener('click', () => deleteTartozas(item.id));
-
-        row.appendChild(textSpan);
-        row.appendChild(deleteSpan);
-        card.appendChild(row);
-
-        if (item.felvette_id) {
-            const meta = document.createElement('div');
-            meta.className = 'meta-szoveg';
-            const mikor = item.felvetel_ideje
-                ? ' · ' + new Date(item.felvetel_ideje).toLocaleDateString(goatsNyelv.locale())
-                : '';
-            meta.textContent = tr('added_by', 'Felvette: {who}', { who: felvette ? felvette.display_name : tr('deleted_member', 'Törölt tag') }) + mikor;
-            card.appendChild(meta);
-        }
-
-        targetDiv.appendChild(card);
-    });
-
-    frissitDobozOsszesitoket(members, adat.legacy || []);
+    rajzolCsoportot(members);
+    rajzolRegiTeteleket(members, adat.legacy || []);
     frissitSajatEgyenleget(members);
 
-    // Üres üzenetek kirakása, ha nincs tartozás
-    members.forEach(member => {
-        const targetDiv = document.querySelector(`[data-member-id="${CSS.escape(member.user_id)}"]`);
-        if (targetDiv && targetDiv.children.length === 0) {
-            const emptyMsg = document.createElement('p');
-            emptyMsg.className = 'empty-msg ures-tartozas';
-            emptyMsg.textContent = tr('no_debts_yet', 'Még nincs tartozás');
-            targetDiv.appendChild(emptyMsg);
+    // A nyitott panel a friss számokat mutassa (kifizetés, törlés, egyenlítés után)
+    if (nyitottPar) nyisdPart(nyitottPar.ados, nyitottPar.hitelezo, { frissites: true });
+}
+
+// Egy címke: zöld "+850 Feritől" (ennyi jár a sor tagjának) vagy piros "−500 Ferinek" (ennyivel tartozik)
+function cimke(adosId, hitelezoId, osszeg, plusz) {
+    const gomb = document.createElement('button');
+    gomb.type = 'button';
+    gomb.className = `tartozas-cimke ${plusz ? 'plusz' : 'minusz'}`;
+    gomb.dataset.ados = adosId;
+    gomb.dataset.hitelezo = hitelezoId;
+    gomb.textContent = plusz
+        ? tr('chip_from', '+{amount} {name}', { amount: formatSzam(osszeg), name: getTolTol(tagNev(adosId)) })
+        : tr('chip_to', '−{amount} {name}', { amount: formatSzam(osszeg), name: getNakNek(tagNev(hitelezoId)) });
+    if (nyitottPar && nyitottPar.ados === adosId && nyitottPar.hitelezo === hitelezoId) gomb.classList.add('kivalasztva');
+    return gomb;
+}
+
+// A csoport-táblázat: tagonként egy sor (a saját elöl), benne a nyitott tartozásai címkékként
+function rajzolCsoportot(members) {
+    const kontener = document.getElementById('csoport-sorok');
+    if (!kontener) return;
+    const sajatId = sajatAzonosito();
+    const sorrend = members.map((member, index) => ({ member, index }))
+        .sort((a, b) => (b.member.user_id === sajatId) - (a.member.user_id === sajatId));
+
+    kontener.replaceChildren(...sorrend.map(({ member, index }) => {
+        const sor = document.createElement('div');
+        sor.className = 'csoport-sor';
+        sor.classList.toggle('sajat', member.user_id === sajatId);
+
+        const nevElem = document.createElement('span');
+        nevElem.className = 'csoport-nev';
+        const nevSzoveg = document.createElement('span');
+        nevSzoveg.textContent = member.display_name;
+        nevElem.append(tagAvatar(member, index), nevSzoveg);
+        if (member.user_id === sajatId) {
+            const te = document.createElement('span');
+            te.className = 'te-jelveny';
+            te.textContent = tr('you_badge', 'Te');
+            nevElem.appendChild(te);
         }
-    });
+
+        const cimkek = document.createElement('span');
+        cimkek.className = 'csoport-cimkek';
+        const jar = osszesitesAdatok.filter(s => s.hitelezo_id === member.user_id);
+        const tartozik = osszesitesAdatok.filter(s => s.ados_id === member.user_id);
+        jar.forEach(s => cimkek.appendChild(cimke(s.ados_id, s.hitelezo_id, s.nyitott_osszeg, true)));
+        tartozik.forEach(s => cimkek.appendChild(cimke(s.ados_id, s.hitelezo_id, s.nyitott_osszeg, false)));
+        if (!cimkek.children.length) {
+            const ures = document.createElement('span');
+            ures.className = 'csoport-ures';
+            ures.textContent = tr('no_open_debt_short', 'Nincs nyitott tartozás');
+            cimkek.appendChild(ures);
+        }
+
+        sor.append(nevElem, cimkek);
+        return sor;
+    }));
 }
 
-// Az összecsukott dobozfejléc (telefonon látszik): mennyivel tartozik összesen és hány tételben
-function frissitDobozOsszesitoket(members, legacy) {
-    members.forEach(member => {
-        const lista = document.querySelector(`[data-member-id="${CSS.escape(member.user_id)}"]`);
-        const doboz = lista?.closest('.tagdoboz');
-        if (!doboz) return;
-        const nyitottak = osszesitesAdatok.filter(s => s.ados_id === member.user_id && s.nyitott_osszeg > 0);
-        const regiek = legacy.filter(l => l.ados_id === member.user_id || (!l.ados_id && l.kitartozik === member.display_name));
-        const db = nyitottak.length + regiek.length;
-        const osszeg = nyitottak.reduce((a, s) => a + Number(s.nyitott_osszeg), 0)
-            + regiek.reduce((a, l) => a + (Number(l.mennyiert) || 0), 0);
-        doboz.querySelector('.tagdoboz-info').textContent = db > 0
-            ? tr('n_debts', '{n} tartozás', { n: db })
-            : tr('no_debts_yet', 'Még nincs tartozás');
-        doboz.querySelector('.tagdoboz-osszeg').textContent = formatFt(osszeg);
+// Régi, azonosító nélküli sorok (nem állíthatók párba se egyenlítéshez, se összevonáshoz): egyszerű lista törléssel
+function rajzolRegiTeteleket(members, legacy) {
+    const kontener = document.getElementById('regi-tetelek');
+    if (!kontener) return;
+    const tagByName = nev => members.find(m => m.display_name === nev);
+    const nevE = (id, nev) => (id ? tagNev(id) : (tagByName(nev)?.display_name || nev || tr('deleted_member', 'Törölt tag')));
+
+    if (legacy.length === 0) {
+        kontener.hidden = true;
+        kontener.replaceChildren();
+        return;
+    }
+    const cim = document.createElement('h3');
+    cim.textContent = tr('old_items', 'Régi tételek');
+    const sorok = legacy.map(item => {
+        const sor = document.createElement('div');
+        sor.className = 'tetel-sor';
+        const szoveg = document.createElement('span');
+        szoveg.className = 'tetel-szoveg';
+        szoveg.textContent = tr('old_debt_row', '{debtor} → {creditor}: {why}', {
+            debtor: nevE(item.ados_id, item.kitartozik), creditor: nevE(item.hitelezo_id, item.kinek), why: item.miert,
+        });
+        const osszeg = document.createElement('b');
+        osszeg.className = 'tetel-osszeg';
+        osszeg.textContent = formatFt(Number(item.mennyiert) || 0);
+        const torles = document.createElement('button');
+        torles.type = 'button';
+        torles.className = 'tetel-gomb torles';
+        torles.textContent = tr('delete', 'Törlés');
+        torles.addEventListener('click', () => deleteTartozas(item.id));
+        sor.append(szoveg, osszeg, torles);
+        return sor;
     });
+    kontener.replaceChildren(cim, ...sorok);
+    kontener.hidden = false;
 }
 
-// "Az én egyenlegem": kinek tartozom és ki tartozik nekem (az összevont, nyitott összegekből)
+// "Az én egyenlegem": nettó egyenleg (+ jár, − tartozol), alatta kinek tartozom és ki tartozik nekem
 function frissitSajatEgyenleget(members) {
     const doboz = document.getElementById('sajat-egyenleg');
     const sajatId = sajatAzonosito();
@@ -370,36 +370,43 @@ function frissitSajatEgyenleget(members) {
         return;
     }
 
-    const tartozom = osszesitesAdatok.filter(s => s.ados_id === sajatId && s.nyitott_osszeg > 0);
-    const nekem = osszesitesAdatok.filter(s => s.hitelezo_id === sajatId && s.nyitott_osszeg > 0);
+    const tartozom = osszesitesAdatok.filter(s => s.ados_id === sajatId);
+    const nekem = osszesitesAdatok.filter(s => s.hitelezo_id === sajatId);
     const osszesen = sorok => sorok.reduce((a, s) => a + Number(s.nyitott_osszeg), 0);
-    document.getElementById('egyenleg-tartozom').textContent = formatFt(osszesen(tartozom));
-    document.getElementById('egyenleg-nekem').textContent = formatFt(osszesen(nekem));
+    const netto = osszesen(nekem) - osszesen(tartozom);
 
-    const sor = (masikId, szoveg, osszeg, irany) => {
+    const nettoElem = document.getElementById('egyenleg-netto');
+    nettoElem.textContent = (netto > 0 ? '+' : netto < 0 ? '−' : '') + formatFt(Math.abs(netto));
+    nettoElem.classList.toggle('egyenleg-nekem', netto > 0);
+    nettoElem.classList.toggle('egyenleg-tartozom', netto < 0);
+
+    const sor = (s, masikId, szoveg, irany) => {
         const index = members.findIndex(m => m.user_id === masikId);
-        const elem = document.createElement('div');
-        elem.className = 'egyenleg-sor';
-        const pont = document.createElement('span');
-        pont.className = 'egyenleg-pont';
-        if (index !== -1) pont.classList.add(szinOsztaly(getMemberColor(index)));
+        const gomb = document.createElement('button');
+        gomb.type = 'button';
+        gomb.className = 'egyenleg-sor';
+        gomb.dataset.ados = s.ados_id;
+        gomb.dataset.hitelezo = s.hitelezo_id;
         const szovegElem = document.createElement('span');
         szovegElem.className = 'egyenleg-sor-szoveg';
         szovegElem.textContent = szoveg;
         const osszegElem = document.createElement('b');
         osszegElem.className = irany;
-        osszegElem.textContent = formatFt(osszeg);
-        elem.append(pont, szovegElem, osszegElem);
-        return elem;
+        osszegElem.textContent = formatFt(s.nyitott_osszeg);
+        gomb.append(tagAvatar(members[index], index), szovegElem, osszegElem);
+        return gomb;
+    };
+    const csoport = (cimKulcs, cimAlap, gombok) => {
+        if (!gombok.length) return [];
+        const cim = document.createElement('h3');
+        cim.className = 'egyenleg-alcim';
+        cim.textContent = tr(cimKulcs, cimAlap);
+        return [cim, ...gombok];
     };
 
     const elemek = [
-        ...tartozom.map(s => sor(s.hitelezo_id,
-            tr('you_owe_name', '{name} tartozol', { name: getNakNek(tagNev(s.hitelezo_id)) }),
-            s.nyitott_osszeg, 'egyenleg-tartozom')),
-        ...nekem.map(s => sor(s.ados_id,
-            tr('owes_you', '{name} tartozik neked', { name: tagNev(s.ados_id) }),
-            s.nyitott_osszeg, 'egyenleg-nekem')),
+        ...csoport('you_owe_heading', 'Te tartozol', tartozom.map(s => sor(s, s.hitelezo_id, getNakNek(tagNev(s.hitelezo_id)), 'egyenleg-tartozom'))),
+        ...csoport('owed_to_you_heading', 'Neked tartoznak', nekem.map(s => sor(s, s.ados_id, tagNev(s.ados_id), 'egyenleg-nekem'))),
     ];
     if (elemek.length === 0) {
         const ures = document.createElement('p');
@@ -411,96 +418,90 @@ function frissitSajatEgyenleget(members) {
     doboz.hidden = false;
 }
 
-// Egy összevont (ados → hitelező) sor kártyája: fejléc (összeg + nyíl + esetleg egyenlítés gomb)
-// és egy üres, lazán betöltött részletek-konténer.
-function epitsOsszevontKartyat(sor, ados, memberIndex, members) {
-    const hitelezo = members.find(m => m.user_id === sor.hitelezo_id);
-    const hitelezoNev = hitelezo ? hitelezo.display_name : tr('deleted_member', 'Törölt tag');
+// ---------- Pár-panel (egy adós–hitelező pár tételei; telefonon alulról felcsúszó lap) ----------
 
-    const card = document.createElement('div');
-    card.className = 'tartozas-osszevont tagkartya';
-    card.classList.add(szinOsztaly(getMemberColor(memberIndex)));
-    card.dataset.ados = ados.user_id;
-    card.dataset.hitelezo = sor.hitelezo_id;
+async function nyisdPart(adosId, hitelezoId, { frissites = false } = {}) {
+    const panel = document.getElementById('par-reszletek');
+    if (!panel) return;
+    nyitottPar = { ados: adosId, hitelezo: hitelezoId };
 
-    const fejlec = document.createElement('div');
-    fejlec.className = 'tartozas-osszevont-fejlec';
+    document.querySelectorAll('.tartozas-cimke').forEach(c =>
+        c.classList.toggle('kivalasztva', c.dataset.ados === adosId && c.dataset.hitelezo === hitelezoId));
 
-    const nyilBtn = document.createElement('button');
-    nyilBtn.type = 'button';
-    nyilBtn.className = 'nyil-toggle';
-    nyilBtn.setAttribute('aria-expanded', 'false');
-    nyilBtn.textContent = '›';
+    const osszeg = nyitottOsszeg(adosId, hitelezoId);
+    const ellen = nyitottOsszeg(hitelezoId, adosId);
+    document.getElementById('par-cim').textContent =
+        tr('pair_title', '{debtor} tartozik {creditor}', { debtor: tagNev(adosId), creditor: getNakNek(tagNev(hitelezoId)) });
+    const osszegElem = document.getElementById('par-osszeg');
+    osszegElem.textContent = osszeg > 0 ? formatFt(osszeg) : tr('settled_short', 'rendezve');
+    osszegElem.classList.toggle('rendezve', osszeg <= 0);
 
-    const osszegSpan = document.createElement('span');
-    osszegSpan.className = 'tartozas-osszevont-osszeg';
-    osszegSpan.textContent = tr('owes_to', 'Tartozik {name}: {amount}', { name: getNakNek(hitelezoNev), amount: formatFt(sor.nyitott_osszeg) });
-
-    fejlec.appendChild(nyilBtn);
-    fejlec.appendChild(osszegSpan);
-
-    // Kölcsönös tartozás esetén bárki csoporttag indíthat egyenlítést (mint a törlésnél is)
-    const masikIranyu = nyitottOsszeg(sor.hitelezo_id, ados.user_id);
-    if (masikIranyu > 0) {
-        const egyenlitBtn = document.createElement('button');
-        egyenlitBtn.type = 'button';
-        egyenlitBtn.className = 'gomb-egyenlit';
-        egyenlitBtn.textContent = tr('settle_debts', 'Tartozások egyenlítése');
-        fejlec.appendChild(egyenlitBtn);
+    // Kölcsönös tartozásnál beszámítás: bárki csoporttag indíthatja (mint a törlést is)
+    const egyenlites = document.getElementById('par-egyenlites');
+    if (osszeg > 0 && ellen > 0) {
+        const info = document.createElement('span');
+        info.textContent = tr('pair_reverse', 'Közben {creditor} is tartozik {debtor}: {amount}', {
+            creditor: tagNev(hitelezoId), debtor: getNakNek(tagNev(adosId)), amount: formatFt(ellen),
+        });
+        const gomb = document.createElement('button');
+        gomb.type = 'button';
+        gomb.className = 'gomb-egyenlit';
+        gomb.textContent = tr('settle', 'Egyenlítés');
+        egyenlites.replaceChildren(info, gomb);
+        egyenlites.hidden = false;
+    } else {
+        egyenlites.replaceChildren();
+        egyenlites.hidden = true;
     }
 
-    const reszletek = document.createElement('div');
-    reszletek.className = 'tartozas-reszletek-kontener';
-    reszletek.hidden = true;
+    document.getElementById('par-hatter').hidden = false;
+    panel.hidden = false;
+    document.body.classList.add('par-nyitva');
+    if (!frissites) document.getElementById('par-cim').focus({ preventScroll: window.innerWidth > 600 });
 
-    card.appendChild(fejlec);
-    card.appendChild(reszletek);
-    return card;
+    const modul = await import('./tartozasok-egyenlites.js');
+    modul.toltsReszleteket(document.getElementById('par-tetelek'), adosId, hitelezoId);
 }
 
-// Egy kattintás-figyelő a teljes rácson (delegálás, mert a kártyák minden betöltéskor újraépülnek)
+function zardPart() {
+    const panel = document.getElementById('par-reszletek');
+    if (!panel || panel.hidden) return;
+    nyitottPar = null;
+    panel.hidden = true;
+    document.getElementById('par-hatter').hidden = true;
+    document.body.classList.remove('par-nyitva');
+    document.querySelectorAll('.tartozas-cimke.kivalasztva').forEach(c => c.classList.remove('kivalasztva'));
+    if (parNyitoElem?.isConnected) parNyitoElem.focus();
+    parNyitoElem = null;
+}
+
+// Egy kattintás-figyelő az egész elrendezésen (delegálás, mert a címkék minden betöltéskor újraépülnek)
 async function kezeldTartozasKattintast(e) {
-    // Telefonon a doboz fejléce nyitja/csukja a tag tartozásait (asztalin a CSS mindig mutatja őket)
-    const dobozFejlec = e.target.closest('.tagdoboz-fejlec');
-    if (dobozFejlec) {
-        const nyitva = dobozFejlec.closest('.tagdoboz').classList.toggle('nyitva');
-        dobozFejlec.setAttribute('aria-expanded', String(nyitva));
-        return;
-    }
-
-    const kartya = e.target.closest('.tartozas-osszevont');
-    if (!kartya) return;
-
-    const adosId = kartya.dataset.ados;
-    const hitelezoId = kartya.dataset.hitelezo;
-
-    if (e.target.closest('.nyil-toggle')) {
-        const nyilBtn = e.target.closest('.nyil-toggle');
-        const reszletek = kartya.querySelector('.tartozas-reszletek-kontener');
-        const nyitva = !reszletek.hidden;
-        reszletek.hidden = nyitva;
-        nyilBtn.setAttribute('aria-expanded', String(!nyitva));
-        nyilBtn.textContent = nyitva ? '›' : '⌄';
-
-        if (!nyitva && !reszletek.dataset.betoltve) {
-            reszletek.dataset.betoltve = '1';
-            const modul = await import('./tartozasok-egyenlites.js');
-            modul.toltsReszleteket(reszletek, adosId, hitelezoId);
+    const nyito = e.target.closest('.tartozas-cimke, .egyenleg-sor');
+    if (nyito) {
+        const { ados, hitelezo } = nyito.dataset;
+        if (nyitottPar && nyitottPar.ados === ados && nyitottPar.hitelezo === hitelezo) {
+            zardPart();
+            return;
         }
+        parNyitoElem = nyito;
+        nyisdPart(ados, hitelezo);
         return;
     }
 
-    if (e.target.closest('.gomb-egyenlit')) {
-        const members = aktualisTagok();
-        const ados = members.find(m => m.user_id === adosId);
-        const hitelezo = members.find(m => m.user_id === hitelezoId);
+    if (e.target.closest('#par-bezar') || e.target.closest('#par-hatter')) {
+        zardPart();
+        return;
+    }
 
+    if (e.target.closest('.gomb-egyenlit') && nyitottPar) {
+        const { ados: adosId, hitelezo: hitelezoId } = nyitottPar;
         const modul = await import('./tartozasok-egyenlites.js');
         modul.nyitEgyenlitesModal({
             aId: adosId,
-            aNev: ados ? ados.display_name : tr('deleted_member', 'Törölt tag'),
+            aNev: tagNev(adosId),
             bId: hitelezoId,
-            bNev: hitelezo ? hitelezo.display_name : tr('deleted_member', 'Törölt tag'),
+            bNev: tagNev(hitelezoId),
             aTartozikBnek: nyitottOsszeg(adosId, hitelezoId),
             bTartozikAnak: nyitottOsszeg(hitelezoId, adosId),
             beszamithato: Math.min(nyitottOsszeg(adosId, hitelezoId), nyitottOsszeg(hitelezoId, adosId)),
@@ -508,7 +509,23 @@ async function kezeldTartozasKattintast(e) {
     }
 }
 
+// Kifizetve: a tétel nyitott része rendezettnek számít; az előzményekből visszavonható
+async function kifizetTartozas(id) {
+    const hiba = await tartozasKifizetese(id);
+    if (hiba) {
+        goatsAblak.toast(hiba.message || tr('err_paid', 'A kifizetés rögzítése nem sikerült.'), 'hiba');
+        return;
+    }
+    goatsAblak.toast(tr('marked_paid', 'Kifizetve – az előzményekből visszavonható.'), 'ok');
+    loadTartozasok();
+}
+
+// Törlés: a tétel végleg eltűnik (pl. tévesen felvett tartozás) – ezért előtte megerősítés
 async function deleteTartozas(id) {
+    const biztos = await goatsAblak.megerosites(
+        tr('confirm_delete_debt', 'Biztosan törlöd ezt a tételt? Nem lehet visszavonni. Ha kifizették, inkább a „Kifizetve” gombot használd.'),
+        { gomb: tr('delete', 'Törlés'), veszely: true });
+    if (!biztos) return;
     if (!await tartozasTorlese(id, aktualisGroupCode())) {
         goatsAblak.toast(tr('err_deleting', 'Hiba történt a törlés során!'), 'hiba');
         return;
@@ -577,14 +594,17 @@ function egyediMezok(osszeg, resztvevok) {
     const alap = Math.floor(osszeg / resztvevok.length);
 
     konténer.replaceChildren(...resztvevok.map(id => {
-        const sor = document.createElement('div');
-        sor.className = 'egyedi-sor';
+        // C-sor: balra a név, jobbra az összeg (css/elemek/ablak.css)
+        const sor = document.createElement('label');
+        sor.className = 'ablak-sor';
         const nev = document.createElement('span');
+        nev.className = 'ablak-sor-szoveg';
         nev.textContent = tagNeve(id);
         const input = document.createElement('input');
         input.type = 'number';
         input.min = '0';
-        input.className = 'egyedi-input';
+        input.inputMode = 'numeric';
+        input.className = 'ablak-mezo jobbra egyedi-input';
         input.dataset.id = id;
         input.setAttribute('aria-label', tr('amount_of', '{name} összege', { name: tagNeve(id) }));
         input.value = elozo[id] !== undefined ? elozo[id] : alap;
@@ -678,25 +698,37 @@ function nyisdUjTartozasModal() {
         goatsAblak.toast(window.goatsKapcsolok.TILTVA_SZOVEG, 'info');
         return;
     }
+    // bezáráskor ide tér vissza a fókusz (a fejléc teljes vagy rövid "+" gombja, amelyik látszik)
+    ujTartozasNyito = document.activeElement;
     document.getElementById('uj-tartozas-modal').hidden = false;
-    document.getElementById('miertInput')?.focus();
+    document.getElementById('mennyiertInput')?.focus();
 }
+
+let ujTartozasNyito = null;
 
 function zardUjTartozasModal() {
-    closeAllDropdowns();
+    lenyilokZarasa();
     document.getElementById('uj-tartozas-modal').hidden = true;
-    document.getElementById('uj-tartozas-gomb')?.focus();
+    if (ujTartozasNyito?.isConnected) ujTartozasNyito.focus();
+    ujTartozasNyito = null;
 }
 
-// Bezárás a háttérre kattintva és Esc-re (ha egy lenyíló nyitva van, az Esc előbb azt csukja be)
+// Bezárás a háttérre kattintva (gépen) és Esc-re
 function ujTartozasAblakBekotese() {
     const ablak = document.getElementById('uj-tartozas-modal');
     if (!ablak) return;
     ablak.addEventListener('click', (e) => { if (e.target === ablak) zardUjTartozasModal(); });
     document.addEventListener('keydown', (e) => {
-        if (e.key !== 'Escape' || ablak.hidden) return;
-        if (document.querySelector('#uj-tartozas-modal .dropdown-content.show')) closeAllDropdowns();
-        else zardUjTartozasModal();
+        if (e.key !== 'Escape' || ablak.hidden || e.defaultPrevented) return;
+        e.preventDefault();
+        // ha egy lenyíló lista nyitva van, az Esc előbb azt csukja be
+        const nyitottGomb = ablak.querySelector('.ablak-lenyilo-gomb[aria-expanded="true"]');
+        if (nyitottGomb) {
+            lenyilokZarasa();
+            nyitottGomb.focus();
+            return;
+        }
+        zardUjTartozasModal();
     });
 }
 
@@ -727,6 +759,12 @@ async function addTartozas() {
         goatsAblak.toast(hiba, 'hiba');
         return;
     }
+    // Egy főre jutó felső határ: egyezik az adatbázis tartozasok_mennyiert_korlat megszorításával
+    // (a túl nagy összeg a tartozás-összesítést is elrontaná az egész csoportnak)
+    if (sorok.some(s => s.osszeg > MAX_TARTOZAS_FORE)) {
+        goatsAblak.toast(tr('err_debt_too_big', 'Túl nagy összeg: egy főre legfeljebb {max} jöhet ki.', { max: formatFt(MAX_TARTOZAS_FORE) }), 'hiba');
+        return;
+    }
     if (sorok.length === 0) {
         goatsAblak.toast(tr('err_need_debtor', 'Legalább egy adósnak kell lennie a hitelezőn kívül.'), 'hiba');
         return;
@@ -755,12 +793,9 @@ async function addTartozas() {
     document.getElementById('miertInput').value = '';
     document.getElementById('mennyiertInput').value = '';
 
-    selectedKinek = '';
-    document.getElementById('kinekDropdownLabel').textContent = tr('who_owes_whom', 'Kinek tartozik?');
-    document.querySelectorAll('#kinekDropdownContent .dropdown-item').forEach(i => i.classList.remove('selected'));
-
-    document.querySelectorAll('#dropdownContent input[type="checkbox"]:checked').forEach(cb => cb.checked = false);
-    updateDropdownLabel();
+    document.querySelectorAll('#dropdownContent input:checked').forEach(i => { i.checked = false; });
+    kinekAlapra();
+    frissitKiTartozikFelirat();
     frissitKozosKoltseg();
 
     zardUjTartozasModal();
@@ -770,8 +805,8 @@ async function addTartozas() {
 // ---------- Globális elérés ----------
 // Modulként a függvények nem kerülnek automatikusan a window-ra. Ezeket máshonnan hívják:
 // - a HTML data-katt gombjai (js/segedek/html-esemenyek.js a window-on keresi őket),
-// - az egyenlítés-modul (tartozasok-egyenlites.js): frissítés, törlés, névformázás.
+// - az egyenlítés-modul (tartozasok-egyenlites.js): frissítés, kifizetés, törlés, névformázás.
 Object.assign(window, {
-    nyisdUjTartozasModal, zardUjTartozasModal, toggleDropdown, toggleKinekDropdown, addTartozas,
-    loadTartozasok, deleteTartozas, formatFt, tagNev,
+    nyisdUjTartozasModal, zardUjTartozasModal, addTartozas,
+    loadTartozasok, deleteTartozas, kifizetTartozas, formatFt, tagNev,
 });

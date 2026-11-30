@@ -266,3 +266,78 @@
         transition: none;
     }
 }
+
+/* ---------- Igen/nem kérdés: kis középső ablak (a "C" terv) ----------
+   Csak a megerősítésekre (.app-ablak-kerdes); a pontbeíró űrlap a fenti, általános stílust kapja.
+   A gombok soronként, a művelet felül, a Mégse alatta (a DOM-ban fordítva vannak, így a
+   billentyűzettel a Mégse jön előbb, és veszélyes műveletnél az kapja a fókuszt). */
+.sm-card.app-ablak.app-ablak-kerdes {
+    width: 300px;
+    max-width: calc(100vw - 48px);
+    padding: 0;
+    gap: 0;
+    border-radius: 20px;
+    /* tömör háttér: a --card-bg több témában félig átlátszó */
+    background: linear-gradient(var(--card-bg), var(--card-bg)), var(--bg-color);
+    overflow-x: hidden;
+}
+
+.app-ablak-kerdes .app-ablak-ikon {
+    display: none;
+}
+
+.app-ablak-kerdes .app-ablak-cim {
+    padding: 22px 20px 0;
+}
+
+.app-ablak-kerdes .app-ablak-szoveg {
+    padding: 8px 20px 0;
+    font-size: var(--fs-sm);
+}
+
+.app-ablak-kerdes .app-ablak-mezo {
+    width: calc(100% - 40px);
+    margin: 14px 20px 0;
+}
+
+.app-ablak-kerdes .app-ablak-gombok {
+    flex-direction: column-reverse;
+    gap: 0;
+    margin-top: 18px;
+}
+
+.app-ablak-kerdes .app-ablak-gombok .sm-btn {
+    flex: none;
+    width: 100%;
+    min-height: 50px;
+    margin: 0;
+    border: 0;
+    border-top: 1px solid var(--border-color);
+    border-radius: 0;
+    background: transparent;
+    font-size: var(--fs-base);
+}
+
+.app-ablak-kerdes .app-gomb-masodlagos {
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+.app-ablak-kerdes .app-gomb-fo {
+    color: var(--accent-text);
+    font-weight: 700;
+}
+
+.app-ablak-kerdes .app-gomb-veszely {
+    color: var(--hiba-color);
+    font-weight: 700;
+}
+
+.app-ablak-kerdes .app-ablak-gombok .sm-btn:hover:not(:disabled) {
+    opacity: 1;
+    background: color-mix(in srgb, var(--text-primary) 6%, transparent);
+}
+
+.app-ablak-kerdes .app-ablak-gombok .sm-btn:focus-visible {
+    outline-offset: -4px;
+}

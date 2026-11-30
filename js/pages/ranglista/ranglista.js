@@ -36,6 +36,7 @@ async function inicializalas() {
     window.goatsAuth?.onChange(kinezetBeallit); // menet közbeni váltáskor is átáll
     // Globálisan kikapcsolt italjavaslat (FELADAT15): a gomb letiltva, a szerver is elutasítaná
     window.goatsKapcsolok?.funkcioGombTiltas(document.getElementById('uj-ital-gomb'), 'funkcio_italjavaslat');
+    window.goatsKapcsolok?.funkcioGombTiltas(document.getElementById('uj-ital-gomb-rovid'), 'funkcio_italjavaslat');
     const groupCode = aktualisGroupCode();
     const groupId = window.goatsAuth?.getState()?.group?.id || null;
 

@@ -224,15 +224,18 @@ export function jelentesAblakZarasa() {
     $('jelentesDialog').close();
 }
 
-// A feltöltés közben letiltja, utána visszaengedi a gombot (ha a funkció be van kapcsolva)
+// A feltöltés közben letiltja, utána visszaengedi a gombokat (ha a funkció be van kapcsolva).
+// Két gomb van: a teljes szöveges és a mobilos kerek ikon (lásd oldal-fejlec.css, .csak-rovid).
 export function feltoltesGombFoglalt(foglalt) {
-    const gomb = $('kepFeltoltesGomb');
-    if (foglalt) {
-        gomb.disabled = true;
-        gomb.setAttribute('aria-busy', 'true');
-        clearTimeout(allapotRejtesIdozito);
-    } else {
-        funkcioGombTiltas(gomb, 'funkcio_kepfeltoltes');
-        gomb.removeAttribute('aria-busy');
+    if (foglalt) clearTimeout(allapotRejtesIdozito);
+    for (const gomb of [$('kepFeltoltesGomb'), $('kepFeltoltesGombRovid')]) {
+        if (!gomb) continue;
+        if (foglalt) {
+            gomb.disabled = true;
+            gomb.setAttribute('aria-busy', 'true');
+        } else {
+            funkcioGombTiltas(gomb, 'funkcio_kepfeltoltes');
+            gomb.removeAttribute('aria-busy');
+        }
     }
 }

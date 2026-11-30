@@ -11,6 +11,15 @@ body {
     width: 100%;
 }
 
+/* A görgetősáv helyét mindig lefoglaljuk, hogy a megjelenése/eltűnése (pl. egy panel nyílásakor)
+   ne skálázza át a body rögzített (background-attachment: fixed) színátmenetét – e nélkül "beugrik" a háttér. */
+html {
+    scrollbar-gutter: stable;
+    /* Android Chrome alapból egy kék négyzetet tesz minden megérintett gombra/linkre – ezt kapcsoljuk ki.
+       Öröklődik, ezért elég a html-en; a gombjainknak saját lenyomás-visszajelzésük van. */
+    -webkit-tap-highlight-color: transparent;
+}
+
 body {
     font-size: var(--fs-base);
     background: var(--bg-gradient, var(--bg-color));

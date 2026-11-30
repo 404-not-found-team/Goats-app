@@ -3,6 +3,18 @@ import { jeloles } from './segedek/teljesitmeny.js';
 import { OLDALAK, ADMIN_OLDAL, MENUK } from './segedek/oldalak.js';
 import { ut, aktualisOldal } from './segedek/utvonal.js';
 
+// Az alsó sáv ikonjai: a menüpont kulcsa -> az img/nav/<alapnev>.webp fajl.
+// Az aktualis oldalon a "<alapnev>_filled.webp" (kitoltott) valtozat jelenik meg.
+const NAV_IKON = {
+    index: 'home',
+    tartozasok: 'debts',
+    ranglista: 'drinks',
+    tervek: 'plans',
+    jatekok: 'games',
+    tesztelok: 'testers',
+    admin: 'admin',
+};
+
 // Az utoljára kirajzolt menü azonosítója: a háttérfrissítés (onChange) csak változáskor rajzol újra
 let kirajzoltMenu = null;
 
@@ -99,8 +111,19 @@ function rajzol() {
         teljesNev.className = "teljes-szoveg";
         link.appendChild(teljesNev);
 
-        emojiNev.textContent = o.emoji;
         emojiNev.className = "rovid-szoveg";
+        const ikonAlap = NAV_IKON[o.kulcs];
+        if (ikonAlap) {
+            // a kép csak maszk (forma); a színét a CSS adja a link színéből (currentColor),
+            // így minden témán jól látszik
+            const ikon = document.createElement('span');
+            ikon.className = 'nav-ikon';
+            ikon.setAttribute('aria-hidden', 'true');
+            ikon.style.setProperty('--ikon', `url("${ut(`img/nav/${ikonAlap}${aktivE ? '_filled' : ''}.webp`)}")`);
+            emojiNev.appendChild(ikon);
+        } else {
+            emojiNev.textContent = o.emoji; // tartalek, ha az oldalhoz nincs nav-kep
+        }
         link.appendChild(emojiNev);
 
         link.href = ut(celFajl);

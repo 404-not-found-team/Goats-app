@@ -216,9 +216,11 @@ const $ = (id) => document.getElementById(id);
 
 await ready;
 funkcioGombTiltas($('kepFeltoltesGomb'), 'funkcio_kepfeltoltes');
+funkcioGombTiltas($('kepFeltoltesGombRovid'), 'funkcio_kepfeltoltes');
 betoltKepek(true);
 
 $('kepFeltoltesGomb').addEventListener('click', () => $('kepFeltoltesInput').click());
+$('kepFeltoltesGombRovid').addEventListener('click', () => $('kepFeltoltesInput').click());
 $('kepFeltoltesInput').addEventListener('change', feltoltKepek);
 $('jelentesUrlap').addEventListener('submit', jelentesKuldes);
 $('jelentesMegse').addEventListener('click', jelentesAblakZarasa);

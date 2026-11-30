@@ -1,0 +1,532 @@
+/* ==========================================================================
+   KÖZÖS ABLAK (a "C" terv): telefonon teljes képernyő, gépen középső kártya.
+   Felül sáv: balra a bezárás (×), középen a cím, jobbra a fő művelet.
+   Alatta görgethető törzs, benne csoportokba fogott sorok (balra címke, jobbra érték).
+
+   Markup:
+   <div id="..." class="ablak-hatter" hidden>
+     <div class="ablak" role="dialog" aria-modal="true" aria-labelledby="...-cim">
+       <div class="ablak-fej">
+         <button type="button" class="ablak-bezar" aria-label="Bezárás">(× svg)</button>
+         <h2 id="...-cim" class="ablak-cim">Cím</h2>
+         <button type="button" class="ablak-fo">Mentés</button>      (vagy egy üres <span>)
+       </div>
+       <div class="ablak-torzs">
+         <p class="ablak-szakasz">Szakaszcím</p>
+         <div class="ablak-csoport">
+           <label class="ablak-sor"><span class="ablak-cimke">Miért?</span><input class="ablak-mezo"></label>
+         </div>
+       </div>
+     </div>
+   </div>
+   ========================================================================== */
+
+.ablak-hatter {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(8, 6, 16, 0.72);
+    backdrop-filter: blur(4px);
+}
+
+.ablak {
+    width: 100%;
+    max-width: 480px;
+    max-height: calc(100dvh - 48px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-sizing: border-box;
+    border-radius: 20px;
+    border: 1px solid var(--border-color);
+    /* a --card-bg több témában félig átlátszó: a lap alapszínére rétegezve tömör lesz */
+    background: linear-gradient(var(--card-bg), var(--card-bg)), var(--bg-color);
+    color: var(--text-primary);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+/* ---------- Felső sáv ---------- */
+.ablak-fej {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    min-height: 58px;
+    padding: 0 10px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.ablak-bezar {
+    justify-self: start;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.ablak-bezar:hover {
+    background: color-mix(in srgb, var(--text-primary) 8%, transparent);
+}
+
+.ablak-cim {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    text-align: center;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+}
+
+.ablak-fo {
+    justify-self: end;
+    min-height: 38px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--accent-color);
+    color: var(--on-accent);
+    font: inherit;
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.ablak-fo:hover {
+    background: var(--accent-hover);
+}
+
+.ablak-fo:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.ablak-bezar:focus-visible,
+.ablak-fo:focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+}
+
+/* ---------- Törzs ---------- */
+.ablak-torzs {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    /* az ablakon belüli görgetés ne "szökjön ki" a lapra */
+    overscroll-behavior: contain;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 18px 16px 24px;
+}
+
+/* a törzs elemei ne zsugorodjanak össze (különben telefonon a csoportok lecsípődnek
+   ahelyett, hogy a törzs görgetne) */
+.ablak-torzs > * {
+    flex-shrink: 0;
+}
+
+.ablak-szakasz {
+    margin: 12px 4px 0;
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.ablak-szakasz:first-child {
+    margin-top: 0;
+}
+
+.ablak-megjegyzes {
+    margin: 2px 4px 0;
+    font-size: var(--fs-xs);
+    line-height: 1.45;
+    color: var(--text-secondary);
+}
+
+.ablak-megjegyzes:empty {
+    display: none;
+}
+
+.ablak-megjegyzes.hiba {
+    color: var(--hiba-color);
+    font-weight: 600;
+}
+
+/* ---------- Csoport és sorok ---------- */
+.ablak-csoport {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 16px;
+    border: 1px solid var(--border-color);
+    background: color-mix(in srgb, var(--text-primary) 5%, transparent);
+}
+
+.ablak-csoport:empty {
+    display: none;
+}
+
+.ablak-sor {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 52px;
+    padding: 0 16px;
+    box-sizing: border-box;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-primary);
+    font-size: var(--fs-base);
+}
+
+.ablak-sor:last-child {
+    border-bottom: 0;
+}
+
+/* a fókuszban lévő mező sora kap keretet (a mező maga keret nélküli) */
+.ablak-sor:focus-within {
+    box-shadow: inset 0 0 0 2px var(--accent-color);
+}
+
+.ablak-cimke {
+    flex: 0 0 96px;
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+}
+
+.ablak-sor-szoveg {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.ablak-mezo {
+    flex: 1;
+    min-width: 0;
+    height: 50px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text-primary);
+    font: inherit;
+    /* 16px: telefonon így nem nagyít rá a böngésző a mezőre */
+    font-size: 16px;
+    outline: none;
+}
+
+.ablak-mezo::placeholder {
+    color: var(--text-secondary);
+    opacity: 0.8;
+}
+
+.ablak-mezo.jobbra {
+    text-align: right;
+}
+
+/* ---------- Választó sor (pipa a végén): rádió vagy jelölőnégyzet ---------- */
+.ablak-valaszto {
+    cursor: pointer;
+    position: relative;
+}
+
+/* a valódi input láthatatlan, de fókuszálható és felolvasható marad */
+.ablak-valaszto > input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    pointer-events: none;
+}
+
+.ablak-pipa {
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+    box-sizing: border-box;
+    border-radius: 50%;
+    border: 2px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: transparent;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.ablak-valaszto > input:checked ~ .ablak-pipa {
+    border-color: var(--accent-color);
+    background: var(--accent-color);
+    color: var(--on-accent);
+}
+
+.ablak-valaszto > input:focus-visible ~ .ablak-pipa {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+}
+
+.ablak-valaszto:has(> input:focus-visible) {
+    box-shadow: inset 0 0 0 2px var(--accent-color);
+}
+
+.ablak-valaszto:has(> input:focus:not(:focus-visible)) {
+    box-shadow: none;
+}
+
+/* ---------- Lenyíló sor: a választott érték a sor végén, koppintásra a sor ALATT nyílik a lista ----------
+   <div class="ablak-lenyilo">
+     <button type="button" class="ablak-sor ablak-lenyilo-gomb" aria-expanded="false" aria-controls="lista">
+       <span class="ablak-cimke">Kinek?</span><span class="ablak-sor-szoveg">Zalánnak</span>(nyíl svg)
+     </button>
+     <div id="lista" class="ablak-lenyilo-lista" hidden>…ablak-valaszto sorok…</div>
+   </div>
+   A lista nem lebeg, hanem a csoportban nyílik le, így görgetéskor sem csípődik le; sok elemnél
+   max. fél képernyő magas, és azon belül görget. */
+.ablak-lenyilo {
+    display: flex;
+    flex-direction: column;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.ablak-lenyilo:last-child {
+    border-bottom: 0;
+}
+
+.ablak-lenyilo > .ablak-sor {
+    border-bottom: 0;
+}
+
+.ablak-lenyilo-gomb {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-size: var(--fs-base);
+    text-align: left;
+    cursor: pointer;
+}
+
+.ablak-lenyilo-gomb .ablak-sor-szoveg {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ablak-lenyilo-gomb .ablak-sor-szoveg.ures {
+    color: var(--text-secondary);
+}
+
+.ablak-lenyilo-nyil {
+    flex-shrink: 0;
+    color: var(--text-secondary);
+    transition: transform 0.15s ease;
+}
+
+.ablak-lenyilo-gomb[aria-expanded="true"] .ablak-lenyilo-nyil {
+    transform: rotate(180deg);
+}
+
+.ablak-lenyilo-gomb:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--accent-color);
+}
+
+.ablak-lenyilo-lista {
+    max-height: min(50vh, 320px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-top: 1px solid var(--border-color);
+    background: color-mix(in srgb, var(--text-primary) 4%, transparent);
+}
+
+.ablak-lenyilo-lista .ablak-sor {
+    min-height: 48px;
+    padding-left: 24px;
+}
+
+/* a "Mindenki" sor a lista tetején */
+.ablak-lenyilo-mind {
+    width: 100%;
+    border: 0;
+    border-bottom: 1px solid var(--border-color);
+    background: transparent;
+    font: inherit;
+    font-weight: 700;
+    color: var(--accent-text);
+    text-align: left;
+    cursor: pointer;
+}
+
+/* ---------- Kétállású kapcsoló (pl. Egyenlő / Egyedi) ---------- */
+.ablak-szegmens {
+    display: flex;
+    padding: 4px;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    background: var(--input-bg);
+}
+
+.ablak-szegmens label {
+    flex: 1;
+    position: relative;
+    display: flex;
+}
+
+.ablak-szegmens input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+}
+
+.ablak-szegmens span {
+    flex: 1;
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.ablak-szegmens input:checked + span {
+    background: var(--accent-color);
+    color: var(--on-accent);
+    font-weight: 700;
+}
+
+.ablak-szegmens input:focus-visible + span {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+}
+
+/* ---------- Nagy összeg-mező (pl. Mennyivel?) ---------- */
+.ablak-osszeg {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 2px 4px 6px;
+}
+
+.ablak-osszeg-sor {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.ablak-osszeg input {
+    flex: 0 1 auto;
+    min-width: 2ch;
+    max-width: 100%;
+    /* a mező a tartalmához igazodik, így a "Ft" közvetlenül a szám mellett van */
+    field-sizing: content;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 2.4rem;
+    font-weight: 800;
+    outline: none;
+    -moz-appearance: textfield;
+}
+
+.ablak-osszeg input::placeholder {
+    color: var(--text-secondary);
+    opacity: 0.6;
+}
+
+.ablak-osszeg input::-webkit-inner-spin-button,
+.ablak-osszeg input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.ablak-osszeg-egyseg {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+}
+
+.ablak-osszeg:focus-within input {
+    color: var(--accent-text);
+}
+
+/* ---------- Telefon: teljes képernyő ---------- */
+@media (max-width: 600px) {
+    .ablak-hatter {
+        padding: 0;
+        background: transparent;
+        backdrop-filter: none;
+    }
+
+    .ablak {
+        max-width: none;
+        width: 100%;
+        height: 100dvh;
+        max-height: none;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        padding-top: env(safe-area-inset-top);
+        padding-bottom: env(safe-area-inset-bottom);
+        animation: ablak-be 0.18s ease-out;
+    }
+
+    .ablak-fej {
+        min-height: 60px;
+    }
+}
+
+@keyframes ablak-be {
+    from {
+        transform: translateY(24px);
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ablak {
+        animation: none;
+    }
+}
+
+/* ==========================================================================
+   GÖRGETÉS-TILTÁS: amíg bármelyik ablak nyitva van, a mögötte lévő lap nem görgethető.
+   (A régi, még át nem dolgozott ablakfajtákra is érvényes, hogy már most mindenhol megszűnjön.)
+   A html-en van a görgetés; a scrollbar-gutter: stable miatt a tartalom ettől nem ugrik el.
+   ========================================================================== */
+html:has(.ablak-hatter:not([hidden])),
+html:has(.sm-overlay:not([hidden])),
+html:has(.modal-hatter-ui:not([hidden])),
+html:has(#modal-hatter:not([hidden])),
+html:has(.goatsgame-modal-overlay:not([hidden])),
+html:has(.hn-uj-hatter.nyitva),
+html:has(dialog[open]),
+html:has(.ujd-kepernyo),
+html:has(.tos-ujra:not([hidden])),
+html:has(.jsz-jatekmod:not([hidden])),
+html:has(.nav-more-drawer.open) {
+    overflow: hidden;
+}
+
+/* a Tartozások pár-panelje csak telefonon takarja a lapot (gépen a lap része) */
+@media (max-width: 600px) {
+    html:has(.par-hatter:not([hidden])) {
+        overflow: hidden;
+    }
+}
