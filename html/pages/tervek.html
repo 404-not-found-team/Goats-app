@@ -32,38 +32,67 @@
         <div class="jobb-kontenet">
             <ul id="navBar"></ul>
         </div>
-    <div class="fejlec-gombok-tarolo">
-        <h1 data-i18n="plans_ideas_title">Tervek</h1>
-        <div class="fejlec-gombok">
-            <button type="button" id="uj-terv-gomb" class="fejlec-gomb csak-teljes" data-i18n="new_plan">Új terv</button>
-            <button type="button" id="uj-terv-gomb-rovid" class="fejlec-gomb csak-rovid" data-i18n-attr="aria-label:new_plan" aria-label="Új terv"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
-        </div>
-    </div>
-    <div class="container">
-        <div class="tervek">
-        </div>
-    </div>
-
-    <!-- Új terv ablak (a fejléc "Új terv" / "+" gombjára nyílik; a közös .sm-overlay/.sm-card minta, modals.css) -->
-    <div id="uj-terv-modal" class="sm-overlay" role="dialog" aria-modal="true" aria-labelledby="uj-terv-cim" hidden>
-        <div class="sm-card terv-ablak-kartya">
-            <div class="sm-header">
-                <h3 id="uj-terv-cim" data-i18n="new_plan">Új terv</h3>
-                <button type="button" id="uj-terv-bezar" class="sm-close-btn" data-i18n-attr="aria-label:close" aria-label="Bezárás">&times;</button>
+        <div class="fejlec-gombok-tarolo">
+            <h1 data-i18n="plans_ideas_title">Tervek</h1>
+            <div class="fejlec-gombok">
+                <button type="button" id="uj-terv-gomb" class="fejlec-gomb csak-teljes" data-katt="nyisdUjTervModal" data-i18n="new_plan">Új
+                    terv</button>
+                <button type="button" id="uj-terv-gomb-rovid" data-katt="nyisdUjTervModal" class="fejlec-gomb csak-rovid"
+                    data-i18n-attr="aria-label:new_plan" aria-label="Új terv"><svg width="20" height="20"
+                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
+                        aria-hidden="true">
+                        <path d="M12 5v14M5 12h14"></path>
+                    </svg></button>
             </div>
-            <div class="sm-body">
-                <div class="floating-group">
-                    <input type="text" id="tervInput" class="floating-input" placeholder=" " />
-                    <label class="floating-label" for="tervInput" data-i18n="enter_plan">Írd be a tervet...</label>
+        </div>
+        <div class="container">
+            <div class="tervek">
+            </div>
+        </div>
+
+        <div id="ujTervModal" class="ablak-hatter" hidden>
+            <div class="ablak" role="dialog" aria-modal="true" aria-labelledby="uj-tartozas-cim">
+                <div class="ablak-fej">
+                    <button type="button" class="ablak-bezar" data-katt="zardUjTervModal" aria-label="Bezárás"
+                        data-i18n-attr="aria-label:close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                            <path d="M6 6l12 12M18 6L6 18"></path>
+                        </svg></button>
+                    <h3 id="uj-terv-cim" data-i18n="new_plan">Új terv</h3>
+                    <button type="button" id="tervHozzaadGomb" class="ablak-fo" data-katt="add"
+                        data-i18n="add_btn">Hozzáad</button>
                 </div>
-            </div>
-            <div class="sm-footer">
-                <button type="button" id="hozzaadTervBtn" class="sm-btn sm-btn-save sm-btn-lg" data-i18n="add_btn">Hozzáad</button>
-            </div>
-        </div>
-    </div>
+                <div class="ablak-torzs">
+                    <label class="ablak-osszeg">
+                        <span class="ablak-szakasz" data-i18n="new_plan">Új terv:</span>
+                        <span class="ablak-osszeg-sor">
+                            <input type="text" maxlength="50" id="tervInput" data-i18n="enter_plan"
+                                placeholder="Írd be a tervet..." />
+                        </span>
+                    </label>
+                </div>
 
-    </div>
+                <!-- Új terv ablak (a fejléc "Új terv" / "+" gombjára nyílik; a közös .sm-overlay/.sm-card minta, modals.css)
+                <div id="uj-terv-modal" class="sm-overlay" role="dialog" aria-modal="true" aria-labelledby="uj-terv-cim"
+                    hidden>
+                    <div class="sm-card terv-ablak-kartya">
+                        <div class="sm-header">
+                            <button type="button" id="uj-terv-bezar" class="sm-close-btn"
+                                data-i18n-attr="aria-label:close" aria-label="Bezárás">&times;</button>
+                        </div>
+                        <div class="sm-body">
+                            <span class="ablak-osszeg-sor">
+
+                            </span>
+                        </div>
+                        <div class="sm-footer">
+                            <button type="button" id="hozzaadTervBtn" class="sm-btn sm-btn-save sm-btn-lg"
+                                data-i18n="add_btn">Hozzáad</button>
+                        </div>
+                    </div>
+                </div> -->
+
+            </div>
 </body>
 
 </html>
