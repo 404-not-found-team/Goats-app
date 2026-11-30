@@ -36,10 +36,10 @@ function kirajzolas() {
 
 async function indit() {
     // az új játék ablak gombjai (korábban data-katt a HTML-ben)
-    document.getElementById('ujJatekGomb')?.addEventListener('click', ujJatekModalNyitasa);
-    document.getElementById('ujJatekBezaras')?.addEventListener('click', ujJatekModalZarasa);
-    document.getElementById('ujJatekMegse')?.addEventListener('click', ujJatekModalZarasa);
-    document.getElementById('ujJatekMentes')?.addEventListener('click', mentUjJatek);
+    // document.getElementById('ujJatekGomb')?.addEventListener('click', ujJatekModalNyitasa);
+    //document.getElementById('ujJatekBezaras')?.addEventListener('click', ujJatekModalZarasa);
+    //document.getElementById('ujJatekMegse')?.addEventListener('click', ujJatekModalZarasa);
+    //document.getElementById('ujJatekMentes')?.addEventListener('click', mentUjJatek);
     // az ablakon kívüli (sötét) részre kattintva bezárul
     window.addEventListener('click', (event) => {
         if (event.target === document.getElementById('ujJatekModal')) ujJatekModalZarasa();
@@ -204,4 +204,42 @@ async function jatekTorlesKerese(jatek, gombElem) {
     kirajzolas();
 }
 
+function nyisdUjJatekModal() {
+    if (window.goatsKapcsolok && !window.goatsKapcsolok.funkcioEngedelyezett('funkcio_jatek_felvetel')) {
+        goatsAblak.toast(window.goatsKapcsolok.TILTVA_SZOVEG, 'info');
+        return;
+    }
+    ujJatekNyito = document.activeElement;
+    document.getElementById('ujJatekModal').hidden = false;
+    document.getElementById('ujJatekNevInput')?.focus();
+}
+
+let ujJatekNyito = null;
+
+function zardUjJatekModal() {
+    document.getElementById('ujJatekModal').hidden = true;
+    if (ujJatekNyito?.isConnected) ujJatekNyito.focus();
+    ujJatekNyito = null;
+}
+
+function ujJatekAblakBekotese() {
+    const ablak = document.getElementById('ujJatekModal');
+    if (!ablak) return;
+    ablak.addEventListener('click', (e) => { if (e.target === ablak) zardUjJatekModal(); });
+    document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape' || ablak.hidden || e.defaultPrevented) return;
+        e.preventDefault();
+        const nyitottGomb = ablak.querySelector('.ablak-lenyilo-gomb[aria-expanded="true"]');
+        if (nyitottGomb) {
+            lenyilokZarasa();
+            nyitottGomb.focus();
+            return;
+        }
+        zardUjJatekModal();
+    });
+}
+
+Object.assign(window, {
+    nyisdUjJatekModal, zardUjJatekModal, ujJatekAblakBekotese, mentUjJatek
+});
 indit();

@@ -37,8 +37,14 @@
         <div class="fejlec-cim-sor">
             <h1 data-i18n="page_games">Játékok</h1>
             <!-- Tabella / Szabályok fülek: alapból mindkettő (ne ugorjon a fejléc), a nav-bar.js a látható oldalakra frissíti -->
-            <nav id="oldal-fulek" class="oldal-fulek" data-menu="jatekok" aria-label="Játékok" data-i18n-attr="aria-label:page_games"><a class="oldal-ful" href="goatsgame.html" aria-current="page" data-i18n="page_goatsgame">Tabella</a><a class="oldal-ful" href="jatekszabalyok.html" data-i18n="page_rules">Szabályok</a></nav>
-        </div>
+            <nav id="oldal-fulek" class="oldal-fulek" data-menu="jatekok" aria-label="Játékok" data-i18n-attr="aria-label:page_games">
+                <a class="oldal-ful" href="goatsgame.html" aria-current="page" data-i18n="page_goatsgame">Tabella</a>
+                <a class="oldal-ful" href="jatekszabalyok.html" data-i18n="page_rules">Szabályok</a></nav>
+            </div>
+            <div class="fejlec-gombok">
+                <button type="button" id="ujJatekGomb" data-katt="nyisdUjJatekModal" class="gomb-uj-jatek fejlec-gomb csak-teljes" data-i18n="add_new_game">Új játék felvétele</button>
+                <button type="button" id="uj-tartozas-gomb-rovid" class="fejlec-gomb csak-rovid" data-katt="nyisdUjJatekModal" data-i18n-attr="aria-label:new_debt" aria-label="Új tartozás"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+            </div>
     </div>
     <div class="goatsgame-container">
         <div class="tabella">
@@ -59,8 +65,6 @@
         <div class="jatekok" id="jatekokKontener">
             <div class="jatek-fejlec">
                 <h2 data-i18n="games">Játékok</h2>
-                <button type="button" id="ujJatekGomb" class="gomb-uj-jatek" data-i18n="add_new_game">+ Új játék
-                    felvétele</button>
             </div>
 
             <div class="jatek-lista" id="jatekLista">
@@ -68,28 +72,25 @@
         </div>
     </div>
 
-    <div id="ujJatekModal" class="goatsgame-modal-overlay" hidden>
-        <div class="goatsgame-modal-card">
-            <div class="goatsgame-modal-header">
+     <div id="ujJatekModal" class="ablak-hatter" hidden>
+        <div class="ablak" role="dialog" aria-modal="true" aria-labelledby="uj-tartozas-cim">
+            <div class="ablak-fej">
+                <button type="button" class="ablak-bezar" data-katt="zardUjJatekModal" aria-label="Bezárás" data-i18n-attr="aria-label:close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
                 <h3 data-i18n="add_new_game_modal_title">Új játék hozzáadása</h3>
-                <button type="button" aria-label="Bezárás" data-i18n-attr="aria-label:close"
-                    id="ujJatekBezaras" class="goatsgame-modal-close">&times;</button>
+                <button type="button" id="tartozasHozzaadGomb" class="ablak-fo" data-katt="mentUjJatek" data-i18n="add_btn">Hozzáad</button>
             </div>
-            <div class="goatsgame-modal-body">
-                <div class="input-group">
-                    <label for="ujJatekNevInput" data-i18n="game_name">Játék neve:</label>
-                    <input type="text" id="ujJatekNevInput" class="goats-input" maxlength="40"
-                        placeholder="Pl.: Csocsó, Darts..." data-i18n-attr="placeholder:game_name_ph" />
-                </div>
-                <div class="input-group">
-                    <label for="ujJatekSzinInput" data-i18n="column_color">Oszlop színe:</label>
-                    <input type="color" id="ujJatekSzinInput" class="goats-color-input" value="#4CAF50" />
-                </div>
-            </div>
-            <div class="goatsgame-modal-footer">
-                <button type="button" id="ujJatekMegse" class="goatsgame-btn-cancel" data-i18n="back">Mégse</button>
-                <button type="button" id="ujJatekMentes" class="goatsgame-btn-save" data-i18n="add">Hozzáadás</button>
-            </div>
+            <div class="ablak-torzs">
+                <label class="ablak-osszeg">
+                    <span class="ablak-szakasz" maxlength="40" data-i18n="game_name">Játék neve:</span>
+                    <span class="ablak-osszeg-sor">
+                        <input type="text"  id="ujJatekNevInput" placeholder="pl. Darts" />
+                    </span>
+                </label>
+
+                <div class="ablak-csoport">
+                    <label class="ablak-sor"><span class="ablak-cimke" data-i18n="column_color">Oszlop színe:</span>
+                        <input input type="color" id="ujJatekSzinInput" class="goats-color-input" value="#4CAF50"/>
+                    </label>
         </div>
     </div>
     </div>
