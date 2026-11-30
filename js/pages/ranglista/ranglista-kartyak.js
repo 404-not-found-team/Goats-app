@@ -71,8 +71,8 @@ export function forrasKontener(kartya) {
         || document.querySelector('.ital-lista[data-kategoria="egyeb"]');
 }
 
-export function modalBezár() {
-    document.getElementById('modal-hatter').hidden = true;
+export function zardItalErtekelesModal() {
+    document.getElementById('italErtekelesModal').hidden = true;
     // a fókusz visszakerül arra az italra, amelyiket megnyitották (billentyűzettel így lehet folytatni)
     const kartya = allapot.aktivElemId && document.getElementById(allapot.aktivElemId);
     allapot.aktivElemId = null;
@@ -283,9 +283,9 @@ function italReszletek(kartya, ital, fo, kepAdat) {
     const szerkesztesGomb = document.getElementById('modal-szerkesztes-gomb');
     if (szerkesztesGomb) szerkesztesGomb.hidden = !window.goatsAuth?.isSuperadmin?.();
 
-    document.getElementById('modal-hatter').hidden = false;
+    document.getElementById('italErtekelesModal').hidden = false;
     // billentyűzettel a fókusz az ablakba kerül (a bezárás gombra), Esc vagy ✕ után vissza a kártyára
-    document.getElementById('modal-bezar-gomb')?.focus();
+    document.getElementById('zardItalErtekelesModal')?.focus();
 }
 
 // A kártya adatainak frissítése a meglévő DOM-elemen, helyben - nem mozgatja ki a már rangsorolt

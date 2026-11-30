@@ -6,7 +6,7 @@ import { betolt, olvas } from '../../segedek/adat-gyorsitotar.js';
 import { allapot, osszetevokItalonkent, ujSajatSzuro } from './ranglista-allapot.js';
 import { alkalmazCsoportSzurot, alkalmazSzurot, csoportSzuroModosithato, mentCsoportSzuro, mentSajatSzuro, nyisdSzuroModal, renderSajatSzuro, szuroFul, zardSzuroModal } from './ranglista-szuro.js';
 import { K } from './ranglista-seged.js';
-import { addItalKartyaToUI, epitForrasDobozok, epitTierek, forrasKontener, modalBezár, rendezKartyakatContainerben, tierKontener } from './ranglista-kartyak.js';
+import { addItalKartyaToUI, epitForrasDobozok, epitTierek, forrasKontener, zardItalErtekelesModal, rendezKartyakatContainerben, tierKontener } from './ranglista-kartyak.js';
 import { epitFormaValaszto, epitKategoriaValaszto, epitKiszerelesValaszto, kategoriaValtozasCheck, kepElonezetFrissit, masodikSzinValtozott, mentUjItal, nyisdSzerkesztesModal, nyisdUjItalModal, ujHozzavaloSor, valtsMódot, zardUjItalModal } from './ranglista-urlap.js';
 
 // Ital ranglista (ranglista.html).
@@ -121,16 +121,16 @@ async function kategoriatValaszt(tier) {
     }
 
     alkalmazSzurot();
-    modalBezár();
+    zardItalErtekelesModal();
 }
 
 document.addEventListener('DOMContentLoaded', () => {
     epitTierek();
 
     // A kiválasztott ital ablaka bezárul a háttérre (az ablakon kívülre) kattintva és Esc-re is
-    const hatter = document.getElementById('modal-hatter');
+    const hatter = document.getElementById('italErtekelesModal');
     hatter?.addEventListener('click', (e) => {
-        if (e.target === hatter) modalBezár();
+        if (e.target === hatter) zardItalErtekelesModal();
     });
 
     // Szűrő ablak: fülek, gombok, bezárás (háttér, Esc)
@@ -153,7 +153,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape') return;
-        if (hatter && !hatter.hidden) modalBezár();
+        if (hatter && !hatter.hidden) zardItalErtekelesModal();
         else if (szuroModal && !szuroModal.hidden) zardSzuroModal();
     });
 });
@@ -164,6 +164,6 @@ window.addEventListener('DOMContentLoaded', inicializalas);
 // Modulként a függvények nem kerülnek automatikusan a window-ra; a HTML data-katt / data-valtozas /
 // data-bevitel attribútumai (js/segedek/html-esemenyek.js) viszont a window-on keresik őket.
 Object.assign(window, {
-    nyisdSzuroModal, nyisdUjItalModal, zardUjItalModal, nyisdSzerkesztesModal, modalBezár, kategoriatValaszt,
+    nyisdSzuroModal, nyisdUjItalModal, zardUjItalModal, nyisdSzerkesztesModal, zardItalErtekelesModal, kategoriatValaszt,
     kategoriaValtozasCheck, kepElonezetFrissit, masodikSzinValtozott, valtsMódot, ujHozzavaloSor, mentUjItal,
 });
