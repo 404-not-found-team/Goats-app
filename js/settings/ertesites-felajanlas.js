@@ -10,19 +10,19 @@ const TAROLO = 'goats_ertesites_felajanlva';
 const olvas = () => { try { return localStorage.getItem(TAROLO); } catch { return '1'; } };
 const megjelol = () => { try { localStorage.setItem(TAROLO, '1'); } catch { /* nem kritikus */ } };
 
+// Igen/nem kérdés: a kis középső kérdésablak kinézete (css/elemek/ablakok.css, .app-ablak-kerdes),
+// mint a goatsAblak.megerosites-é. Saját ablak, mert az "Igen" kattintásában kell engedélyt kérni,
+// és hiba esetén nyitva marad az üzenettel.
 const SABLON = () => `
-  <div id="ertesites-ajanlo" class="sm-overlay" role="dialog" aria-modal="true" aria-labelledby="ertesites-ajanlo-cim" hidden>
-    <div class="sm-card ertesites-ajanlo-kartya">
-      <div class="sm-header">
-        <h3 id="ertesites-ajanlo-cim">${tr('push_offer_title', 'Kérsz értesítéseket?')}</h3>
-      </div>
-      <div class="sm-body">
-        <p>${tr('push_offer_text', 'Szólunk, ha valaki tartozást ír fel neked, vagy új esemény kerül a naptárba. Bármikor kikapcsolhatod a beállításokban.')}</p>
-        <p id="ertesites-ajanlo-allapot" class="sm-status sm-status-small" role="status" aria-live="polite"></p>
-      </div>
-      <div class="ertesites-ajanlo-gombok">
-        <button id="ertesites-ajanlo-nem" type="button" class="sm-btn">${tr('not_now', 'Most nem')}</button>
-        <button id="ertesites-ajanlo-igen" type="button" class="sm-btn sm-btn-save">${tr('yes_please', 'Igen, kérem')}</button>
+  <div id="ertesites-ajanlo" class="sm-overlay app-ablak-hatter" hidden>
+    <div class="sm-card app-ablak app-ablak-kerdes" role="alertdialog" aria-modal="true" aria-labelledby="ertesites-ajanlo-cim">
+      <div class="app-ablak-ikon" aria-hidden="true">🔔</div>
+      <h3 id="ertesites-ajanlo-cim" class="app-ablak-cim">${tr('push_offer_title', 'Kérsz értesítéseket?')}</h3>
+      <p class="app-ablak-szoveg">${tr('push_offer_text', 'Szólunk, ha valaki tartozást ír fel neked, vagy új esemény kerül a naptárba. Bármikor kikapcsolhatod a beállításokban.')}</p>
+      <p id="ertesites-ajanlo-allapot" class="sm-status sm-status-small" role="status" aria-live="polite"></p>
+      <div class="app-ablak-gombok">
+        <button id="ertesites-ajanlo-nem" type="button" class="sm-btn app-gomb-masodlagos">${tr('not_now', 'Most nem')}</button>
+        <button id="ertesites-ajanlo-igen" type="button" class="sm-btn app-gomb-fo">${tr('yes_please', 'Igen, kérem')}</button>
       </div>
     </div>
   </div>

@@ -13,12 +13,15 @@ const IKON = {
 };
 export { IKON };
 
-// Az al-ablakok fejléce: vissza nyíl a profil menübe, cím, bezárás
-const visszaFejlec = (cim, bezarId) => `
-      <div class="sm-header sm-fejlec-vissza">
-        <button type="button" class="sm-vissza-btn" data-vissza-profil aria-label="${tr('back_to_menu', 'Vissza a menübe')}">‹</button>
-        <h3>${cim}</h3>
-        <button type="button" aria-label="${tr('close', 'Bezárás')}" id="${bezarId}" class="sm-close-btn">&times;</button>
+// Az al-ablakok (Csoport adatok, Beállítások) fejléce a közös ablak (css/elemek/ablak.css) sávja:
+// balra ‹ vissza a profil menübe, középen a cím, jobbra × bezárás
+const NYIL_VISSZA = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>';
+const X_IKON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>';
+const visszaFejlec = (cim, cimId, bezarId) => `
+      <div class="ablak-fej">
+        <button type="button" class="ablak-bezar" data-vissza-profil aria-label="${tr('back_to_menu', 'Vissza a menübe')}">${NYIL_VISSZA}</button>
+        <h2 id="${cimId}" class="ablak-cim">${cim}</h2>
+        <button type="button" id="${bezarId}" class="ablak-bezar ablak-bezar-jobbra" aria-label="${tr('close', 'Bezárás')}">${X_IKON}</button>
       </div>`;
 
 const BELEPES_MODAL = `
@@ -101,10 +104,10 @@ const PROFIL_MODAL = `
 `;
 
 const CSOPORT_ADATOK_MODAL = `
-  <!-- CSOPORT ADATOK MODAL (a Beállítások stílusában) -->
-  <div id="group-details-modal" class="sm-overlay beall-ablak" role="dialog" aria-modal="true" hidden>
-    <div class="sm-card">${visszaFejlec(tr('group_details', 'Csoport adatok'), 'close-group-details-btn')}
-      <div class="sm-body">
+  <!-- CSOPORT ADATOK (a közös ablak alapján: telefonon teljes képernyő, gépen középső kártya) -->
+  <div id="group-details-modal" class="sm-overlay ablak-hatter beall-ablak" hidden>
+    <div class="ablak" role="dialog" aria-modal="true" aria-labelledby="group-details-cim">${visszaFejlec(tr('group_details', 'Csoport adatok'), 'group-details-cim', 'close-group-details-btn')}
+      <div class="ablak-torzs beall-torzs">
         <p id="group-no-group" class="csoport-nelkul" hidden>${tr('no_group_yet', 'Még nem tartozol csoporthoz.')}</p>
 
         <div id="group-content">
@@ -165,10 +168,10 @@ const TOS_UJRAELFOGADAS_MODAL = `
 `;
 
 const BEALLITASOK_MODAL = `
-  <!-- BEÁLLÍTÁSOK MODAL (TÉMA) -->
-  <div id="settings-modal" class="sm-overlay beall-ablak" role="dialog" aria-modal="true" hidden>
-    <div class="sm-card">${visszaFejlec(tr('settings', 'Beállítások'), 'close-settings-btn')}
-      <div class="sm-body">
+  <!-- BEÁLLÍTÁSOK (fiók, téma, nyelv, értesítések; a közös ablak alapján) -->
+  <div id="settings-modal" class="sm-overlay ablak-hatter beall-ablak" hidden>
+    <div class="ablak" role="dialog" aria-modal="true" aria-labelledby="settings-cim">${visszaFejlec(tr('settings', 'Beállítások'), 'settings-cim', 'close-settings-btn')}
+      <div class="ablak-torzs beall-torzs">
         <label class="sm-label" for="own-name-input">${tr('account', 'Fiók')}</label>
         <div class="beall-doboz beall-mezo-sor">
           <input type="text" id="own-name-input" class="beall-input" maxlength="30" autocomplete="off" aria-describedby="fiok-leiras" />

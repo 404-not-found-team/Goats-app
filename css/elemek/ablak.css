@@ -75,6 +75,11 @@
     cursor: pointer;
 }
 
+/* ha a fejléc jobb oldalán is egy kerek ikon-gomb van (pl. ‹ · cím · ×) */
+.ablak-bezar-jobbra {
+    justify-self: end;
+}
+
 .ablak-bezar:hover {
     background: color-mix(in srgb, var(--text-primary) 8%, transparent);
 }

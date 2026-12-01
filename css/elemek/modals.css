@@ -678,43 +678,13 @@ a.google-menu-btn{
 }
 
 /* ==========================================================================
-   Profil adatok, Csoport adatok, Beállítások: ugyanakkora, mint a többi ablak (--modal-height),
-   szürke szakaszcím + alatta doboz, ‹ vissza a profil menübe; ami nem fér el, az ablakon belül görgethető
+   Csoport adatok, Beállítások: a közös ablak (css/elemek/ablak.css) kerete, ‹ vissza a profil menübe.
+   A törzsben szürke szakaszcím + alatta doboz; ami nem fér el, az ablakon belül görgethető.
    ========================================================================== */
 
-.beall-ablak .sm-card {
-    justify-content: flex-start;
-}
-
-.sm-header.sm-fejlec-vissza {
-    justify-content: flex-start;
-    gap: 4px;
-}
-
-.sm-vissza-btn {
-    width: 32px;
-    height: 32px;
-    flex-shrink: 0;
-    margin-left: -8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 0;
-    border-radius: 8px;
-    background: none;
-    color: var(--text-secondary);
-    font-size: 1.7rem;
-    line-height: 1;
-    cursor: pointer;
-}
-
-.sm-vissza-btn:hover {
-    color: var(--text-primary);
-}
-
-.sm-vissza-btn:focus-visible {
-    outline: 2px solid var(--accent-color);
-    outline-offset: 2px;
+/* a törzs itt nem flex-oszlop (a szakaszcímek és dobozok saját margóval tagolódnak) */
+.ablak-torzs.beall-torzs {
+    display: block;
 }
 
 .beall-doboz {
