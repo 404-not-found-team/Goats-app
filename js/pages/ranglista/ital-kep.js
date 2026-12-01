@@ -157,6 +157,37 @@
         ['koktel-rovid', 'Rövid pohár – fő szín: ital, 2. szín: karika'],
         ['koktel-magas', 'Magas pohár – fő szín: ital, 2. szín: szívószál'],
     ].map(([kod, nev]) => [kod, tr(`form_${kod}`, nev)]);
+    // Mely formák választhatók az egyes fajtáknál (ital_kategoriak.kod), hogy pl. vodka ne kerülhessen
+    // dobozba. Ami nincs a listában (Egyéb, pálinka, egy új fajta), annál minden forma választható.
+    // Új forma: a kódját a megfelelő csoport(ok)ba is fel kell venni, különben csak az Egyébnél látszik.
+    const DOBOZOK = ['nagy-doboz', 'kozep-doboz'];
+    const VODKAS_UVEGEK = ['vodka', 'royal', 'finlandia', 'absolut', 'ciroc', 'belvedere', 'beluga', 'euphoria', 'grey-goose'];
+    const WHISKYS_UVEGEK = ['whiskey', 'jim', 'jack', 'jameson', 'johnnie-walker', 'ballantines'];
+    const LIKOROS_UVEGEK = ['jager', 'tea-likor', 'malibu'];
+    const RUMOS_UVEGEK = ['bacardi', 'havana'];
+    const POHARAK = ['koktel-feles', 'koktel-rovid', 'koktel-magas'];
+    const KATEGORIA_FORMAK = {
+        energiaital: DOBOZOK,
+        udito: DOBOZOK,
+        sor: [...DOBOZOK, 'uveg'],
+        cider: [...DOBOZOK, 'uveg'],
+        vodka: VODKAS_UVEGEK,
+        whiskey: WHISKYS_UVEGEK,
+        whisky: WHISKYS_UVEGEK,
+        rum: RUMOS_UVEGEK,
+        likor: LIKOROS_UVEGEK,
+        bitter: LIKOROS_UVEGEK,
+        bor: ['bor'],
+        froccs: ['froccs'],
+        koktel: POHARAK,
+    };
+    const formakKategoriahoz = (kategoriaKod) => {
+        const engedett = KATEGORIA_FORMAK[kategoriaKod];
+        return engedett ? FORMAK.filter(([kod]) => engedett.includes(kod)) : FORMAK;
+    };
+    const formaEngedett = (kategoriaKod, forma) =>
+        !forma || formakKategoriahoz(kategoriaKod).some(([kod]) => kod === forma);
+
     // Formák, amelyeknek van saját logó-rétege (<forma>-logo.webp): az app logója a doboz elején,
     // a színezéstől függetlenül, mindig ugyanolyan. Új forma logóval: fájl be + a kódja ide.
     // Formák, amelyek egy másik forma üvegét (és logóját) használják, csak a címkéjük (-szin) és a
@@ -232,6 +263,58 @@
         return nev;
     }
 
+    // Az adatlapon (#modal-kep) a forma töltse ki a helyét. A formák egy 512x512-es vásznon vannak,
+    // a kisebb üvegek (pl. likőrös) eleve kicsire rajzolva, hogy a listában arányosak legyenek. Ezért
+    // formánként egyszer megmérjük a kép látható (nem átlátszó) részét, és egy generált CSS-szabály
+    // (--kep-nagyitas, --kep-x, --kep-y) annyival nagyítja és tolja középre, hogy a hely ~90%-át kitöltse.
+    const kitoltottFormak = new Set();
+
+    // A kép nem átlátszó részének határai a kép méretéhez képest (0..1), vagy null
+    function lathatoResz(url) {
+        return new Promise(kesz => {
+            const kep = new Image();
+            kep.onload = () => {
+                const meret = 128;
+                const vaszon = document.createElement('canvas');
+                vaszon.width = vaszon.height = meret;
+                const ctx = vaszon.getContext('2d', { willReadFrequently: true });
+                ctx.drawImage(kep, 0, 0, meret, meret);
+                const adat = ctx.getImageData(0, 0, meret, meret).data;
+                let bal = meret, fent = meret, jobb = -1, lent = -1;
+                for (let y = 0; y < meret; y++) {
+                    for (let x = 0; x < meret; x++) {
+                        if (adat[(y * meret + x) * 4 + 3] < 16) continue;
+                        if (x < bal) bal = x;
+                        if (x > jobb) jobb = x;
+                        if (y < fent) fent = y;
+                        if (y > lent) lent = y;
+                    }
+                }
+                kesz(jobb < 0 ? null : { bal: bal / meret, fent: fent / meret, jobb: (jobb + 1) / meret, lent: (lent + 1) / meret });
+            };
+            kep.onerror = () => kesz(null);
+            kep.src = url;
+        });
+    }
+
+    async function kitoltes(forma) {
+        if (!SZLUG.test(String(forma || '')) || kitoltottFormak.has(forma)) return;
+        kitoltottFormak.add(forma);
+        const retegek = [kepUt('formak', `${uvegForma(forma)}-sav`, false), kepUt('formak', `${forma}-reszletek`, false)];
+        if (LOGOS_FORMAK.has(forma)) retegek.push(kepUt('formak', `${uvegForma(forma)}-logo`, false));
+        const reszek = (await Promise.all(retegek.map(lathatoResz))).filter(Boolean);
+        if (reszek.length === 0) return;
+        const bal = Math.min(...reszek.map(r => r.bal));
+        const fent = Math.min(...reszek.map(r => r.fent));
+        const jobb = Math.max(...reszek.map(r => r.jobb));
+        const lent = Math.max(...reszek.map(r => r.lent));
+        const nagyitas = Math.min(6, 0.9 / Math.max(jobb - bal, lent - fent));
+        const x = ((0.5 - (bal + jobb) / 2) * 100).toFixed(2);
+        const y = ((0.5 - (fent + lent) / 2) * 100).toFixed(2);
+        const sl = stiluslap();
+        sl.insertRule(`#modal-kep.forma-${forma} { --kep-nagyitas: ${nagyitas.toFixed(3)}; --kep-x: ${x}%; --kep-y: ${y}%; }`, sl.cssRules.length);
+    }
+
     function mintaOsztaly(forma, minta) {
         const nev = `minta-${forma}-${minta}`;
         if (!ismertOsztalyok.has(nev)) {
@@ -303,7 +386,7 @@
     }
 
     window.italKep = {
-        elemLetrehoz, markaNevbol, nevMarkaNelkul, ikonFajl,
-        FORMAK, mintakFormahoz,
+        elemLetrehoz, markaNevbol, nevMarkaNelkul, ikonFajl, kitoltes,
+        FORMAK, mintakFormahoz, formakKategoriahoz, formaEngedett,
     };
 })();

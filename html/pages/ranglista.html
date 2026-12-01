@@ -65,14 +65,14 @@
         </div>
 
         <!-- Ital adatlap (egy italra koppintva). A közös ablak (css/elemek/ablak.css) alapján: gépen középső
-             kártya, telefonon teljes képernyő, alul rögzített "Hova kerüljön?" sávval. Koktélnál (recept)
-             tömör a fej: kis kép + jelvények, a név a fejlécben (.tomor, ranglista-kartyak.js). -->
+             kártya, telefonon teljes képernyő, alul rögzített "Hova kerüljön?" sávval. Sima italnál és
+             koktélnál ugyanígy néz ki; koktélnál a kép alatt a hozzávalók is megjelennek. -->
         <div id="italErtekelesModal" class="ablak-hatter" hidden>
             <div id="ital-adatlap" class="ablak adatlap" role="dialog" aria-modal="true" aria-labelledby="modal-nev">
                 <div class="ablak-fej">
                     <button type="button" class="ablak-bezar" data-katt="zardItalErtekelesModal" aria-label="Bezárás"
                         data-i18n-attr="aria-label:close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
-                    <h2 class="ablak-cim adatlap-fejcim"><span class="adatlap-fejcim-ital" data-i18n="drink">Ital</span><span id="adatlap-fejcim-nev" class="adatlap-fejcim-nev"></span></h2>
+                    <h2 class="ablak-cim adatlap-fejcim"><span class="adatlap-fejcim-ital" data-i18n="drink">Ital</span></h2>
                     <button type="button" id="modal-szerkesztes-gomb" class="ablak-bezar ablak-bezar-jobbra"
                         data-katt="nyisdSzerkesztesModal" aria-label="Szerkesztés (superadmin)"
                         data-i18n-attr="aria-label:edit_superadmin" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M14 6l4 4"></path></svg></button>
@@ -97,14 +97,13 @@
                         <div id="modal-koktel-hozzavalok-lista" class="ablak-csoport"></div>
                     </div>
 
-                    <!-- Napló: ki tette ide, és az előzmények (a sorra koppintva lenyílnak) -->
+                    <!-- Napló: ki tette ide, és az előzmények (a sorra koppintva le- és felnyílnak) -->
                     <div id="modal-naplo-doboz" class="ablak-csoport" hidden>
                         <div class="ablak-sor"><span id="modal-naplo-cimke" class="ablak-cimke"></span><span id="modal-naplo-utolso" class="ablak-sor-szoveg"></span></div>
                         <button type="button" id="modal-naplo-gomb" class="ablak-sor adatlap-elozmeny-gomb" aria-expanded="false" aria-controls="modal-naplo-resz">
                             <span class="ablak-sor-szoveg" data-i18n="history">Előzmények</span><span id="modal-naplo-db" class="adatlap-db"></span><svg class="adatlap-nyil" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
                     </div>
                     <div id="modal-naplo-resz" class="adatlap-resz" hidden>
-                        <p class="ablak-szakasz" data-i18n="history">Előzmények</p>
                         <div id="modal-naplo-lista" class="ablak-csoport"></div>
                     </div>
                 </div>
@@ -122,119 +121,100 @@
                     <button type="button" id="soha" class="adatlap-tier" data-tier="C" data-katt="kategoriatValaszt" data-arg="C">C</button>
                     <button type="button" id="megjobbansoha" class="adatlap-tier" data-tier="D" data-katt="kategoriatValaszt" data-arg="D">D</button>
                         <button type="button" id="forras" class="adatlap-kivesz" data-katt="kategoriatValaszt" data-arg="forras"
-                            aria-label="Kivesz a ranglistából" data-i18n-attr="aria-label:remove_from_tierlist"><span class="adatlap-kivesz-rovid" aria-hidden="true" data-i18n="return">Kivesz</span><span class="adatlap-kivesz-hosszu" aria-hidden="true" data-i18n="remove_from_tierlist">Kivesz a ranglistából</span><span class="adatlap-kivesz-ikon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"></path><path d="M4 9h10a6 6 0 0 1 0 12h-3"></path></svg></span></button>
+                            aria-label="Kivesz a ranglistából" data-i18n-attr="aria-label:remove_from_tierlist"><span class="adatlap-kivesz-rovid" aria-hidden="true" data-i18n="return">Kivesz</span><span class="adatlap-kivesz-hosszu" aria-hidden="true" data-i18n="remove_from_tierlist">Kivesz a ranglistából</span></button>
                     </div>
                 </div>
             </div>
         </div>
 
-        <div id="uj-ital-modal" class="modal-hatter-ui" hidden>
-            <div class="modal-doboz-ui modal-nagy-doboz">
-                <h3 id="uj-ital-modal-cim" class="modal-alcim" data-i18n="add_new_drink_cocktail">Új ital / koktél
-                    felvétele</h3>
-
-                <div class="floating-group">
-                    <input type="text" id="uj-ital-nev" class="floating-input" placeholder=" " />
-                    <label class="floating-label" data-i18n="drink_name">Ital neve</label>
+        <!-- Új ital / koktél (és superadminnak: Ital szerkesztése). A közös ablak (css/elemek/ablak.css):
+             telefonon teljes képernyő, gépen középső kártya; fent × · cím · Hozzáadás/Mentés. -->
+        <div id="uj-ital-modal" class="ablak-hatter" hidden>
+            <div class="ablak uj-ital-ablak" role="dialog" aria-modal="true" aria-labelledby="uj-ital-modal-cim">
+                <div class="ablak-fej">
+                    <button type="button" class="ablak-bezar" data-katt="zardUjItalModal" aria-label="Bezárás"
+                        data-i18n-attr="aria-label:close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+                    <h2 id="uj-ital-modal-cim" class="ablak-cim" data-i18n="new_drink">Új ital</h2>
+                    <button type="button" id="uj-ital-mentes-gomb" class="ablak-fo" data-katt="mentUjItal" data-i18n="add">Hozzáadás</button>
                 </div>
 
-                <!-- Fajta és alkoholfok egy sorban (alkoholmentesnél csak a fajta) -->
-                <div class="szerk-ket-oszlop">
-                    <div class="floating-group">
-                        <select id="uj-ital-kategoria" class="floating-select" data-valtozas="kategoriaValtozasCheck">
-                            <!-- a lehetőségeket a ranglista.js tölti fel a public.ital_kategoriak táblából -->
-                        </select>
-                        <label class="floating-label" data-i18n="drink_type">Ital Fajta</label>
+                <div class="ablak-torzs">
+                    <!-- Alapadatok: név, fajta, alkoholfok (alkoholmentesnél rejtve), kiszerelés (ha a fajtánál van) -->
+                    <div class="ablak-csoport">
+                        <label class="ablak-sor"><span class="ablak-cimke" data-i18n="name">Név</span><input type="text" id="uj-ital-nev" class="ablak-mezo jobbra" maxlength="80" autocomplete="off" data-i18n-attr="placeholder:drink_name" placeholder="Ital neve" /></label>
+                        <label class="ablak-sor"><span class="ablak-cimke" data-i18n="drink_type">Ital Fajta</span>
+                            <select id="uj-ital-kategoria" class="ablak-mezo jobbra" data-valtozas="kategoriaValtozott">
+                                <!-- a lehetőségeket a ranglista.js tölti fel a public.ital_kategoriak táblából -->
+                            </select></label>
+                        <label id="alkoholfok-group" class="ablak-sor"><span class="ablak-cimke" data-i18n="alcohol_short">Alkoholfok</span><input type="number" id="uj-ital-szazalek" class="ablak-mezo jobbra" step="0.1" min="0" max="100" inputmode="decimal" placeholder="0" /><span class="ablak-utotag" aria-hidden="true">%</span></label>
+                        <label id="kiszereles-group" class="ablak-sor" hidden><span class="ablak-cimke" data-i18n="drink_packaging">Kiszerelés</span>
+                            <select id="uj-ital-kiszereles" class="ablak-mezo jobbra">
+                                <!-- a lehetőségeket a ranglista.js tölti fel (js/segedek/ital-kategoriak.js: KISZERELESEK) -->
+                            </select></label>
                     </div>
 
-                    <div id="alkoholfok-group" class="floating-group">
-                        <input type="number" id="uj-ital-szazalek" class="floating-input" placeholder=" " step="0.1" />
-                        <label class="floating-label" data-i18n="alcohol_percentage">Alkoholfok (%)</label>
-                    </div>
-                </div>
-
-                <div id="kiszereles-group" class="floating-group" hidden>
-                    <select id="uj-ital-kiszereles" class="floating-select">
-                        <!-- a lehetőségeket a ranglista.js tölti fel (js/segedek/ital-kategoriak.js: KISZERELESEK) -->
-                    </select>
-                    <label class="floating-label" data-i18n="drink_packaging">Kiszerelés</label>
-                </div>
-
-                <!-- Kinézet (ital-kep.js): élő előnézet, 1-2 szín (+ a minta színe), forma rajzokból, minta pirulákból.
-                 Forma nélkül ("Nincs") a márkakép vagy a kategória-ikon jelenik meg, színek nélkül. -->
-                <p class="szerk-szekcio-cim" data-i18n="look">Kinézet</p>
-                <div class="kinezet-doboz">
-                    <div class="kinezet-felso">
-                        <div class="kinezet-elonezet">
-                            <div id="kep-elonezet" class="kep-elonezet"></div>
+                    <!-- Kinézet (ital-kep.js): élő előnézet, forma rajzokból, színek (forma esetén), minta.
+                         Forma nélkül ("Nincs") a kategória ikonja jelenik meg, színek nélkül. -->
+                    <p class="ablak-szakasz" data-i18n="look">Kinézet</p>
+                    <div class="kinezet-elonezet">
+                        <div id="kep-elonezet" class="kep-elonezet"></div>
+                        <div class="kinezet-elonezet-nev">
                             <span id="elonezet-marka" class="ital-marka"></span>
                             <span id="elonezet-nev" class="ital-nev"></span>
                         </div>
-                        <div id="kep-szinezes-resz" class="kinezet-szinek" hidden>
-                            <label class="szin-sor">
-                                <input type="color" id="uj-ital-szin-1" class="szin-kor" value="#e30613"
-                                    data-bevitel="kepElonezetFrissit">
-                                <span class="szin-sor-cim"><span data-i18n="main_color">Fő szín</span><small
-                                        id="szin-1-kod"></small></span>
-                            </label>
-                            <div id="szin-2-sor" class="szin-sor">
-                                <input type="color" id="uj-ital-szin-2" class="szin-kor" value="#111111"
-                                    data-bevitel="kepElonezetFrissit" aria-label="Második szín"
-                                    data-i18n-attr="aria-label:second_color">
-                                <span class="szin-sor-cim"><span data-i18n="second_color_short">2. szín</span><small
-                                        id="szin-2-kod"></small></span>
-                                <label class="kapcsolo">
-                                    <input type="checkbox" id="uj-ital-van-szin-2" data-valtozas="masodikSzinValtozott"
-                                        aria-label="Legyen második szín" data-i18n-attr="aria-label:be_second_color">
-                                    <span class="kapcsolo-csuszka" aria-hidden="true"></span>
-                                </label>
-                            </div>
-                            <label id="szin-3-hely" class="szin-sor" hidden>
-                                <input type="color" id="uj-ital-szin-3" class="szin-kor" value="#ffffff"
-                                    data-bevitel="kepElonezetFrissit">
-                                <span class="szin-sor-cim"><span data-i18n="sample_color">Minta színe</span><small
-                                        id="szin-3-kod"></small></span>
-                            </label>
-                        </div>
                     </div>
 
-                    <span class="kinezet-cimke" data-i18n="photo_format">Forma</span>
+                    <p class="ablak-szakasz" data-i18n="photo_format">Forma</p>
                     <input type="hidden" id="uj-ital-forma">
                     <div id="forma-valaszto" class="forma-valaszto" role="radiogroup" aria-label="Forma"
                         data-i18n-attr="aria-label:photo_format">
                         <!-- a ranglista.js tölti fel (ital-kep.js: FORMAK) -->
                     </div>
 
-                    <div id="minta-group" class="kinezet-minta">
-                        <span class="kinezet-cimke" data-i18n="sample">Minta</span>
-                        <input type="hidden" id="uj-ital-minta">
-                        <div id="minta-valaszto" class="minta-valaszto" role="radiogroup" aria-label="Minta"
-                            data-i18n-attr="aria-label:sample">
-                            <!-- ital-kep.js: MINTAK, csak a kiválasztott formához rajzoltak -->
+                    <!-- Színek: csak ha van forma; a 2. szín kapcsolóval, a minta színe csak mintával -->
+                    <div id="kep-szinezes-resz" class="kinezet-szinek-resz" hidden>
+                        <p class="ablak-szakasz" data-i18n="colors">Színek</p>
+                        <div class="ablak-csoport">
+                            <label class="ablak-sor szin-sor"><span class="ablak-cimke" data-i18n="main_color">Fő szín</span><small id="szin-1-kod" class="ablak-sor-szoveg szin-kod"></small><input type="color" id="uj-ital-szin-1" class="szin-kor" value="#e30613" data-bevitel="kepElonezetFrissit"></label>
+                            <div id="szin-2-sor" class="ablak-sor szin-sor">
+                                <label for="uj-ital-szin-2" class="ablak-cimke szin-2-cimke" data-i18n="second_color_short">2. szín</label>
+                                <small id="szin-2-kod" class="ablak-sor-szoveg szin-kod"></small>
+                                <input type="color" id="uj-ital-szin-2" class="szin-kor" value="#111111" data-bevitel="kepElonezetFrissit"
+                                    aria-label="Második szín" data-i18n-attr="aria-label:second_color">
+                                <label class="kapcsolo">
+                                    <input type="checkbox" id="uj-ital-van-szin-2" data-valtozas="masodikSzinValtozott"
+                                        aria-label="Legyen második szín" data-i18n-attr="aria-label:be_second_color">
+                                    <span class="kapcsolo-csuszka" aria-hidden="true"></span>
+                                </label>
+                            </div>
+                            <label id="szin-3-hely" class="ablak-sor szin-sor" hidden><span class="ablak-cimke" data-i18n="sample_color">Minta színe</span><small id="szin-3-kod" class="ablak-sor-szoveg szin-kod"></small><input type="color" id="uj-ital-szin-3" class="szin-kor" value="#ffffff" data-bevitel="kepElonezetFrissit"></label>
                         </div>
                     </div>
-                </div>
 
-                <div id="koktel-összeallitas-resz" class="koktel-resz-kontener" hidden>
-                    <div class="toggle-mode-container">
-                        <button type="button" id="mode-arany-btn" class="toggle-mode-btn active" data-katt="valtsModot"
-                            data-arg="arany" data-i18n="based_on_proportions">Arányok alapján</button>
-                        <button type="button" id="mode-pontos-btn" class="toggle-mode-btn" data-katt="valtsModot"
-                            data-arg="pontos" data-i18n="exact_amount">Pontos mennyiség</button>
+                    <!-- Minta: csak a kiválasztott formához rajzolt minták, pipás sorokban (ranglista-urlap.js) -->
+                    <div id="minta-group" class="kinezet-minta">
+                        <p id="minta-cim" class="ablak-szakasz" data-i18n="sample">Minta</p>
+                        <input type="hidden" id="uj-ital-minta">
+                        <div id="minta-valaszto" class="ablak-csoport" role="radiogroup" aria-labelledby="minta-cim">
+                            <!-- ital-kep.js: MINTAK -->
+                        </div>
                     </div>
 
-                    <h4 class="hozzavalo-alcim" data-i18n="indgridients">Hozzávalók</h4>
+                    <!-- Koktél / fröccs: hozzávalók arány vagy pontos mennyiség szerint -->
+                    <div id="koktel-összeallitas-resz" class="koktel-resz-kontener" hidden>
+                        <p class="ablak-szakasz" data-i18n="indgridients">Hozzávalók</p>
+                        <div class="toggle-mode-container" role="group">
+                            <button type="button" id="mode-arany-btn" class="toggle-mode-btn active" data-katt="valtsModot"
+                                data-arg="arany" data-i18n="based_on_proportions">Arányok alapján</button>
+                            <button type="button" id="mode-pontos-btn" class="toggle-mode-btn" data-katt="valtsModot"
+                                data-arg="pontos" data-i18n="exact_amount">Pontos mennyiség</button>
+                        </div>
 
-                    <div id="hozzavalok-lista"></div>
+                        <div id="hozzavalok-lista"></div>
 
-                    <button type="button" class="gomb-uj-hozzavalo" data-katt="ujHozzavaloSor"
-                        data-i18n="new_indgridients">+ Új hozzávaló</button>
-                </div>
-
-                <div class="modal-akcio-gombok">
-                    <button data-katt="zardUjItalModal" class="sm-btn gomb-megse" data-i18n="back">Mégse</button>
-                    <button id="uj-ital-mentes-gomb" data-katt="mentUjItal" class="sm-btn gomb-hozzaadas"
-                        data-i18n="add">Hozzáadás</button>
+                        <button type="button" class="gomb-uj-hozzavalo" data-katt="ujHozzavaloSor"
+                            data-i18n="new_indgridients">+ Új hozzávaló</button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -271,4 +251,4 @@
     </div>
 </body>
 
-</html>
+</html>

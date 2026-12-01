@@ -280,10 +280,11 @@ function italReszletek(kartya) {
     kep.id = 'modal-kep';
     const kepHely = document.getElementById('modal-kep-hely');
     kepHely.replaceChildren(kep);
+    // a kis formák (pl. likőrös üveg) is töltsék ki a helyet (ital-kep.js, egyszer mér formánként)
+    window.italKep.kitoltes(ital.kep_forma);
     kepHely.classList.toggle('kisebb-kiszereles', kisebbKiszereles(ital));
 
     document.getElementById('modal-nev').textContent = ital.nev;
-    document.getElementById('adatlap-fejcim-nev').textContent = ital.nev;
     alkoholJelveny(ital, fo);
 
     // Zero energiaital: "Cukormentes" jelvény az alkohol-jelvény mellett (italok.zero, üresen a névből)
@@ -292,8 +293,6 @@ function italReszletek(kartya) {
     const recept = fo.recept ? (osszetevokItalonkent.get(ital.id) || []) : [];
     document.getElementById('modal-koktel-hozzavalok-lista').replaceChildren(...receptSorok(ital, recept));
     document.getElementById('modal-koktel-hozzavalok-doboz').hidden = recept.length === 0;
-    // kevert italnál tömör a fej (kis kép, a név a fejlécben), hogy a recept is kiférjen
-    document.getElementById('ital-adatlap').classList.toggle('tomor', !!fo.recept);
 
     jelenlegiHely(kartya);
     betoltNaplo(ital);

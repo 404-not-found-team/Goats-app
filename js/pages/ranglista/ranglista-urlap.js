@@ -7,6 +7,7 @@ import { allapot, osszetevokItalonkent } from './ranglista-allapot.js';
 import { alkalmazSzurot } from './ranglista-szuro.js';
 
 // Az új ital űrlap kiszerelés-legördülője (sörnél; az első, a 0,5 l-es doboz az alap)
+// A selectek helyén a közös lenyíló sor jelenik meg (goatsAblak.lenyilo, js/segedek/ablakok.js)
 export function epitKiszerelesValaszto() {
     const select = document.getElementById('uj-ital-kiszereles');
     if (!select) return;
@@ -16,19 +17,28 @@ export function epitKiszerelesValaszto() {
         opt.textContent = k.nev;
         return opt;
     }));
+    goatsAblak.lenyilo(select);
+    goatsAblak.lenyiloFrissit(select);
 }
 
 // ---------- Kinézet az űrlapon (italok.kep_forma, kep_minta, kep_szin_1/2/3) ----------
-// A forma rajzokból, a minta pirulákból választható (a kiválasztott érték egy-egy rejtett mezőben van:
+// A forma rajzokból, a minta pipás sorokból választható (a kiválasztott érték egy-egy rejtett mezőben van:
 // #uj-ital-forma, #uj-ital-minta), a színek a böngésző saját színválasztójával. Mentett színek nincsenek.
 
 const ALAP_SZINEK = { 1: '#e30613', 2: '#111111', 3: '#ffffff' };
 const SZURKE_FORMA = { kep_szin_1: '#9a96a8', kep_szin_2: '#c9c6d3' };
 
+// Csak a kiválasztott fajtához illő formák (ital-kep.js: KATEGORIA_FORMAK). Egy régebben mentett ital
+// nem illő formája szerkesztéskor a sor végén megmarad, hogy ne vesszen el észrevétlenül.
 export function epitFormaValaszto() {
     const kontener = document.getElementById('forma-valaszto');
     if (!kontener) return;
     const aktiv = document.getElementById('uj-ital-forma')?.value || '';
+    const fajta = valasztottFoKategoria()?.kod;
+    const formak = window.italKep.formakKategoriahoz(fajta);
+    const regi = aktiv && !formak.some(([kod]) => kod === aktiv)
+        ? window.italKep.FORMAK.filter(([kod]) => kod === aktiv)
+        : [];
     const szinek = aktualisSzinek();
     const gomb = (kod, nev, tartalom) => {
         const g = ujElem('button', 'forma-csempe');
@@ -44,7 +54,7 @@ export function epitFormaValaszto() {
     };
     kontener.replaceChildren(
         gomb('', tr('form_none', 'Nincs (márkakép / ikon)'), ujElem('span', 'forma-nincs', tr('none', 'Nincs'))),
-        ...window.italKep.FORMAK.map(([kod, nev]) => {
+        ...[...formak, ...regi].map(([kod, nev]) => {
             const kep = window.italKep.elemLetrehoz({ nev, kep_forma: kod, ...(kod === aktiv ? szinek : SZURKE_FORMA) });
             kep.removeAttribute('role');
             kep.setAttribute('aria-hidden', 'true');
@@ -57,8 +67,10 @@ function formaValaszt(kod) {
     formaValtozott();
 }
 
-// A minta-pirulák csak a kiválasztott formához rajzolt mintákat mutatják; ha a korábbi minta
-// az új formához nincs meg, "Nincs" lesz
+// A minta-sorok csak a kiválasztott formához rajzolt mintákat mutatják (pipás sorok, mint a többi
+// választó); ha a korábbi minta az új formához nincs meg, "Nincs" lesz
+const PIPA_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L19 7"></path></svg>';
+
 function epitMintaValaszto(ertek) {
     const mezo = document.getElementById('uj-ital-minta');
     const kontener = document.getElementById('minta-valaszto');
@@ -67,20 +79,23 @@ function epitMintaValaszto(ertek) {
     const forma = document.getElementById('uj-ital-forma')?.value || '';
     const elerheto = window.italKep.mintakFormahoz(forma);
     mezo.value = elerheto.some(([kod]) => kod === elozo) ? elozo : '';
-    const pirula = (kod, nev) => {
-        const g = ujElem('button', 'minta-pirula', nev);
-        g.type = 'button';
-        g.setAttribute('role', 'radio');
-        g.setAttribute('aria-checked', String(kod === mezo.value));
-        g.classList.toggle('aktiv', kod === mezo.value);
-        g.addEventListener('click', () => {
+    const sor = (kod, nev) => {
+        const elem = ujElem('label', 'ablak-sor ablak-valaszto');
+        const radio = ujElem('input');
+        radio.type = 'radio';
+        radio.name = 'uj-ital-minta-valaszto';
+        radio.value = kod;
+        radio.checked = kod === mezo.value;
+        radio.addEventListener('change', () => {
             mezo.value = kod;
-            epitMintaValaszto();
             mintaValtozott();
         });
-        return g;
+        const pipa = ujElem('span', 'ablak-pipa');
+        pipa.innerHTML = PIPA_SVG;
+        elem.append(radio, ujElem('span', 'ablak-sor-szoveg', nev), pipa);
+        return elem;
     };
-    kontener.replaceChildren(pirula('', tr('none', 'Nincs')), ...elerheto.map(([kod, nev]) => pirula(kod, nev)));
+    kontener.replaceChildren(sor('', tr('none', 'Nincs')), ...elerheto.map(([kod, nev]) => sor(kod, nev)));
     const csoport = document.getElementById('minta-group');
     if (csoport) csoport.hidden = elerheto.length === 0;
 }
@@ -186,6 +201,8 @@ export function epitKategoriaValaszto() {
         opt.textContent = K().nevForditva(fo);
         return opt;
     }));
+    goatsAblak.lenyilo(select);
+    goatsAblak.lenyiloFrissit(select);
 }
 
 export function nyisdUjItalModal() {
@@ -193,13 +210,15 @@ export function nyisdUjItalModal() {
         goatsAblak.toast(window.goatsKapcsolok.TILTVA_SZOVEG, 'info');
         return;
     }
-    document.getElementById('uj-ital-modal').hidden = false;
     kategoriaValtozasCheck();
     kepMezokBeallit();
+    // a közös ablak (js/segedek/ablakok.js): háttérre kattintás és Esc is bezár, a fókusz a névre kerül
+    goatsAblak.nyit('uj-ital-modal', { bezaras: zardUjItalModal, fokusz: '#uj-ital-nev' });
 }
 
+// Bezáráskor az űrlap kiürül, és visszaáll az "új ital" állapotba (cím, gomb felirata)
 export function zardUjItalModal() {
-    document.getElementById('uj-ital-modal').hidden = true;
+    goatsAblak.zar('uj-ital-modal');
     document.getElementById('uj-ital-nev').value = '';
     document.getElementById('uj-ital-szazalek').value = '';
     document.getElementById('uj-ital-kiszereles').selectedIndex = 0;
@@ -207,13 +226,24 @@ export function zardUjItalModal() {
     document.getElementById('szin-3-hely').hidden = true;
     document.getElementById('hozzavalok-lista').replaceChildren();
     allapot.szerkesztettItalId = null;
-    document.getElementById('uj-ital-modal-cim').textContent = tr('add_new_drink_cocktail', 'Új ital / koktél felvétele');
+    document.getElementById('uj-ital-modal-cim').textContent = tr('new_drink', 'Új ital');
     document.getElementById('uj-ital-mentes-gomb').textContent = tr('add', 'Hozzáadás');
 }
 
 // A kiválasztott főkategória az új ital űrlapon
 function valasztottFoKategoria() {
     return K().kategoria(Number(document.getElementById('uj-ital-kategoria')?.value)) || null;
+}
+
+// A felhasználó másik fajtát választott: ha a kiválasztott forma ehhez nem illik, "Nincs" lesz
+// (a minta és a színek is vele együtt frissülnek), aztán a fajtától függő részek
+export function kategoriaValtozott() {
+    const formaMezo = document.getElementById('uj-ital-forma');
+    if (formaMezo && !window.italKep.formaEngedett(valasztottFoKategoria()?.kod, formaMezo.value)) {
+        formaMezo.value = '';
+        formaValtozott();
+    }
+    kategoriaValtozasCheck();
 }
 
 export function kategoriaValtozasCheck() {
@@ -224,6 +254,9 @@ export function kategoriaValtozasCheck() {
 
     if (alkoholGroup) alkoholGroup.hidden = !fo?.alkoholos;
     if (kiszerelesGroup) kiszerelesGroup.hidden = !fo?.kiszereles;
+    // a kód is állíthatja az értékeket (új ital, szerkesztés): a lenyíló sorok felirata kövesse
+    goatsAblak.lenyiloFrissit(document.getElementById('uj-ital-kategoria'));
+    goatsAblak.lenyiloFrissit(document.getElementById('uj-ital-kiszereles'));
     kepElonezetFrissit(); // forma nélkül az előnézet a kategória ikonja
 
     if (resz) {
@@ -446,5 +479,5 @@ export function nyisdSzerkesztesModal() {
     // de nincs mentett hozzávaló, indít egy üres sorral
     kategoriaValtozasCheck();
 
-    document.getElementById('uj-ital-modal').hidden = false;
+    goatsAblak.nyit('uj-ital-modal', { bezaras: zardUjItalModal, fokusz: '#uj-ital-nev' });
 }

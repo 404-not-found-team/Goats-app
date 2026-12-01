@@ -11,6 +11,9 @@
 //   nyit(id, { bezaras, fokusz })        megmutatja; a háttérre kattintás és az Esc a bezaras-t hívja
 //                                        (alapból zar(id)); fokusz: ide kerül a fókusz (alapból a ×)
 //   zar(id)                              elrejti, és a fókusz visszakerül oda, ahonnan megnyitották
+//   lenyilo(select)                      egy <label class="ablak-sor"> sorban lévő natív <select>-ből
+//                                        lenyíló sort készít (.ablak-lenyilo); a select marad az érték helye
+//   lenyiloFrissit(select)               ha a kód állítja a select értékét/lehetőségeit: a felirat frissítése
 
 const t = (kulcs, alap, parameterek) => (window.tr ? window.tr(kulcs, alap, parameterek) : alap);
 
@@ -284,4 +287,102 @@ document.addEventListener('keydown', (e) => {
     legfelso.bezaras();
 });
 
-window.goatsAblak = { toast, megerosites, begepeloMegerosites, pontBekeres, nyit, zar };
+// ---------- Lenyíló sor natív <select>-ből ----------
+// A böngésző saját lenyíló listája (főleg gépen) nem illik az ablakokhoz, ezért a select rejtve marad
+// (a kód továbbra is a .value-ját olvassa, és választáskor "change" eseményt kap), a helyén pedig a
+// közös lenyíló sor (css/elemek/ablak.css, .ablak-lenyilo) jelenik meg: koppintásra a sor alatt nyílik
+// a lista, pipás sorokkal.
+
+const NYIL_LE = '<svg class="ablak-lenyilo-nyil" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>';
+const PIPA = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L19 7"></path></svg>';
+const lenyilok = new WeakMap(); // select -> { gomb, szoveg, lista }
+
+function lenyiloBezar(select) {
+    const l = lenyilok.get(select);
+    if (!l) return;
+    l.lista.hidden = true;
+    l.gomb.setAttribute('aria-expanded', 'false');
+}
+
+function lenyiloListaEpit(select) {
+    const { lista } = lenyilok.get(select);
+    lista.replaceChildren(...Array.from(select.options).map(opt => {
+        const sor = document.createElement('label');
+        sor.className = 'ablak-sor ablak-valaszto';
+        const radio = document.createElement('input');
+        radio.type = 'radio';
+        radio.name = `${select.id}-lenyilo`;
+        radio.value = opt.value;
+        radio.checked = opt.value === select.value;
+        radio.addEventListener('change', () => {
+            select.value = opt.value;
+            select.dispatchEvent(new Event('change', { bubbles: true }));
+            lenyiloFrissit(select);
+            lenyiloBezar(select);
+            lenyilok.get(select).gomb.focus();
+        });
+        const szoveg = document.createElement('span');
+        szoveg.className = 'ablak-sor-szoveg';
+        szoveg.textContent = opt.textContent;
+        const pipa = document.createElement('span');
+        pipa.className = 'ablak-pipa';
+        pipa.innerHTML = PIPA;
+        sor.append(radio, szoveg, pipa);
+        return sor;
+    }));
+}
+
+export function lenyiloFrissit(select) {
+    const l = lenyilok.get(select);
+    if (!l) return;
+    l.szoveg.textContent = select.selectedOptions[0]?.textContent || '';
+    if (!l.lista.hidden) lenyiloListaEpit(select);
+}
+
+export function lenyilo(select) {
+    const sor = select?.closest('.ablak-sor');
+    if (!sor || lenyilok.has(select)) return;
+    const listaId = `${select.id}-lista`;
+
+    // a sor helyére: <div class="ablak-lenyilo"> gomb (címke, érték, nyíl) + lista + a rejtett select.
+    // A sor azonosítója és rejtettsége (pl. a Kiszerelés sor id-je) a dobozra kerül át.
+    const doboz = document.createElement('div');
+    doboz.className = 'ablak-lenyilo';
+    if (sor.id) { doboz.id = sor.id; sor.removeAttribute('id'); }
+    doboz.hidden = sor.hidden;
+
+    const gomb = document.createElement('button');
+    gomb.type = 'button';
+    gomb.className = 'ablak-sor ablak-lenyilo-gomb';
+    gomb.setAttribute('aria-expanded', 'false');
+    gomb.setAttribute('aria-controls', listaId);
+    const cimke = sor.querySelector('.ablak-cimke');
+    const szoveg = document.createElement('span');
+    szoveg.className = 'ablak-sor-szoveg';
+    gomb.append(cimke, szoveg);
+    gomb.insertAdjacentHTML('beforeend', NYIL_LE);
+
+    const lista = document.createElement('div');
+    lista.id = listaId;
+    lista.className = 'ablak-lenyilo-lista';
+    lista.setAttribute('role', 'radiogroup');
+    lista.setAttribute('aria-label', cimke?.textContent || '');
+    lista.hidden = true;
+
+    select.hidden = true;
+    select.tabIndex = -1;
+    sor.replaceWith(doboz);
+    doboz.append(gomb, lista, select);
+    lenyilok.set(select, { gomb, szoveg, lista });
+
+    gomb.addEventListener('click', () => {
+        const nyitni = lista.hidden;
+        if (nyitni) lenyiloListaEpit(select);
+        lista.hidden = !nyitni;
+        gomb.setAttribute('aria-expanded', String(nyitni));
+        if (nyitni) lista.querySelector('input:checked, input')?.focus();
+    });
+    lenyiloFrissit(select);
+}
+
+window.goatsAblak = { toast, megerosites, begepeloMegerosites, pontBekeres, nyit, zar, lenyilo, lenyiloFrissit };

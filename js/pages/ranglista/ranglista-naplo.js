@@ -42,13 +42,14 @@ function utolsoCimke(sor) {
     return tr('placed_here', 'Ide tette');
 }
 
-// Az "Előzmények" sor lenyitja a teljes listát (a rövid összegzés helyére)
-function elozmenyekNyitasa() {
-    document.getElementById('modal-naplo-doboz').hidden = true;
-    document.getElementById('modal-naplo-resz').hidden = false;
-    document.getElementById('modal-naplo-gomb').setAttribute('aria-expanded', 'true');
+// Az "Előzmények" sorra koppintva a teljes lista lenyílik alatta, újra koppintva felcsukódik
+function elozmenyekValtasa() {
+    const gomb = document.getElementById('modal-naplo-gomb');
+    const nyitva = gomb.getAttribute('aria-expanded') !== 'true';
+    gomb.setAttribute('aria-expanded', String(nyitva));
+    document.getElementById('modal-naplo-resz').hidden = !nyitva;
 }
-document.getElementById('modal-naplo-gomb')?.addEventListener('click', elozmenyekNyitasa);
+document.getElementById('modal-naplo-gomb')?.addEventListener('click', elozmenyekValtasa);
 
 export async function betoltNaplo(ital) {
     const doboz = document.getElementById('modal-naplo-doboz');
