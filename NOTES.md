@@ -23,6 +23,8 @@
   - Új CSS: .ablak-veszely-gomb (Törlés a törzs alján), .ablak-bezar-jobbra (‹ · cím · ×). Új fordítások: filter_categories, when_short, send.
   - Hibás aria-labelledby-k és lezáratlan divek javítva (Tervek, Goats Game, Ranglista). Újdonságok bejegyzés 2026-12-01. CACHE_NEV goats-v139.
 
+  - Ranglista ital-adatlap a látványterv szerint (gép: középső kártya; telefon: nagy kép, alul rögzített „Hova kerüljön?” sáv; koktélnál tömör fej). A „Több” menühöz, az Újdonságokhoz és a Feltételekhez Zolcs kérésére nem nyúltunk tovább.
+
 # Folyamatban
 - Semmi félbehagyott munka.
 
