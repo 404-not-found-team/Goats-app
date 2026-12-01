@@ -382,6 +382,7 @@ ul li.active a {
         pointer-events: auto;
     }
 
+    /* "Több" menü: alsó lap a közös ablak színeivel; a menüpontok egy csoportban, soronként */
     .nav-more-drawer {
         display: flex;
         flex-direction: column;
@@ -389,51 +390,73 @@ ul li.active a {
         bottom: -100%;
         left: 0;
         right: 0;
-        background: var(--card-bg);
+        /* tömör háttér, mint a közös ablaknál (a --card-bg több témában félig átlátszó) */
+        background: linear-gradient(var(--card-bg), var(--card-bg)), var(--bg-color);
         border-radius: 20px 20px 0 0;
         border-top: 1px solid var(--border-color);
-        padding: 20px 20px calc(30px + env(safe-area-inset-bottom)) 20px;
+        padding: 8px 16px calc(24px + env(safe-area-inset-bottom));
         z-index: 9996;
         transition: bottom 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.6);
-        max-height: 70vh;
+        max-height: 75vh;
         overflow-y: auto;
+        overscroll-behavior: contain;
     }
 
     .nav-more-drawer.open {
         bottom: 0;
     }
 
+    /* a "húzd le" fogantyú a lap tetején (csak jelzés) */
+    .drawer-fogantyu {
+        align-self: center;
+        width: 40px;
+        height: 5px;
+        margin-bottom: 4px;
+        border-radius: 999px;
+        background: var(--border-color);
+    }
+
     .drawer-header {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        font-weight: bold;
+        gap: 8px;
+        margin-bottom: 10px;
+    }
+
+    .drawer-cim {
+        margin: 0 0 0 4px;
+        font-size: 1.05rem;
+        font-weight: 700;
         color: var(--text-primary);
-        padding-bottom: 12px;
-        border-bottom: 1px solid var(--border-color);
-        margin-bottom: 15px;
     }
 
     .drawer-close {
-        font-size: var(--fs-xl);
-        cursor: pointer;
-        color: var(--text-secondary);
+        margin-right: -6px;
     }
 
     /* A .drawer-list egy <ul>, ezért az osztály (0,1,0) simán felülírja az általános ul szabályt (0,0,1) */
     .drawer-list {
         display: flex;
         flex-direction: column;
-        gap: 10px;
+        gap: 0;
         padding: 0;
         margin: 0;
-        background: transparent;
+        overflow: hidden;
+        border-radius: 16px;
+        border: 1px solid var(--border-color);
+        background: color-mix(in srgb, var(--text-primary) 5%, transparent);
         box-shadow: none;
     }
 
     .drawer-list li {
         width: 100%;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .drawer-list li:last-child {
+        border-bottom: 0;
     }
 
     /* (0,1,2) > ul li a (0,0,3) */
@@ -442,20 +465,21 @@ ul li.active a {
         align-items: center;
         justify-content: flex-start;
         gap: 12px;
-        padding: 14px 18px;
-        border-radius: 12px;
-        background: var(--inner-bg);
+        min-height: 52px;
+        padding: 0 16px;
+        box-sizing: border-box;
+        border-radius: 0;
+        background: transparent;
         color: var(--text-primary);
         font-size: var(--fs-base);
         font-weight: 600;
         text-decoration: none;
     }
 
-    /* (0,2,2) > ul li.active a (0,1,3) */
-    /* a fiókban az aktív sor egészének accent háttere van; az ikon a szövegszínt (on-accent) kapja */
+    /* (0,2,2) > ul li.active a (0,1,3): az aktív oldal sora accent színű szöveggel és ikonnal */
     .drawer-list li.active a {
-        background: var(--accent-color);
-        color: var(--on-accent);
+        background: color-mix(in srgb, var(--accent-color) 14%, transparent);
+        color: var(--accent-text);
     }
 
     /* alsó sáv: nincs háttér-gomb, az aktív fület a kitöltött, accent színű ikon jelzi

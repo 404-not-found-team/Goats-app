@@ -63,21 +63,28 @@ function rajzol() {
     const aktualisUtvonal = aktualisOldal();
     navBar.innerHTML = '';
 
-    // Felnyíló fiók (More Drawer) mobilon
+    // A "Több" menü telefonon: alsó lap (alulról felcsúszó panel, fogantyúval, × gombbal, Esc-re is zár)
     let drawer = document.getElementById('nav-more-drawer');
     if (!drawer) {
         drawer = document.createElement('div');
         drawer.id = 'nav-more-drawer';
         drawer.className = 'nav-more-drawer';
+        drawer.setAttribute('role', 'dialog');
+        drawer.setAttribute('aria-modal', 'true');
+        drawer.setAttribute('aria-labelledby', 'nav-more-cim');
         drawer.innerHTML = `
+            <span class="drawer-fogantyu" aria-hidden="true"></span>
             <div class="drawer-header">
-                <span>${tr('more_menu_items', 'További menüpontok')}</span>
-                <span class="drawer-close">&times;</span>
+                <h2 id="nav-more-cim" class="drawer-cim">${tr('more_menu_items', 'További menüpontok')}</h2>
+                <button type="button" class="ablak-bezar drawer-close" aria-label="${tr('close', 'Bezárás')}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
             </div>
             <ul id="drawer-list" class="drawer-list"></ul>
         `;
         document.body.appendChild(drawer);
         drawer.querySelector('.drawer-close').addEventListener('click', () => window.toggleNavDrawer());
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && drawer.classList.contains('open')) window.toggleNavDrawer();
+        });
 
         const overlay = document.createElement('div');
         overlay.id = 'nav-drawer-overlay';
@@ -165,14 +172,16 @@ function rajzol() {
     jeloles('nav-kirajzolva');
 }
 
+// Nyitáskor a fókusz a × gombra kerül, záráskor vissza a "Több" gombra
 window.toggleNavDrawer = function () {
     const drawer = document.getElementById('nav-more-drawer');
     const overlay = document.getElementById('nav-drawer-overlay');
-    if (drawer && overlay) {
-        const nyitva = drawer.classList.toggle('open');
-        overlay.classList.toggle('open');
-        document.body.classList.toggle('drawer-nyitva', nyitva);
-    }
+    if (!drawer || !overlay) return;
+    const nyitva = drawer.classList.toggle('open');
+    overlay.classList.toggle('open', nyitva);
+    document.body.classList.toggle('drawer-nyitva', nyitva);
+    if (nyitva) drawer.querySelector('.drawer-close')?.focus();
+    else document.querySelector('.mobile-more-btn a')?.focus();
 };
 
 // Egy összevont menüpont oldalain (pl. Játékok: Szabályok / Tabella) a fejlécben a #oldal-fulek
