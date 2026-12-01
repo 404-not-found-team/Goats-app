@@ -1,23 +1,28 @@
-// Ranglista-napló: ki, mikor, hová tette az italt (a kinagyított ital ablakában).
+// Ranglista-napló az ital adatlapján: ki tette ide és mikor, és a lenyitható előzmények.
+// A naplót a szerver írja (public.ital_ranglista_naplo, az ital_ranglista triggere), a kliens csak olvassa.
 
 import { naploLekerese } from './ranglista-adat.js';
 import { allapot } from './ranglista-allapot.js';
 import { ujElem } from './ranglista-seged.js';
 
-// ---------- Ranglista-napló: ki, mikor, hová tette az italt ----------
-// A naplót a szerver írja (public.ital_ranglista_naplo, az ital_ranglista triggere), a kliens csak olvassa.
-
-const NAPLO_KATEGORIA = { S: 'S', A: 'A', B: 'B', C: 'C', D: 'D', forras: tr('log_list', 'lista') };
-
-// regi = null: előtte nem volt rangsorolva; uj = null: a sort törölték (nem az appból, hanem adatbázisból)
-function naploKategoria(kod, uj = false) {
-    if (!kod) return uj ? tr('log_removed', 'eltávolítva') : '–';
-    return NAPLO_KATEGORIA[kod] || kod;
+// Egy hely neve a naplóban: tier betűje, vagy "lista" (a forrásdoboz)
+function helyNev(kod) {
+    if (kod === 'forras') return tr('log_list', 'lista');
+    return kod || '';
 }
 
-function naploIdo(iso) {
+// Egy változás röviden: "A → S", "lista → A", "új → A" (előtte nem volt rangsorolva),
+// "A → eltávolítva" (a sort az adatbázisból törölték, nem az appból)
+function valtozas(sor) {
+    const regi = sor.regi_kategoria ? helyNev(sor.regi_kategoria) : tr('log_new', 'új');
+    const uj = sor.uj_kategoria ? helyNev(sor.uj_kategoria) : tr('log_removed', 'eltávolítva');
+    return `${regi} → ${uj}`;
+}
+
+// Rövid dátum a választott nyelven (pl. "nov. 26.")
+function naploDatum(iso) {
     try {
-        return new Date(iso).toLocaleString(goatsNyelv.locale(), { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+        return new Date(iso).toLocaleDateString(goatsNyelv.locale(), { month: 'short', day: 'numeric' });
     } catch {
         return '';
     }
@@ -30,13 +35,30 @@ function naploNev(userId) {
     return tag?.display_name || tr('unknown_cap', 'Ismeretlen');
 }
 
+// Az első sor címkéje a legutóbbi változás szerint: Ide tette / Kivette / Eltávolította
+function utolsoCimke(sor) {
+    if (!sor.uj_kategoria) return tr('removed_it', 'Eltávolította');
+    if (sor.uj_kategoria === 'forras') return tr('returned_it', 'Kivette');
+    return tr('placed_here', 'Ide tette');
+}
+
+// Az "Előzmények" sor lenyitja a teljes listát (a rövid összegzés helyére)
+function elozmenyekNyitasa() {
+    document.getElementById('modal-naplo-doboz').hidden = true;
+    document.getElementById('modal-naplo-resz').hidden = false;
+    document.getElementById('modal-naplo-gomb').setAttribute('aria-expanded', 'true');
+}
+document.getElementById('modal-naplo-gomb')?.addEventListener('click', elozmenyekNyitasa);
+
 export async function betoltNaplo(ital) {
     const doboz = document.getElementById('modal-naplo-doboz');
-    const utolso = document.getElementById('modal-naplo-utolso');
+    const resz = document.getElementById('modal-naplo-resz');
     const lista = document.getElementById('modal-naplo-lista');
-    if (!doboz || !utolso || !lista) return;
+    if (!doboz || !resz || !lista) return;
     doboz.hidden = true;
+    resz.hidden = true;
     lista.replaceChildren();
+    document.getElementById('modal-naplo-gomb').setAttribute('aria-expanded', 'false');
 
     const groupId = window.goatsAuth?.getState()?.group?.id;
     if (!groupId || !ital?.id) return;
@@ -45,17 +67,22 @@ export async function betoltNaplo(ital) {
     const data = await naploLekerese(groupId, ital.id);
     // közben másik italt nyitottak meg, vagy bezárták az ablakot
     if (allapot.aktivItalAdat?.id !== keresettId) return;
-    if (data === undefined) return;
     if (!data || data.length === 0) return;
 
     const elso = data[0];
-    const ki = naploNev(elso.user_id);
-    const mikor = naploIdo(elso.created_at);
-    if (!elso.uj_kategoria) utolso.textContent = tr('log_removed_by', 'Eltávolította a ranglistáról: {who} · {when}', { who: ki, when: mikor });
-    else if (elso.uj_kategoria === 'forras') utolso.textContent = tr('log_returned_by', 'Visszarakta a listába: {who} · {when}', { who: ki, when: mikor });
-    else utolso.textContent = tr('log_placed_by', 'Ide tette: {who} · {when}', { who: ki, when: mikor });
+    document.getElementById('modal-naplo-cimke').textContent = utolsoCimke(elso);
+    document.getElementById('modal-naplo-utolso').textContent = `${naploNev(elso.user_id)} · ${naploDatum(elso.created_at)}`;
+    document.getElementById('modal-naplo-db').textContent = String(data.length);
 
-    lista.replaceChildren(...data.map(sor => ujElem('li', 'modal-naplo-sor',
-        `${naploNev(sor.user_id)}: ${naploKategoria(sor.regi_kategoria)} → ${naploKategoria(sor.uj_kategoria, true)} · ${naploIdo(sor.created_at)}`)));
+    // soronként: változás · ki · mikor
+    lista.replaceChildren(...data.map(sor => {
+        const elem = ujElem('div', 'ablak-sor adatlap-naplo-sor');
+        elem.append(
+            ujElem('b', 'adatlap-naplo-valtozas', valtozas(sor)),
+            ujElem('span', 'ablak-sor-szoveg', naploNev(sor.user_id)),
+            ujElem('span', 'adatlap-ertek', naploDatum(sor.created_at)),
+        );
+        return elem;
+    }));
     doboz.hidden = false;
 }

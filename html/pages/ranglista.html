@@ -64,68 +64,67 @@
             <div id="forras-dobozok-kontener"></div>
         </div>
 
+        <!-- Ital adatlap (egy italra koppintva). A közös ablak (css/elemek/ablak.css) alapján: gépen középső
+             kártya, telefonon teljes képernyő, alul rögzített "Hova kerüljön?" sávval. Koktélnál (recept)
+             tömör a fej: kis kép + jelvények, a név a fejlécben (.tomor, ranglista-kartyak.js). -->
         <div id="italErtekelesModal" class="ablak-hatter" hidden>
-            <div class="ablak" role="dialog" aria-modal="true" aria-labelledby="modal-nev">
-
-                <!-- Fejléc: Bezárás balra, Ital neve középen, Superadmin szerkesztés jobbra -->
+            <div id="ital-adatlap" class="ablak adatlap" role="dialog" aria-modal="true" aria-labelledby="modal-nev">
                 <div class="ablak-fej">
                     <button type="button" class="ablak-bezar" data-katt="zardItalErtekelesModal" aria-label="Bezárás"
-                        data-i18n-attr="aria-label:close">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
-                            <path d="M6 6l12 12M18 6L6 18"></path>
-                        </svg>
-                    </button>
-
-                    <h3 id="modal-nev"></h3>
-
-                    <!-- Jobb oldali gomb (ha hidden, érdemes CSS-ben vagy egy üres span-nal biztosítani, hogy a cím középen maradjon) -->
-                    <button type="button" id="modal-szerkesztes-gomb" class="ablak-fo" data-katt="nyisdSzerkesztesModal"
-                        title="Szerkesztés (superadmin)" data-i18n-attr="title:edit_superadmin" hidden>✏️</button>
+                        data-i18n-attr="aria-label:close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+                    <h2 class="ablak-cim adatlap-fejcim"><span class="adatlap-fejcim-ital" data-i18n="drink">Ital</span><span id="adatlap-fejcim-nev" class="adatlap-fejcim-nev"></span></h2>
+                    <button type="button" id="modal-szerkesztes-gomb" class="ablak-bezar ablak-bezar-jobbra"
+                        data-katt="nyisdSzerkesztesModal" aria-label="Szerkesztés (superadmin)"
+                        data-i18n-attr="aria-label:edit_superadmin" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M14 6l4 4"></path></svg></button>
                 </div>
 
-                <!-- Törzs: Kép, jelvények, hozzávalók, napló és a rangsoroló gombok -->
-                <div class="ablak-torzs">
-                    <!-- Kép vagy kategória-ikon -->
-                    <div id="modal-kep-hely" class="modal-kep-hely"></div>
-
-                    <!-- Jelvények -->
-                    <div class="modal-jelvenyek">
-                        <div id="modal-alkohol-badge" class="alkohol-badge" hidden></div>
-                        <div id="modal-cukor-badge" class="alkohol-badge cukormentes" hidden data-i18n="sugar_free">
-                            Cukormentes</div>
-                    </div>
-
-                    <!-- Koktél hozzávalók -->
-                    <div id="modal-koktel-hozzavalok-doboz" class="modal-hozzavalok-box" hidden>
-                        <div class="modal-hozzavalok-fejlec" data-i18n="ingredients_proportions">Hozzávalók és Arányok:
+                <div class="ablak-torzs adatlap-torzs">
+                    <!-- Kép (vagy kategória-ikon), név, jelvények -->
+                    <div class="adatlap-hos">
+                        <div id="modal-kep-hely" class="adatlap-kep"></div>
+                        <div class="adatlap-hos-szoveg">
+                            <h3 id="modal-nev" class="adatlap-nev"></h3>
+                            <div class="adatlap-jelvenyek">
+                                <span id="modal-alkohol-badge" class="adatlap-jelveny" hidden></span>
+                                <span id="modal-cukor-badge" class="adatlap-jelveny zold" hidden data-i18n="sugar_free">Cukormentes</span>
+                            </div>
                         </div>
-                        <div id="modal-koktel-hozzavalok-lista" class="modal-hozzavalok-lista"></div>
                     </div>
 
-                    <!-- Napló / Előzmények -->
-                    <div id="modal-naplo-doboz" class="modal-naplo-box" hidden>
-                        <div id="modal-naplo-utolso" class="modal-naplo-utolso"></div>
-                        <details class="modal-naplo-elozmenyek">
-                            <summary data-i18n="history">Előzmények</summary>
-                            <ul id="modal-naplo-lista" class="modal-naplo-lista"></ul>
-                        </details>
+                    <!-- Koktél / fröccs hozzávalói -->
+                    <div id="modal-koktel-hozzavalok-doboz" class="adatlap-resz" hidden>
+                        <p class="ablak-szakasz" data-i18n="ingredients_short">Hozzávalók és arányok</p>
+                        <div id="modal-koktel-hozzavalok-lista" class="ablak-csoport"></div>
                     </div>
 
-                    <!-- Rangsoroló gombok -->
-                    <div class="modal-gomb-csoport">
-                        <button id="legeslegjobb" class="gombok dark" data-katt="kategoriatValaszt"
-                            data-arg="S">S</button>
-                        <button id="legjobb" class="gombok dark" data-katt="kategoriatValaszt" data-arg="A">A</button>
-                        <button id="elmegy" class="gombok dark" data-katt="kategoriatValaszt" data-arg="B">B</button>
-                        <button id="soha" class="gombok dark" data-katt="kategoriatValaszt" data-arg="C">C</button>
-                        <button id="megjobbansoha" class="gombok dark" data-katt="kategoriatValaszt"
-                            data-arg="D">D</button>
-                        <button id="forras" class="gombok" data-katt="kategoriatValaszt" data-arg="forras"
-                            data-i18n="return">Kivesz</button>
+                    <!-- Napló: ki tette ide, és az előzmények (a sorra koppintva lenyílnak) -->
+                    <div id="modal-naplo-doboz" class="ablak-csoport" hidden>
+                        <div class="ablak-sor"><span id="modal-naplo-cimke" class="ablak-cimke"></span><span id="modal-naplo-utolso" class="ablak-sor-szoveg"></span></div>
+                        <button type="button" id="modal-naplo-gomb" class="ablak-sor adatlap-elozmeny-gomb" aria-expanded="false" aria-controls="modal-naplo-resz">
+                            <span class="ablak-sor-szoveg" data-i18n="history">Előzmények</span><span id="modal-naplo-db" class="adatlap-db"></span><svg class="adatlap-nyil" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+                    </div>
+                    <div id="modal-naplo-resz" class="adatlap-resz" hidden>
+                        <p class="ablak-szakasz" data-i18n="history">Előzmények</p>
+                        <div id="modal-naplo-lista" class="ablak-csoport"></div>
                     </div>
                 </div>
 
+                <!-- Hova kerüljön? (telefonon alul rögzítve) -->
+                <div class="adatlap-lab">
+                    <div class="adatlap-lab-fej">
+                        <span id="adatlap-hova" data-i18n="where_to">Hova kerüljön?</span>
+                        <span id="adatlap-most" class="adatlap-most"></span>
+                    </div>
+                    <div class="adatlap-tierek" role="group" aria-labelledby="adatlap-hova">
+                    <button type="button" id="legeslegjobb" class="adatlap-tier" data-tier="S" data-katt="kategoriatValaszt" data-arg="S">S</button>
+                    <button type="button" id="legjobb" class="adatlap-tier" data-tier="A" data-katt="kategoriatValaszt" data-arg="A">A</button>
+                    <button type="button" id="elmegy" class="adatlap-tier" data-tier="B" data-katt="kategoriatValaszt" data-arg="B">B</button>
+                    <button type="button" id="soha" class="adatlap-tier" data-tier="C" data-katt="kategoriatValaszt" data-arg="C">C</button>
+                    <button type="button" id="megjobbansoha" class="adatlap-tier" data-tier="D" data-katt="kategoriatValaszt" data-arg="D">D</button>
+                        <button type="button" id="forras" class="adatlap-kivesz" data-katt="kategoriatValaszt" data-arg="forras"
+                            aria-label="Kivesz a ranglistából" data-i18n-attr="aria-label:remove_from_tierlist"><span class="adatlap-kivesz-rovid" aria-hidden="true" data-i18n="return">Kivesz</span><span class="adatlap-kivesz-hosszu" aria-hidden="true" data-i18n="remove_from_tierlist">Kivesz a ranglistából</span><span class="adatlap-kivesz-ikon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"></path><path d="M4 9h10a6 6 0 0 1 0 12h-3"></path></svg></span></button>
+                    </div>
+                </div>
             </div>
         </div>
 

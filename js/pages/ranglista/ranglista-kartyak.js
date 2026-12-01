@@ -197,15 +197,6 @@ function kartyaAdatokBeallit(kartya, ital) {
     kartya.setAttribute('aria-label', ital.nev || '');
 }
 
-// Alkoholfok-jelvény szövege: előtag + kiemelt érték, textContent-tel (nincs innerHTML)
-function badgeSzoveg(elem, elotag, ertek) {
-    elem.replaceChildren();
-    if (elotag) elem.appendChild(document.createTextNode(elotag));
-    const kiemelt = document.createElement('span');
-    kiemelt.textContent = ertek;
-    elem.appendChild(kiemelt);
-}
-
 // Új italkártya a forrásdobozba (rendez = false-szal a hívó rendez a végén egyszerre)
 export function addItalKartyaToUI(ital, rendez = true) {
     if (!K().fo.length) return;
@@ -233,35 +224,58 @@ export function addItalKartyaToUI(ital, rendez = true) {
     if (rendez) rendezKartyakatContainerben(cel);
 }
 
-// Az alkoholfok-jelvény a kinagyított ital ablakában: kevert italnál "Változó", alkoholmentes
-// kategóriánál "Alkoholmentes", különben a megadott fok (ha nincs megadva, a jelvény rejtve)
+// Az alkoholfok-jelvény az adatlapon: kevert italnál "Változó", alkoholmentes kategóriánál
+// "Alkoholmentes", különben a megadott fok (pl. "52%"); ha nincs megadva, a jelvény rejtve
 function alkoholJelveny(ital, fo) {
     const jelveny = document.getElementById('modal-alkohol-badge');
     if (!jelveny) return;
-    const elotag = tr('abv_prefix', 'Alkoholfok: ');
     jelveny.hidden = false;
+    jelveny.className = 'adatlap-jelveny';
     if (fo.recept) {
-        jelveny.className = 'alkohol-badge valtozo';
-        badgeSzoveg(jelveny, elotag, tr('variable', 'Változó'));
+        jelveny.textContent = tr('variable', 'Változó');
     } else if (!fo.alkoholos) {
-        jelveny.className = 'alkohol-badge mentes';
-        badgeSzoveg(jelveny, '', tr('alcohol_free', 'Alkoholmentes'));
+        jelveny.classList.add('zold');
+        jelveny.textContent = tr('alcohol_free', 'Alkoholmentes');
     } else if (ital.alkohol_fok != null) {
-        jelveny.className = 'alkohol-badge';
-        badgeSzoveg(jelveny, elotag, `${ital.alkohol_fok}%`);
+        jelveny.textContent = `${ital.alkohol_fok}%`;
     } else {
         jelveny.hidden = true;
     }
 }
 
-// A kiválasztott ital ablaka: kép, név, alkoholfok, recept, besorolás gombok
+// A recept sorai: balra a hozzávaló, jobbra a mennyiség (pl. "Fehér rum · 4 cl")
+function receptSorok(ital, recept) {
+    return recept.map(item => {
+        const egyseg = item.egyseg || (ital.recept_mod === 'arany' ? tr('part_unit', 'rész') : '');
+        const sor = ujElem('div', 'ablak-sor');
+        sor.append(
+            ujElem('span', 'ablak-sor-szoveg', item.nev),
+            ujElem('span', 'adatlap-ertek', `${item.mennyiseg ?? ''} ${egyseg}`.trim()),
+        );
+        return sor;
+    });
+}
+
+// A "Hova kerüljön?" sávban a mostani helye kiemelve, mellette "most: A"
+function jelenlegiHely(kartya) {
+    const tier = kartya.closest('.ranglista-dropzone')?.dataset.tier || null;
+    document.querySelectorAll('.adatlap-tier').forEach(g => {
+        const ez = g.dataset.tier === tier;
+        g.classList.toggle('aktiv', ez);
+        g.setAttribute('aria-pressed', String(ez));
+    });
+    document.getElementById('forras').disabled = !tier; // ami nincs rangsorolva, azt nincs honnan kivenni
+    document.getElementById('adatlap-most').textContent = tier ? tr('now_tier', 'most: {tier}', { tier }) : '';
+}
+
+// A kiválasztott ital adatlapja: kép, név, jelvények, recept, napló, besorolás
 function italReszletek(kartya) {
     const ital = kartyaItalok.get(kartya.id);
     const fo = foKategoria(ital);
     allapot.aktivElemId = kartya.id;
     allapot.aktivItalAdat = ital;
 
-    // Ugyanaz az elem, mint a kártyán: kép (tartalék-sorrenddel), vagy kép híján a színezett kategória-ikon
+    // Ugyanaz az elem, mint a kártyán: a színezett forma, vagy a kategória ikonja
     const kep = window.italKep.elemLetrehoz(kepAdatok(ital));
     kep.id = 'modal-kep';
     const kepHely = document.getElementById('modal-kep-hely');
@@ -269,31 +283,22 @@ function italReszletek(kartya) {
     kepHely.classList.toggle('kisebb-kiszereles', kisebbKiszereles(ital));
 
     document.getElementById('modal-nev').textContent = ital.nev;
-
+    document.getElementById('adatlap-fejcim-nev').textContent = ital.nev;
     alkoholJelveny(ital, fo);
 
     // Zero energiaital: "Cukormentes" jelvény az alkohol-jelvény mellett (italok.zero, üresen a névből)
-    const cukor = document.getElementById('modal-cukor-badge');
-    if (cukor) cukor.hidden = !(fo.zero_szuro && K().zero(ital));
+    document.getElementById('modal-cukor-badge').hidden = !(fo.zero_szuro && K().zero(ital));
 
-    const doboz = document.getElementById('modal-koktel-hozzavalok-doboz');
-    const kontener = document.getElementById('modal-koktel-hozzavalok-lista');
     const recept = fo.recept ? (osszetevokItalonkent.get(ital.id) || []) : [];
-    kontener.replaceChildren(...recept.map((item, index) => {
-        const sor = ujElem('div', 'koktel-sor' + (index < recept.length - 1 ? ' koktel-sor-elvalaszto' : ''));
-        const egyseg = item.egyseg || (ital.recept_mod === 'arany' ? tr('part_unit', 'rész') : '');
-        sor.append(
-            ujElem('span', 'koktel-nev', item.nev),
-            ujElem('span', 'koktel-mennyiseg', `${item.mennyiseg ?? ''} ${egyseg}`.trim())
-        );
-        return sor;
-    }));
-    if (doboz) doboz.hidden = recept.length === 0;
+    document.getElementById('modal-koktel-hozzavalok-lista').replaceChildren(...receptSorok(ital, recept));
+    document.getElementById('modal-koktel-hozzavalok-doboz').hidden = recept.length === 0;
+    // kevert italnál tömör a fej (kis kép, a név a fejlécben), hogy a recept is kiférjen
+    document.getElementById('ital-adatlap').classList.toggle('tomor', !!fo.recept);
 
+    jelenlegiHely(kartya);
     betoltNaplo(ital);
 
-    const szerkesztesGomb = document.getElementById('modal-szerkesztes-gomb');
-    if (szerkesztesGomb) szerkesztesGomb.hidden = !window.goatsAuth?.isSuperadmin?.();
+    document.getElementById('modal-szerkesztes-gomb').hidden = !window.goatsAuth?.isSuperadmin?.();
 
     // háttérre kattintás és Esc: a közös goatsAblak.nyit (js/segedek/ablakok.js)
     goatsAblak.nyit('italErtekelesModal', { bezaras: zardItalErtekelesModal });

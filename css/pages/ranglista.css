@@ -373,51 +373,6 @@
     background: var(--card-bg);
 }
 
-.gombok {
-    color: rgb(0, 0, 0);
-    border: none;
-    padding: 10px 15px;
-    border-radius: 5px;
-    cursor: pointer;
-    font-weight: bold;
-}
-
-/* "Kivesz": a szintből kiveszi az italt - másodlagos gomb, hogy ne tűnjön bezárásnak */
-#forras {
-    background: transparent;
-    color: var(--text-secondary);
-    border: 1px solid var(--border-color);
-}
-
-#forras:hover {
-    color: var(--text-primary);
-    border-color: var(--text-secondary);
-}
-
-/* Az ital ablakának bezárás gombja (jobb felső sarok); a szerkesztő ceruza a bal felsőben van */
-.modal-bezar-x {
-    position: absolute;
-    top: 12px;
-    right: 12px;
-    z-index: 2;
-    width: 34px;
-    height: 34px;
-    display: grid;
-    place-items: center;
-    border: 1px solid var(--border-color);
-    border-radius: 50%;
-    background: var(--inner-bg);
-    color: var(--text-secondary);
-    font-size: var(--fs-base);
-    line-height: 1;
-    cursor: pointer;
-}
-
-.modal-bezar-x:hover {
-    color: var(--text-primary);
-    border-color: var(--accent-color);
-}
-
 #bezar {
     background: #343a40;
 }
@@ -462,14 +417,6 @@
     overflow-y: auto;
 }
 
-#modal-kep {
-    max-height: 350px;
-    max-width: 100%;
-    width: auto;
-    display: block;
-    margin: 0 auto 15px auto;
-}
-
 /* A 0,33 l-es doboz képe valamivel kisebb, mint az alap 0,5 l-esé (a kártyán és a nagy nézetben).
    Az arány itt állítható; a kép alja a helyén marad, hogy a dobozok egy vonalon álljanak. */
 :root {
@@ -487,82 +434,6 @@
 .ital-kartya.kisebb-kiszereles img:hover,
 .ital-kartya.kisebb-kiszereles .ital-szinezett:hover {
     transform: scale(calc(var(--kisebb-kiszereles-arany) * 1.05));
-}
-
-/* Kép híján a kategória-ikon (maszkolt span), az ablakban nagyobb méretben */
-#modal-kep.ital-ikon,
-#modal-kep.ital-szinezett {
-    width: 180px;
-    height: 240px;
-    max-width: 100%;
-}
-
-.modal-jelvenyek {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px;
-    margin-bottom: 15px;
-}
-
-.modal-jelvenyek .alkohol-badge {
-    margin-bottom: 0;
-}
-
-.modal-ital-cim {
-    color: var(--text-primary);
-    font-size: var(--fs-xl);
-    margin-bottom: 10px;
-    font-weight: bold;
-}
-
-.modal-szerkesztes-btn {
-    position: absolute;
-    top: 16px;
-    left: 16px;
-    z-index: 2;
-    width: 30px;
-    height: 30px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--inner-bg);
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    font-size: var(--fs-sm);
-    cursor: pointer;
-}
-
-.modal-szerkesztes-btn:hover {
-    border-color: var(--accent-color);
-}
-
-.modal-hozzavalok-box {
-    background: var(--inner-bg);
-    padding: 12px;
-    border-radius: 12px;
-    margin-bottom: 15px;
-    text-align: left;
-    border: 1px solid var(--border-color);
-}
-
-.modal-hozzavalok-fejlec {
-    font-size: var(--fs-sm);
-    color: var(--text-secondary);
-    margin-bottom: 8px;
-    font-weight: bold;
-}
-
-.modal-hozzavalok-lista {
-    font-size: var(--fs-sm);
-    color: var(--text-primary);
-}
-
-.modal-gomb-csoport {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    justify-content: center;
 }
 
 .modal-alcim {
@@ -791,40 +662,6 @@
 /* ==========================================================================
    6. ALKOHOL BADGE & FLOATING LABELS
    ========================================================================== */
-
-.alkohol-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 5px 14px;
-    border-radius: 20px;
-    font-size: var(--fs-sm);
-    font-weight: 700;
-    margin-bottom: 15px;
-    background: color-mix(in srgb, var(--accent-color) 15%, transparent);
-    color: var(--accent-text);
-    border: 1px solid color-mix(in srgb, var(--accent-color) 30%, transparent);
-    backdrop-filter: blur(4px);
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
-}
-
-.alkohol-badge.valtozo {
-    background: rgba(234, 179, 8, 0.15);
-    color: #eab308;
-    border-color: rgba(234, 179, 8, 0.3);
-}
-
-.alkohol-badge.mentes {
-    background: rgba(34, 197, 94, 0.15);
-    color: #22c55e;
-    border-color: rgba(34, 197, 94, 0.3);
-}
-
-.alkohol-badge.cukormentes {
-    background: rgba(56, 189, 248, 0.15);
-    color: #38bdf8;
-    border-color: rgba(56, 189, 248, 0.3);
-}
 
 .toggle-mode-container {
     display: flex;
@@ -1254,40 +1091,6 @@
     transform: none;
 }
 
-/* Ranglista-napló az ital ablakában: ki tette ide és mikor, alatta lenyitható előzmények */
-.modal-naplo-box {
-    margin-bottom: 15px;
-    text-align: left;
-    font-size: var(--fs-sm);
-    color: var(--text-secondary);
-}
-
-.modal-naplo-utolso {
-    text-align: center;
-    margin-bottom: 6px;
-}
-
-.modal-naplo-elozmenyek summary {
-    cursor: pointer;
-    text-align: center;
-    color: var(--text-secondary);
-}
-
-.modal-naplo-lista {
-    list-style: none;
-    margin: 8px 0 0;
-    padding: 10px 12px;
-    background: var(--inner-bg);
-    border: 1px solid var(--border-color);
-    border-radius: 12px;
-    max-height: 160px;
-    overflow-y: auto;
-}
-
-.modal-naplo-sor + .modal-naplo-sor {
-    margin-top: 4px;
-}
-
 
 /* ==========================================================================
    Új kinézet (admin kapcsoló: ranglista_uj_kinezet → body.rl-uj-kinezet, lásd ranglista.js)
@@ -1384,5 +1187,353 @@
 
     .rl-uj-kinezet #kategoriak-kontener {
         gap: 8px;
+    }
+}
+
+/* ==========================================================================
+   ITAL ADATLAP (#italErtekelesModal): a közös ablak (css/elemek/ablak.css) alapján.
+   Gépen középső kártya, telefonon teljes képernyő alul rögzített "Hova kerüljön?" sávval.
+   .tomor (koktél, fröccs): kis kép + jelvények egy sorban, a név a fejlécben, hogy a recept is kiférjen.
+   ========================================================================== */
+
+.adatlap {
+    max-width: 520px;
+}
+
+/* fejléc: gépen "Ital", telefonon üres, tömör nézetben a név */
+.adatlap-fejcim-nev {
+    display: none;
+}
+
+.adatlap-torzs {
+    gap: 14px;
+}
+
+/* kép + név + jelvények */
+.adatlap-hos {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.adatlap-kep {
+    flex: 0 0 auto;
+    width: 112px;
+    height: 112px;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border-radius: 22px;
+    background: color-mix(in srgb, var(--accent-color) 22%, var(--inner-bg));
+}
+
+/* kép híján a kategória-ikon a kiemelés színében, mint a tervben */
+#modal-kep.ital-ikon {
+    background-color: var(--accent-text);
+}
+
+#modal-kep {
+    display: block;
+    width: 80%;
+    height: 80%;
+    max-width: none;
+    margin: 0;
+    object-fit: contain;
+}
+
+.adatlap-hos-szoveg {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.adatlap-nev {
+    margin: 0;
+    font-size: 1.6rem;
+    font-weight: 800;
+    line-height: 1.15;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+}
+
+.adatlap-jelvenyek {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.adatlap-jelvenyek:not(:has(> :not([hidden]))) {
+    display: none;
+}
+
+.adatlap-jelveny {
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--accent-color) 25%, transparent);
+    color: var(--accent-text);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+}
+
+.adatlap-jelveny.zold {
+    background: color-mix(in srgb, #34d399 18%, transparent);
+    color: #34d399;
+}
+
+.adatlap-resz {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* jobbra igazított, halványabb érték egy soron belül (mennyiség, dátum, darabszám) */
+.adatlap-ertek,
+.adatlap-db {
+    flex-shrink: 0;
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+}
+
+.adatlap-elozmeny-gomb {
+    width: 100%;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    font: inherit;
+    font-size: var(--fs-base);
+    text-align: left;
+    cursor: pointer;
+}
+
+.adatlap-elozmeny-gomb:hover {
+    background: color-mix(in srgb, var(--text-primary) 5%, transparent);
+}
+
+.adatlap-nyil {
+    flex-shrink: 0;
+    color: var(--text-secondary);
+}
+
+.adatlap-naplo-valtozas {
+    flex: 0 0 96px;
+    font-weight: 700;
+}
+
+/* ---------- Hova kerüljön? ---------- */
+.adatlap-lab {
+    flex-shrink: 0;
+    padding: 4px 16px 20px;
+}
+
+.adatlap-lab-fej {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin: 0 4px 10px;
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+/* gépen nem kell a "most: A" (a kiemelt gomb mutatja) */
+.adatlap-most {
+    display: none;
+}
+
+.adatlap-tierek {
+    display: flex;
+    gap: 8px;
+}
+
+.adatlap-tier {
+    flex: 1;
+    min-width: 0;
+    height: 56px;
+    border: 0;
+    border-radius: 14px;
+    color: #111;
+    font: inherit;
+    font-size: 1.3rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: filter 0.15s ease, transform 0.1s ease;
+}
+
+.adatlap-tier:hover {
+    filter: brightness(1.08);
+}
+
+.adatlap-tier:active {
+    transform: scale(0.96);
+}
+
+/* a mostani helye: világos gyűrű körülötte */
+.adatlap-tier.aktiv {
+    box-shadow: 0 0 0 3px var(--card-bg), 0 0 0 5px var(--text-primary);
+    filter: brightness(1.12);
+}
+
+.adatlap-tier:focus-visible,
+.adatlap-kivesz:focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 3px;
+}
+
+.adatlap-tier[data-tier="S"] { background: var(--legeslegjobb); }
+.adatlap-tier[data-tier="A"] { background: var(--legjobb); }
+.adatlap-tier[data-tier="B"] { background: var(--elmegy); }
+.adatlap-tier[data-tier="C"] { background: var(--soha); }
+.adatlap-tier[data-tier="D"] { background: var(--megjobbansoha); }
+
+/* Kivesz: gépen rövid felirat a sor végén, telefonon teljes szélességű sor (tömör nézetben ikon) */
+.adatlap-kivesz {
+    flex: 0 0 auto;
+    min-width: 0;
+    height: 56px;
+    padding: 0 18px;
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    background: transparent;
+    color: var(--text-primary);
+    font: inherit;
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.adatlap-kivesz:hover:not(:disabled) {
+    border-color: var(--text-secondary);
+}
+
+.adatlap-kivesz:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.adatlap-kivesz-hosszu,
+.adatlap-kivesz-ikon {
+    display: none;
+}
+
+/* ---------- Telefon ---------- */
+@media (max-width: 600px) {
+    .adatlap .ablak-fej {
+        border-bottom: 0;
+    }
+
+    .adatlap-fejcim-ital {
+        display: none;
+    }
+
+    /* nagy, középre tett kép és név */
+    .adatlap-hos {
+        flex-direction: column;
+        text-align: center;
+        gap: 18px;
+        margin-bottom: 6px;
+    }
+
+    .adatlap-hos-szoveg {
+        align-items: center;
+    }
+
+    .adatlap-kep {
+        width: 168px;
+        height: 168px;
+        border-radius: 32px;
+    }
+
+    .adatlap-nev {
+        font-size: 1.9rem;
+    }
+
+    .adatlap-jelvenyek {
+        justify-content: center;
+    }
+
+    /* a "Hova kerüljön?" sáv alul rögzítve, fölötte vonal */
+    .adatlap-lab {
+        padding: 14px 16px 16px;
+        border-top: 1px solid var(--border-color);
+    }
+
+    .adatlap-lab-fej {
+        margin: 0 0 12px;
+        font-size: var(--fs-sm);
+        color: var(--text-primary);
+    }
+
+    .adatlap-most {
+        display: inline;
+        font-weight: 500;
+        color: var(--text-secondary);
+    }
+
+    .adatlap-tierek {
+        flex-wrap: wrap;
+    }
+
+    .adatlap-tier {
+        height: 60px;
+    }
+
+    .adatlap-kivesz {
+        flex: 1 1 100%;
+        height: 52px;
+    }
+
+    .adatlap-kivesz-rovid {
+        display: none;
+    }
+
+    .adatlap-kivesz-hosszu {
+        display: inline;
+    }
+
+    /* tömör nézet (koktél): kis kép + jelvények egy sorban, a név a fejlécben */
+    .adatlap.tomor .ablak-fej {
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .adatlap.tomor .adatlap-fejcim-nev {
+        display: inline;
+    }
+
+    .adatlap.tomor .adatlap-hos {
+        flex-direction: row;
+        text-align: left;
+        gap: 14px;
+        margin-bottom: 0;
+    }
+
+    .adatlap.tomor .adatlap-kep {
+        width: 64px;
+        height: 64px;
+        border-radius: 16px;
+    }
+
+    .adatlap.tomor .adatlap-nev {
+        display: none;
+    }
+
+    .adatlap.tomor .adatlap-tierek {
+        flex-wrap: nowrap;
+    }
+
+    .adatlap.tomor .adatlap-kivesz {
+        flex: 1;
+        height: 60px;
+        padding: 0;
+        display: grid;
+        place-items: center;
+    }
+
+    .adatlap.tomor .adatlap-kivesz-hosszu {
+        display: none;
+    }
+
+    .adatlap.tomor .adatlap-kivesz-ikon {
+        display: grid;
     }
 }

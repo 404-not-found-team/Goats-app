@@ -8,18 +8,21 @@ export const UJDONSAGOK = [
         hu: [
             'Egységes ablakok: telefonon teljes képernyőn nyílnak (fent × · cím · fő gomb), gépen középen — így nyílik az új esemény, a Hány napja új számlálója, a képek igazítása és jelentése, a Csoport adatok és a Beállítások',
             'A „Több” menü alulról felcsúszó lapként nyílik',
+            'Ranglista: új ital-adatlap — nagy kép, ki tette ide, lenyitható előzmények, alul a „Hova kerüljön?” sáv a mostani hellyel',
             'Ranglista: a szűrőt mindenki magának állítja, alapból minden ital látszik (nincs külön csoportszűrő)',
             'Javítva: a ranglistán az ital szerkesztése (superadminoknak) újra működik',
         ],
         en: [
             'Unified windows: on phones they open full screen (× · title · main button at the top), on computers in the centre — this is how new events, new Days since counters, image cropping and reporting, Group details and Settings now open',
             'The “More” menu opens as a sheet sliding up from the bottom',
+            'Tier list: new drink page — big picture, who placed it, expandable history, and a “Where should it go?” bar at the bottom showing its current place',
             'Tier list: everyone sets their own filter, and every drink is shown by default (there’s no separate group filter)',
             'Fixed: editing a drink on the tier list (for superadmins) works again',
         ],
         de: [
             'Einheitliche Fenster: Auf dem Handy öffnen sie im Vollbild (oben × · Titel · Hauptknopf), am Computer in der Mitte — so öffnen sich neue Termine, neue Tage-seit-Zähler, das Zuschneiden und Melden von Bildern, die Gruppendaten und die Einstellungen',
             'Das „Mehr“-Menü öffnet sich als Blatt, das von unten hochgleitet',
+            'Rangliste: neues Getränkeblatt — großes Bild, wer es hierher gesetzt hat, aufklappbarer Verlauf und unten die Leiste „Wohin soll es?“ mit dem aktuellen Platz',
             'Rangliste: Jeder stellt seinen Filter selbst ein, standardmäßig sind alle Getränke sichtbar (es gibt keinen eigenen Gruppenfilter mehr)',
             'Behoben: Das Bearbeiten eines Getränks in der Rangliste (für Superadmins) funktioniert wieder',
         ],
