@@ -58,16 +58,10 @@ function setupGombok() {
     document.getElementById('naptar-nap-uj')?.addEventListener('click', () => ujEsemenyModal(kivalasztottDatumString));
     document.getElementById('naptar-lista-uj')?.addEventListener('click', () => ujEsemenyModal(datumKulcs(new Date())));
 
-    document.getElementById('close-esemeny-modal')?.addEventListener('click', () => {
-        const modal = document.getElementById('esemeny-modal');
-        if (modal) modal.hidden = true;
-    });
+    // Az esemény-ablakok × gombja (a háttérre kattintás és az Esc a közös goatsAblak.nyit-ból jön)
+    document.getElementById('close-esemeny-modal')?.addEventListener('click', () => goatsAblak.zar('esemeny-modal'));
     document.getElementById('ment-esemeny-btn')?.addEventListener('click', mentUjEsemeny);
-
-    // Szerkesztő modal gombjai
-    document.getElementById('close-esemeny-reszletek-modal')?.addEventListener('click', () => {
-        document.getElementById('esemeny-reszletek-modal').hidden = true;
-    });
+    document.getElementById('close-esemeny-reszletek-modal')?.addEventListener('click', () => goatsAblak.zar('esemeny-reszletek-modal'));
 
     // "Közelgő események" kártya: új esemény a mai dátummal
     document.getElementById('kozelgo-uj-gomb')?.addEventListener('click', () => ujEsemenyModal(datumKulcs(new Date())));
@@ -76,7 +70,7 @@ function setupGombok() {
     document.getElementById('torol-esemeny-btn')?.addEventListener('click', async () => {
         if (aktivEsemeny && await goatsAblak.megerosites(tr('confirm_delete_event', 'Biztosan törlöd ezt az eseményt: "{title}"?', { title: aktivEsemeny.cim }), { gomb: tr('delete', 'Törlés'), veszely: true })) {
             torolEsemeny(aktivEsemeny.id);
-            document.getElementById('esemeny-reszletek-modal').hidden = true;
+            goatsAblak.zar('esemeny-reszletek-modal');
         }
     });
 }
@@ -184,7 +178,7 @@ function kirajzolNaptar() {
 function ujEsemenyModal(datum) {
     const datumInput = document.getElementById('esemeny-datum-input');
     if (datumInput) datumInput.value = datum;
-    document.getElementById('esemeny-modal').hidden = false;
+    goatsAblak.nyit('esemeny-modal', { fokusz: '#esemeny-cim-input' });
 }
 
 // "ÉÉÉÉ-HH-NN" -> helyi Date (éjfél)
@@ -420,17 +414,14 @@ function kozelgoElem(es) {
 }
 
 // Szerkesztő modal megnyitása
-function nyisdEsemenySzerkesztest(esemeiny) {
-    aktivEsemeny = esemeiny;
-    const modal = document.getElementById('esemeny-reszletek-modal');
+function nyisdEsemenySzerkesztest(esemeny) {
+    aktivEsemeny = esemeny;
     const cimInput = document.getElementById('szerkeszt-esemeny-cim');
     const datumInput = document.getElementById('szerkeszt-esemeny-datum');
-
-    if (modal && cimInput && datumInput) {
-        cimInput.value = esemeiny.cim;
-        datumInput.value = esemeiny.datum;
-        modal.hidden = false;
-    }
+    if (!cimInput || !datumInput) return;
+    cimInput.value = esemeny.cim;
+    datumInput.value = esemeny.datum;
+    goatsAblak.nyit('esemeny-reszletek-modal');
 }
 
 async function modositEsemeny() {
@@ -465,7 +456,7 @@ async function modositEsemeny() {
             esemenyekListaja[index].datum = ujDatum;
         }
 
-        document.getElementById('esemeny-reszletek-modal').hidden = true;
+        goatsAblak.zar('esemeny-reszletek-modal');
         esemenyekTarolasa();
         kirajzolNaptar();
     } catch (err) {
@@ -484,7 +475,7 @@ async function mentUjEsemeny() {
         return goatsAblak.toast(tr('err_title_date', 'Adj meg címet és dátumot!'), 'hiba');
     }
 
-    const újEsemeny = {
+    const ujEsemeny = {
         group_code: groupCode,
         cim: cimInput.value.trim(),
         datum: datumInput.value
@@ -493,7 +484,7 @@ async function mentUjEsemeny() {
     const client = typeof _supabase !== 'undefined' ? _supabase : supabase;
     const { data, error } = await client
         .from('esemenyek')
-        .insert([újEsemeny])
+        .insert([ujEsemeny])
         .select();
 
     if (window.goatsHiba.hibaVan(error, 'az esemény mentésekor', tr('err_saving', 'Hiba történt a mentéskor!'))) return;
@@ -502,7 +493,7 @@ async function mentUjEsemeny() {
 
     cimInput.value = '';
     datumInput.value = '';
-    document.getElementById('esemeny-modal').hidden = true;
+    goatsAblak.zar('esemeny-modal');
 
     esemenyekTarolasa();
     kirajzolNaptar();

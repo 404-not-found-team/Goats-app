@@ -9,13 +9,14 @@ const ZERO_FELIRAT = { mind: tr('zero_all', 'Mind'), zero: tr('sugar_free_label'
 
 // ---------- Ablak ----------
 
+// A közös nyit/zar (js/segedek/ablakok.js) intézi a háttérre kattintást, az Esc-et és a fókuszt
 export function nyisdSzuroModal() {
     renderSajatSzuro();
-    document.getElementById('szuro-modal').hidden = false;
+    goatsAblak.nyit('szuro-modal', { bezaras: zardSzuroModal });
 }
 
 export function zardSzuroModal() {
-    document.getElementById('szuro-modal').hidden = true;
+    goatsAblak.zar('szuro-modal');
 }
 
 // ---------- Tárolás ----------

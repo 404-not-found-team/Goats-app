@@ -135,49 +135,38 @@
             <button type="button" id="kozelgo-uj-gomb" class="kozelgo-gomb" data-i18n="new_event_btn">+ Új esemény</button>
         </section>
 
-        <!-- Új Esemény Modal -->
-        <div id="esemeny-modal" class="sm-overlay" hidden>
-            <div class="sm-card">
-                <div class="sm-header">
-                    <h3 data-i18n="add_event">Esemény hozzáadása</h3>
-                    <button type="button" aria-label="Bezárás" data-i18n-attr="aria-label:close"
-                        id="close-esemeny-modal" class="sm-close-btn">&times;</button>
+        <!-- Új esemény (a naptár és a Közelgő események "+ Új esemény" gombjára nyílik).
+             A közös ablak (css/elemek/ablak.css): telefonon teljes képernyő, gépen középső kártya. -->
+        <div id="esemeny-modal" class="ablak-hatter" hidden>
+            <div class="ablak" role="dialog" aria-modal="true" aria-labelledby="esemeny-modal-cim">
+                <div class="ablak-fej">
+                    <button type="button" id="close-esemeny-modal" class="ablak-bezar" aria-label="Bezárás" data-i18n-attr="aria-label:close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+                    <h2 id="esemeny-modal-cim" class="ablak-cim" data-i18n="add_event">Esemény hozzáadása</h2>
+                    <button type="button" id="ment-esemeny-btn" class="ablak-fo" data-i18n="add_btn">Hozzáad</button>
                 </div>
-                <div class="floating-group">
-                    <input type="text" id="esemeny-cim-input" class="floating-input" placeholder=" " />
-                    <label class="floating-label" data-i18n="event_name">Esemény neve:</label>
+                <div class="ablak-torzs">
+                    <div class="ablak-csoport">
+                        <label class="ablak-sor"><span class="ablak-cimke" data-i18n="name">Név</span><input type="text" id="esemeny-cim-input" class="ablak-mezo" maxlength="80" autocomplete="off" data-i18n-attr="placeholder:event_name" placeholder="Esemény neve" /></label>
+                        <label class="ablak-sor"><span class="ablak-cimke" data-i18n="when_short">Mikor?</span><input type="date" id="esemeny-datum-input" class="ablak-mezo" /></label>
+                    </div>
                 </div>
-                <div class="floating-group">
-                    <input type="date" id="esemeny-datum-input" class="floating-input" placeholder=" " />
-                    <label class="floating-label" data-i18n="event_date">Dátum:</label>
-                </div>
-
-                <button id="ment-esemeny-btn" class="sm-btn sm-btn-save" data-i18n="save">Mentés</button>
             </div>
         </div>
 
-        <!-- 2. Esemény Részletek / Módosítás / Törlés Modal -->
-        <div id="esemeny-reszletek-modal" class="sm-overlay" hidden>
-            <div class="sm-card">
-                <div class="sm-header">
-                    <h3 data-i18n="edit_event">Esemény szerkesztése</h3>
-                    <button type="button" aria-label="Bezárás" data-i18n-attr="aria-label:close"
-                        id="close-esemeny-reszletek-modal" class="sm-close-btn">&times;</button>
+        <!-- Esemény szerkesztése / törlése (egy eseményre koppintva nyílik) -->
+        <div id="esemeny-reszletek-modal" class="ablak-hatter" hidden>
+            <div class="ablak" role="dialog" aria-modal="true" aria-labelledby="esemeny-reszletek-cim">
+                <div class="ablak-fej">
+                    <button type="button" id="close-esemeny-reszletek-modal" class="ablak-bezar" aria-label="Bezárás" data-i18n-attr="aria-label:close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+                    <h2 id="esemeny-reszletek-cim" class="ablak-cim" data-i18n="edit_event">Esemény szerkesztése</h2>
+                    <button type="button" id="modosit-esemeny-btn" class="ablak-fo" data-i18n="save">Mentés</button>
                 </div>
-                <div class="floating-group">
-                    <input type="text" id="szerkeszt-esemeny-cim" class="floating-input" placeholder=" " />
-                    <label class="floating-label" data-i18n="event_name">Esemény neve:</label>
-                </div>
-                <div class="floating-group">
-                    <input type="date" id="szerkeszt-esemeny-datum" class="floating-input" placeholder=" " />
-                    <label class="floating-label" data-i18n="event_date">Dátum:</label>
-                </div>
-
-                <div class="gomb-sor">
-                    <button id="modosit-esemeny-btn" class="sm-btn sm-btn-save nyujt"
-                        data-i18n="edit">Módosítás</button>
-                    <button id="torol-esemeny-btn" class="sm-btn sm-btn-logout nyujt mt-0"
-                        data-i18n="delete">Törlés</button>
+                <div class="ablak-torzs">
+                    <div class="ablak-csoport">
+                        <label class="ablak-sor"><span class="ablak-cimke" data-i18n="name">Név</span><input type="text" id="szerkeszt-esemeny-cim" class="ablak-mezo" maxlength="80" autocomplete="off" /></label>
+                        <label class="ablak-sor"><span class="ablak-cimke" data-i18n="when_short">Mikor?</span><input type="date" id="szerkeszt-esemeny-datum" class="ablak-mezo" /></label>
+                    </div>
+                    <button type="button" id="torol-esemeny-btn" class="ablak-veszely-gomb" data-i18n="delete">Törlés</button>
                 </div>
             </div>
         </div>

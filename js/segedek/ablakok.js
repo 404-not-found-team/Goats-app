@@ -6,6 +6,11 @@
 //   megerosites(szoveg, { gomb, veszely }) kérdés Mégse + művelet gombbal  → Promise<boolean>
 //   begepeloMegerosites({ szoveg, szo, gomb }) csak a szó/név beírása után engedi → Promise<boolean>
 //   pontBekeres({ cim, jatekosok })      Goats Game: minden játékos pontja egy ablakban → Promise<tomb|null>
+//
+// A HTML-ben megírt ablakok (.ablak-hatter, lásd css/elemek/ablak.css) nyitása és zárása:
+//   nyit(id, { bezaras, fokusz })        megmutatja; a háttérre kattintás és az Esc a bezaras-t hívja
+//                                        (alapból zar(id)); fokusz: ide kerül a fókusz (alapból a ×)
+//   zar(id)                              elrejti, és a fókusz visszakerül oda, ahonnan megnyitották
 
 const t = (kulcs, alap, parameterek) => (window.tr ? window.tr(kulcs, alap, parameterek) : alap);
 
@@ -228,4 +233,55 @@ export function pontBekeres({ cim, jatekosok }) {
     });
 }
 
-window.goatsAblak = { toast, megerosites, begepeloMegerosites, pontBekeres };
+// ---------- HTML-ben megírt ablakok nyitása és zárása ----------
+// Az oldalak saját nyisd.../zard... függvénye ezt hívja, így a háttérre kattintás, az Esc és a
+// fókusz visszaadása mindenhol egyformán működik. Egymásra nyitott ablakoknál az Esc a legfelsőt zárja.
+
+const nyitottAblakok = []; // { elem, nyito, bezaras } - a legutóbb nyitott a végén
+
+export function nyit(id, { bezaras, fokusz } = {}) {
+    const hatter = document.getElementById(id);
+    if (!hatter) return;
+    zarasListabol(hatter);
+    nyitottAblakok.push({ elem: hatter, nyito: document.activeElement, bezaras: bezaras || (() => zar(id)) });
+
+    // a háttérre (az ablakon kívülre) kattintás bezár; elemenként egyszer kötjük be
+    if (!hatter.dataset.zarasBekotve) {
+        hatter.dataset.zarasBekotve = '1';
+        hatter.addEventListener('click', (e) => {
+            if (e.target !== hatter) return;
+            nyitottAblakok.find(a => a.elem === hatter)?.bezaras();
+        });
+    }
+
+    hatter.hidden = false;
+    const fokuszElem = (fokusz && hatter.querySelector(fokusz)) || hatter.querySelector('.ablak-bezar');
+    fokuszElem?.focus();
+}
+
+export function zar(id) {
+    const hatter = document.getElementById(id);
+    if (!hatter) return;
+    hatter.hidden = true;
+    const nyitott = zarasListabol(hatter);
+    if (nyitott?.nyito?.isConnected) nyitott.nyito.focus();
+}
+
+function zarasListabol(hatter) {
+    const index = nyitottAblakok.findIndex(a => a.elem === hatter);
+    return index === -1 ? null : nyitottAblakok.splice(index, 1)[0];
+}
+
+document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || e.defaultPrevented) return;
+    // ami közben máshogy (nem a zar-ral) lett elrejtve, az kikerül a listából
+    for (let i = nyitottAblakok.length - 1; i >= 0; i--) {
+        if (nyitottAblakok[i].elem.hidden) nyitottAblakok.splice(i, 1);
+    }
+    const legfelso = nyitottAblakok[nyitottAblakok.length - 1];
+    if (!legfelso) return;
+    e.preventDefault();
+    legfelso.bezaras();
+});
+
+window.goatsAblak = { toast, megerosites, begepeloMegerosites, pontBekeres, nyit, zar };

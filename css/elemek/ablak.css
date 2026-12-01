@@ -234,6 +234,30 @@
     text-align: right;
 }
 
+/* ---------- Veszélyes művelet (pl. Törlés) a törzs alján: külön sor, piros szöveggel ---------- */
+.ablak-veszely-gomb {
+    width: 100%;
+    min-height: 52px;
+    margin-top: 12px;
+    border-radius: 16px;
+    border: 1px solid var(--border-color);
+    background: color-mix(in srgb, var(--text-primary) 5%, transparent);
+    color: var(--hiba-color);
+    font: inherit;
+    font-size: var(--fs-base);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.ablak-veszely-gomb:hover {
+    background: color-mix(in srgb, var(--hiba-color) 12%, transparent);
+}
+
+.ablak-veszely-gomb:focus-visible {
+    outline: 2px solid var(--hiba-color);
+    outline-offset: 2px;
+}
+
 /* ---------- Választó sor (pipa a végén): rádió vagy jelölőnégyzet ---------- */
 .ablak-valaszto {
     cursor: pointer;

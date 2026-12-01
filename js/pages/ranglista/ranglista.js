@@ -111,25 +111,9 @@ async function kategoriatValaszt(tier) {
 document.addEventListener('DOMContentLoaded', () => {
     epitTierek();
 
-    // A kiválasztott ital ablaka bezárul a háttérre (az ablakon kívülre) kattintva és Esc-re is
-    const hatter = document.getElementById('italErtekelesModal');
-    hatter?.addEventListener('click', (e) => {
-        if (e.target === hatter) zardItalErtekelesModal();
-    });
-
-    // Szűrő ablak: bezárás (gombok, háttér, Esc)
-    const szuroModal = document.getElementById('szuro-modal');
-    szuroModal?.addEventListener('click', (e) => {
-        if (e.target === szuroModal) zardSzuroModal();
-    });
+    // Szűrő ablak: a × és a Kész gomb (a háttér és az Esc a közös goatsAblak.nyit-ból jön)
     document.querySelectorAll('#szuro-modal .szuro-bezar').forEach(g => g.addEventListener('click', zardSzuroModal));
     document.getElementById('uj-ital-nev')?.addEventListener('input', kepElonezetFrissit);
-
-    document.addEventListener('keydown', (e) => {
-        if (e.key !== 'Escape') return;
-        if (hatter && !hatter.hidden) zardItalErtekelesModal();
-        else if (szuroModal && !szuroModal.hidden) zardSzuroModal();
-    });
 });
 
 window.addEventListener('DOMContentLoaded', inicializalas);

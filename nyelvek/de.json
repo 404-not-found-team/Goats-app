@@ -34,6 +34,7 @@
     "add_event": "Termin hinzufügen",
     "event_name": "Name des Termins",
     "event_date": "Datum:",
+    "when_short": "Wann?",
     "save": "Speichern",
     "events": "Termine",
     "upcoming_events": "Anstehende Termine",

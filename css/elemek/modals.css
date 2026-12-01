@@ -37,19 +37,6 @@
     position: relative;
 }
 
-#ment-esemeny-btn {
-    margin-top: auto;
-}
-
-#esemeny-reszletek-modal .sm-card {
-    justify-content: flex-start;
-}
-
-/* a Módosítás / Törlés gombsor a kártya alján */
-#esemeny-reszletek-modal .gomb-sor {
-    margin-top: auto;
-}
-
 .sm-header {
     display: flex;
     justify-content: space-between;

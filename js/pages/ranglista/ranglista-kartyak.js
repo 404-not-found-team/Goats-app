@@ -69,13 +69,11 @@ export function forrasKontener(kartya) {
         || document.querySelector('.ital-lista[data-kategoria="egyeb"]');
 }
 
+// Bezáráskor a fókusz visszakerül arra az italra, amelyiket megnyitották (goatsAblak.zar)
 export function zardItalErtekelesModal() {
-    document.getElementById('italErtekelesModal').hidden = true;
-    // a fókusz visszakerül arra az italra, amelyiket megnyitották (billentyűzettel így lehet folytatni)
-    const kartya = allapot.aktivElemId && document.getElementById(allapot.aktivElemId);
+    goatsAblak.zar('italErtekelesModal');
     allapot.aktivElemId = null;
     allapot.aktivItalAdat = null;
-    kartya?.focus();
 }
 
 // ---------- Felépítés ----------
@@ -297,9 +295,8 @@ function italReszletek(kartya) {
     const szerkesztesGomb = document.getElementById('modal-szerkesztes-gomb');
     if (szerkesztesGomb) szerkesztesGomb.hidden = !window.goatsAuth?.isSuperadmin?.();
 
-    document.getElementById('italErtekelesModal').hidden = false;
-    // billentyűzettel a fókusz az ablakba kerül (a bezárás gombra), Esc vagy ✕ után vissza a kártyára
-    document.getElementById('zardItalErtekelesModal')?.focus();
+    // háttérre kattintás és Esc: a közös goatsAblak.nyit (js/segedek/ablakok.js)
+    goatsAblak.nyit('italErtekelesModal', { bezaras: zardItalErtekelesModal });
 }
 
 // A kártya adatainak frissítése a meglévő DOM-elemen, helyben - nem mozgatja ki a már rangsorolt

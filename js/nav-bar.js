@@ -201,7 +201,7 @@ let lapozhatoOldalak = [];
 let lapozasBekotve = false;
 
 const LAPOZAS_KIVETEL = 'input, textarea, select, [contenteditable="true"], .kepek, .ital-kartya, [data-nem-lapoz]';
-const NYITOTT_ABLAK = '.sm-overlay:not([hidden]), #modal-hatter:not([hidden]), .nav-more-drawer.open, dialog[open]';
+const NYITOTT_ABLAK = '.ablak-hatter:not([hidden]), .sm-overlay:not([hidden]), #modal-hatter:not([hidden]), .nav-more-drawer.open, dialog[open]';
 
 function vizszintesenGorgetheto(elem) {
     for (let e = elem; e && e !== document.body; e = e.parentElement) {

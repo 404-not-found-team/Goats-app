@@ -72,12 +72,12 @@
         </div>
     </div>
 
-     <div id="ujJatekModal" class="ablak-hatter" hidden>
-        <div class="ablak" role="dialog" aria-modal="true" aria-labelledby="uj-tartozas-cim">
+    <div id="ujJatekModal" class="ablak-hatter" hidden>
+        <div class="ablak" role="dialog" aria-modal="true" aria-labelledby="uj-jatek-cim">
             <div class="ablak-fej">
                 <button type="button" class="ablak-bezar" data-katt="zardUjJatekModal" aria-label="Bezárás" data-i18n-attr="aria-label:close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
-                <h3 data-i18n="add_new_game_modal_title">Új játék hozzáadása</h3>
-                <button type="button" id="tartozasHozzaadGomb" class="ablak-fo" data-katt="mentUjJatek" data-i18n="add_btn">Hozzáad</button>
+                <h3 id="uj-jatek-cim" data-i18n="add_new_game_modal_title">Új játék hozzáadása</h3>
+                <button type="button" id="ujJatekHozzaadGomb" class="ablak-fo" data-katt="mentUjJatek" data-i18n="add_btn">Hozzáad</button>
             </div>
             <div class="ablak-torzs">
                 <label class="ablak-osszeg">
@@ -89,8 +89,10 @@
 
                 <div class="ablak-csoport">
                     <label class="ablak-sor"><span class="ablak-cimke" data-i18n="column_color">Oszlop színe:</span>
-                        <input input type="color" id="ujJatekSzinInput" class="goats-color-input" value="#4CAF50"/>
+                        <input type="color" id="ujJatekSzinInput" class="goats-color-input" value="#4CAF50"/>
                     </label>
+                </div>
+            </div>
         </div>
     </div>
     </div>
