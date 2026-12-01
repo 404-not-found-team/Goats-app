@@ -1,54 +1,68 @@
 # Projekt röviden
-- Goats-app: baráti kör PWA (tartozások, ital-ranglista, tervek, játékok, képek, Hány napja). Statikus HTML + CSS + vanilla JS (ES modulok), Supabase (auth, adatbázis, RPC-k), service worker, i18n hu/en/de. Repó: 404-not-found-team/Goats-app (main); helyi mappa: D:\02_Dev\Goats-app.
+- Goats-app: baráti kör PWA (tartozások, ital-ranglista, tervek, játékok, képek, Hány napja). Statikus HTML + CSS + vanilla JS (ES modulok), Supabase (auth, adatbázis, RPC-k; projekt: goatsapp, bvositlxbeqztnhdembx), service worker, i18n hu/en/de. Repó: 404-not-found-team/Goats-app (main); helyi mappa: D:\02_Dev\Goats-app.
 - `html/pages/` – oldalak (app = Kezdőlap, tartozasok, ranglista, tervek, jatekszabalyok, goatsgame, hanynapja, kepek, admin, tesztelok)
-- `js/pages/<oldal>/` – oldalankénti JS (pl. tartozasok.js, tartozasok-adat.js, tartozasok-egyenlites.js; ranglista-szuro.js, ranglista-kartyak.js, ranglista-urlap.js)
-- `js/segedek/` – közös segédek: ablakok.js (goatsAblak: toast, megerosites, begepeloMegerosites, pontBekeres, nyit, zar), nyelv.js (tr), html-esemenyek.js (data-katt kötés), funkcio-kapcsolo.js, szin-osztaly.js
+- `js/pages/<oldal>/` – oldalankénti JS (pl. tartozasok.js, tartozasok-adat.js, tartozasok-egyenlites.js; ranglista-szuro.js, ranglista-kartyak.js, ranglista-urlap.js, ranglista-naplo.js, ital-kep.js)
+- `js/segedek/` – közös segédek: ablakok.js (goatsAblak: toast, megerosites, begepeloMegerosites, pontBekeres, nyit, zar, lenyilo, lenyiloFrissit), nyelv.js (tr), html-esemenyek.js (data-katt / data-valtozas / data-bevitel kötés), funkcio-kapcsolo.js, szin-osztaly.js
 - `js/settings/`, `js/beallitasok-modal.js` – profil és beállítások ablakai (beallitasok-sablonok.js: injectUserNavHTML, profilHelyeTelefonon)
 - `js/nav-bar.js` – menü (NAV_IKON, img/nav/*.webp, „Több” fiók)
-- `css/elemek/` – közös stílusok: ablak.css (új ablak-alap + görgetés-tiltás), ablakok.css, oldal-fejlec.css, navbar.css; `css/base/valtozok.css` – témák
+- `css/elemek/` – közös stílusok: ablak.css (új ablak-alap + görgetés-tiltás), ablakok.css, oldal-fejlec.css, navbar.css, tartozasok-egyenlitese.css (pár-panel); `css/base/valtozok.css` – témák
 - `nyelvek/*.json` – fordítások; `sw.js` – gyorsítótár (CACHE_NEV, ALAP lista); `js/pages/tesztelok/tesztelok-ujdonsagok.js` – Újdonságok
 
 # Kész
-- Tartozások új nézet: saját egyenleg + csoport-címkék („+3 000 Ákostól”), pár-panel (Kifizetve – RPC tartozas_kifizetese, Törlés megerősítéssel, Egyenlítés közös megerősítővel).
+- Tartozások új nézet: saját egyenleg + csoport-címkék („+3 000 Ákostól”), pár-panel, Törlés megerősítéssel, Egyenlítés közös megerősítővel.
 - Új tartozás ablak: lenyíló „Kinek?” (alapból a bejelentkezett tag) és „Ki tartozik?” (+ „Mindenki”).
 - Közös ablak-alap (ablak.css, „C terv”), görgetés-tiltás minden nyitott ablakra, kis megerősítő ablak (.app-ablak-kerdes), kék érintési kiemelés kikapcsolva.
 - Mobil fejléc egy sorban: cím balra, kerek ikon-gombok + profil jobbra; teljes/rövid gombpár (csak-teljes / csak-rovid) minden oldalon.
 - Saját menüikonok (webp maszk, aktív oldalon a _filled változat).
-- Zolcs commitjai: Tervek, Goats Game, Ranglista (ital értékelés, szűrők) új ablak-kinézet; Ranglistán a csoportszűrő felülete törölve.
-- 2026-12-01 (Claude, main): a munka.md és a NOTES teljes listája:
-  - Csoportszűrés minden maradéka törölve (JS, admin kapcsoló, fordítások, CSS, dokumentáció); csak saját szűrő van, alapból minden látszik. (Előtte a mentett szűrő nélküli csoportoknál egy ital sem látszott.)
-  - Ranglista JS egyszerűsítve (kartyaAdatokBeallit, egy mentési út, valtsModot), hibajavítás: a szerkesztés gomb nem létező modalBezár()-t hívott; ital-kep.js-ből a halott kep_url / img/koktelok lánc törölve.
-  - modal.js törölve; helyette goatsAblak.nyit(id, { bezaras, fokusz }) / zar(id) a js/segedek/ablakok.js-ben (háttérkattintás, Esc, fókusz vissza).
-  - Új alapra költözött: Kezdőlap esemény-ablakai, Hány napja (telefonon), Képek (kivágó + jelentés, natív dialog marad), Csoport adatok, Beállítások, értesítés-felajánlás (kis kérdésablak), „Több” menü (alsó lap). Az Újdonságok és a Feltételek újraelfogadása már eddig is teljes képernyős volt.
-  - Új CSS: .ablak-veszely-gomb (Törlés a törzs alján), .ablak-bezar-jobbra (‹ · cím · ×). Új fordítások: filter_categories, when_short, send.
-  - Hibás aria-labelledby-k és lezáratlan divek javítva (Tervek, Goats Game, Ranglista). Újdonságok bejegyzés 2026-12-01. CACHE_NEV goats-v139.
-
-  - Ranglista ital-adatlap a látványterv szerint (gép: középső kártya; telefon: nagy kép, alul rögzített „Hova kerüljön?” sáv; koktélnál tömör fej). A „Több” menühöz, az Újdonságokhoz és a Feltételekhez Zolcs kérésére nem nyúltunk tovább.
+- 2026-12-01 (Claude, GitHub main, 629feea-ig):
+  - Csoportszűrés minden maradéka törölve; csak saját szűrő van, alapból minden látszik.
+  - Ranglista JS egyszerűsítve, modalBezár()-hiba javítva; ital-kep.js-ből a halott kep_url lánc törölve.
+  - modal.js törölve → goatsAblak.nyit(id, { bezaras, fokusz }) / zar(id) (háttérkattintás, Esc, fókusz vissza).
+  - Új alapra költözött: Kezdőlap esemény-ablakai, Hány napja, Képek, Csoport adatok, Beállítások, értesítés-felajánlás, „Több” menü.
+  - Újdonságok bejegyzés 2026-12-01.
+- 2026-12-01 (Claude, helyi mappa – Zolcs commitolja; CACHE_NEV goats-v150):
+  - Ranglista ital-adatlap: sima ital és koktél ugyanúgy néz ki; nagy kép (ital-kep.js kitoltes(): a forma átlátszó széleit lemérve nagyít, adoptedStyleSheets szabállyal, inline stílus nélkül); jelvények (alkohol %, kategória); recept; lenyitható ÉS becsukható napló („Ide tette / Kivette / Eltávolította”); alul rögzített „Hova kerüljön?” sáv (most: X, Kivesz).
+  - „Új ital” ablak az új alapon: Ital fajta / kiszerelés lenyíló sorral (goatsAblak.lenyilo), % utótag, Kinézet szakasz (forma csempék, Színek csoport, Minta rádiósorok), Koktél szakasz.
+  - Formák italfajtánként (KATEGORIA_FORMAK az ital-kep.js-ben; superadmin sem kivétel): energiaital/üdítő → dobozok; sör/cider → dobozok + üveg; vodka, whisky, rum, likőr/bitter → saját üvegek; bor, fröccs, koktél → saját; egyéb → mind. Fajtaváltáskor a nem engedett forma visszaáll; a régi, nem illő forma szerkesztésnél a lista végén megmarad.
+  - ablak.css: natív select/number kinézet (nyíl, option színek, spinner nélkül), szegmens-vezérlő új stílus (semleges „pill”, nem accent), a látható első/utolsó sor kiemelése is lekerekített (:nth-child(… of :not([hidden]))).
+  - Tervek: egy csoportosított kártya-lista (kerek pipa, „Felvette”, kuka), kész tételek alul áthúzva, üres állapot; új terv ablak („Mi a terv?”, Enter = hozzáad). Hiba javítva: nem létező zardUjJatekModal/lenyilokZarasa hívás.
+  - Hány napja: „Mit?” lenyíló sor, új javaslat sor, dátum sor; gépen rácsos elrendezés; szegmens az új stílusban.
+  - Kezdőlap galéria: a lapozás iránya javítva (jobb nyíl / balra húzás / automatikus = következő kép).
+  - Tartozások pár-panel újratervezve: fejléc (Adós → Hitelező), nagy piros összeg + alcím, tételsorok „Kifizetve” gombbal (pipa helyett) és kukával, „Mind kifizetve” gomb alul, lenyitható „Egyenlítési előzmények”. Kifizetés és egyenlítés NEM vonható vissza (megerősítőben: „Ezt később nem lehet visszavonni.”); az előzmények megmaradnak, csak tájékoztató sorok; a visszavont régi bejegyzések rejtve.
+  - Új fordítások (hu/en/de): többek közt colors, new_drink, drink, where_to, placed_here, no_plans, plan_what, hn_what_short, pay_all, confirm_pay_item, settle_history_short, cannot_undo.
+- 2026-12-01 Supabase (jóváhagyással):
+  - Új trigger: ures_egyenlites_torlese (AFTER DELETE a tartozas_egyenlites_tetelek-en) – ha egy egyenlítésnek egy tétele sem marad, az egyenlítés is törlődik. (A tetelek a tartozással együtt cascade-del törlődnek.) Ellenőrzés: jelenleg 0 ilyen árva egyenlítés volt.
+  - Törölve: tartozas_egyenlites_visszavonasa(uuid) RPC – API-n keresztül sem vonható vissza egyenlítés.
 
 # Folyamatban
-- Semmi félbehagyott munka.
+- Semmi félbehagyott munka. A helyi mappás változásokat Zolcs commitolja.
 
 # Következő lépések
-1. Élesben kipróbálni (bejelentkezve, telefonon és gépen): az összes átköltöztetett ablak, a Ranglista szűrő, az ital szerkesztése (superadmin), a Kifizetve.
-2. Adatbázis (csak jóváhagyással, pontos SQL-lel): groups.filter_settings oszlop, save_filter_settings RPC, a csoportszuro_csak_admin kapcsoló sora – már semmi nem használja, akkor törölhető, ha az új verzió élesben fut.
-3. Még régi kinézetű ablakok: Belépés / csoport-csatlakozás (auth-modal), Ranglista „Új ital” ablak (modal-hatter-ui, nagy űrlap). (A régi .goatsgame-modal-overlay és több sm-overlay szabály a CSS-ben már csak maradvány, átnézés után törölhető.)
-4. Lehetőség: a többi oldal saját nyit/zár kódját (Tartozások, Tervek, Goats Game) is goatsAblak.nyit/zar-ra cserélni.
+1. Élesben kipróbálni (bejelentkezve, telefonon és gépen): ital-adatlap, Új ital ablak (formák fajtánként), Tervek, Hány napja, tartozás pár-panel (Kifizetve, Mind kifizetve, egyenlítés), galéria lapozás.
+2. Adatbázis (csak jóváhagyással, pontos SQL-lel):
+   - groups.filter_settings oszlop, save_filter_settings RPC, a csoportszuro_csak_admin kapcsoló sora – már semmi nem használja.
+   - Opcionális: a régi, visszavont (visszavonva = true) egyenlítések törlése; az app már nem mutatja őket.
+3. Még régi kinézetű ablak: Belépés / csoport-csatlakozás (auth-modal). A régi .goatsgame-modal-overlay és sm-overlay CSS-maradványok átnézés után törölhetők.
+4. Lehetőségek: galéria nyilai <i> helyett <button> (billentyűzettel is elérhető); koktél hozzávaló-sorok új stílusa; Tervek gépen két oszlop; a Tartozások / Goats Game saját nyit/zár kódja goatsAblak.nyit/zar-ra.
 
 # Döntések és szabályok
 - Supabase-műveletek előtt kérdezni, a pontos SQL-lel együtt; csak kifejezett jóváhagyás után.
 - 30 percnél hosszabb szünet után kérdezni: helyi mappa (ő commitol) vagy GitHub main; GitHubra tétel előtt mindig kérdezni.
 - Tanár mód: magyarázat + tipp (fájl/sor), kódot csak kifejezett kérésre; kért változtatást kérdés nélkül a helyi mappába írni.
 - Helyi fájlok CRLF, repó LF. A VS Code nyitva hagyott fájljai felülírhatják a változtatást.
-- CSP: semmi inline stílus vagy szkript; dinamikus szín: szinOsztaly(); gombok: data-katt.
+- CSP: semmi inline stílus vagy szkript (style-src-attr 'none'); csak .css fájlok, !important nélkül; dinamikus szín: szinOsztaly(), dinamikus méret: adoptedStyleSheets; gombok: data-katt.
 - Minden változásnál emelni a sw.js CACHE_NEV-et; új fájl az ALAP listába.
 - Minden új szöveg hu/en/de-ben; névragozás: getNakNek / getTolTol.
-- Ablakok („C terv”): telefonon teljes képernyő (× · cím · fő gomb), gépen középső kártya; igen/nem kérdés → kis középső ablak; választás lenyíló sorral (.ablak-lenyilo), NEM chipekkel; „Több” menü alsó lap, Profil menü lenyíló, Játékmód marad.
+- Ablakok („C terv”): telefonon teljes képernyő (× · cím · fő gomb), gépen középső kártya; igen/nem kérdés → kis középső ablak; választás lenyíló sorral (.ablak-lenyilo / goatsAblak.lenyilo), NEM chipekkel; „Több” menü alsó lap, Profil menü lenyíló, Játékmód marad.
+- A „Több” menühöz, az Újdonságokhoz és a Feltételek újraelfogadásához Zolcs kérésére nem nyúlunk.
+- Tartozásoknál a kifizetés és az egyenlítés nem vonható vissza; az előzmények maradnak.
+- Formakorlátozás italfajtánként, superadmin kivétel nélkül.
 - Fejlécgomb rejtéséhez 3 osztályos szabály kell (specificitás).
 - Magyar elnevezések és kommentek.
 
 # Ismert hibák / nyitott kérdések
-- Live Server az injektált inline szkript miatt CSP-hibát ír a konzolba (élesben nincs ilyen). Válasz: ártalmatlan, csak az automatikus újratöltés nem megy; ha zavar, egyszerű szerver újratöltés nélkül (pl. `npx serve .` vagy `python -m http.server`), vagy csak fejlesztéskor a Live Server szkriptjének sha256-hash-e a CSP script-src-be (élesbe nem kell).
+- Live Server az injektált inline szkript miatt CSP-hibát ír a konzolba (élesben nincs ilyen). Ártalmatlan, csak az automatikus újratöltés nem megy; ha zavar: `npx serve .` vagy `python -m http.server`.
 - A repó átköltözött (404-not-found-team/Goats-app): a régi remote címet át kell írni.
-- Élesben még nincs kipróbálva: Kifizetve, az új ablakok bejelentkezve (a 12-01-es változások csak szkriptek nélküli képernyőképeken és böngészős modulteszten voltak ellenőrizve, Supabase nélkül).
+- A helyi mappás változások csak képernyőképeken (kitalált adatokkal, Supabase nélkül) voltak ellenőrizve.
 - Az „Egyedi összegek” sok tagnál hosszú lista.
 - Látványtervek: claude.ai/artifact/2cXuupaGh7qxopURTWPidM (ablakok), claude.ai/artifact/2bRfoLhEnXtBegdnnhVtj8 (Tartozások).
