@@ -58,7 +58,6 @@ Az `admin.html` (`js/pages/admin/admin.js`, `css/pages/admin.css`) csak a supera
 | `funkcio_uj_csoport` | Új csoport létrehozása |
 | `funkcio_tartozas_felvetel` | Új tartozás felvétele |
 | `funkcio_csoportcsatlakozas` | Csatlakozás csoportkóddal |
-| `csoportszuro_csak_admin` | Beállítás (alapból ki): bekapcsolva a Ranglista csoportszűrőjét csak a csoport adminja módosíthatja |
 | `ranglista_uj_kinezet` | Beállítás (alapból ki): bekapcsolva a Ranglista új kinézete (tier-betű a sor bal szélén, telefonon soronként 4 kisebb ital, kis márkanév). Mindenkinek egységes, **a superadminoknak is**: a `ranglista.js` közvetlenül az értéket olvassa, és a `body`-ra teszi az `rl-uj-kinezet` osztályt |
 
 **A superadminokra az oldal- és funkció-kapcsolók nem vonatkoznak**: minden oldalt látnak és minden funkciót használhatnak. (Kivétel a `ranglista_uj_kinezet` megjelenési beállítás, ami rájuk is érvényes.)
@@ -89,8 +88,7 @@ Az alkategória-szabály és a zero felismerése egy helyen van: `js/segedek/ita
 **Admin oldal → Italkategóriák**: alkategória létrehozása, szerkesztése, törlése egy főkategórián belül (szabály: márka vagy névkezdet), és italonként az alkategória és a zero kézi felülírása.
 
 **Szűrés (Ranglista)**
-- **Csoportnak** (mentett, `groups.filter_settings`, `save_filter_settings` RPC): mely főkategóriák látszanak (kategória-csempék), és zero-szűrős kategóriánál mind / csak zero / nem zero. Alkategóriánként nem lehet szűrni: egy kategória vagy egészben látszik, vagy sehogy (a régi `alkategoriak_ki` értéket az app figyelmen kívül hagyja, mentéskor üresre állítja). Amíg a csoport nem állította be, egyetlen ital sem látszik, és az oldal felkínálja a beállítást. Alapból bármelyik tag módosíthatja; a `csoportszuro_csak_admin` kapcsolóval csak a csoport adminja.
-- **Nekem** (saját nézet): a csoport beállításán belül tovább szűkít (kategóriák, zero). A böngészőben megmarad, csoportonként külön (`localStorage` `goats_ranglista_szuro_<csoportkód>`).
+- Mindenki maga választja ki a „Mit mutasson?” ablakban, mely főkategóriák látszanak, és zero-szűrős kategóriánál mind / csak cukormentes / csak cukros. Alapból minden látszik. A beállítás csak a böngészőben él, csoportonként külön (`localStorage` `goats_ranglista_szuro_<csoportkód>`), kijelentkezéskor törlődik. Csoportszintű (mentett) szűrő nincs.
 
 ---
 

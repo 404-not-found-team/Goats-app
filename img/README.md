@@ -13,7 +13,6 @@ Minden kép, amit az app a saját tárhelyéről tölt be. A galéria képei **n
 | `mintak-kicsi/` | A minták 256×256-ban, generálva | a listák |
 | `ikonok/` | Italkategória-ikonok (SVG). CSS-maszkkal a téma színét veszik fel. | ital, aminek nincs formája |
 | `zaszlok/` | Zászlók a nyelvválasztóhoz (SVG) | beállítások, kezdőlap |
-| `koktelok/` | Régi koktélképek a koktél neve alapján (tartalék, ha egy koktélnak nincs formája) | ranglista |
 
 ## Fájlok a gyökérben
 

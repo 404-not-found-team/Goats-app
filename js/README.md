@@ -44,7 +44,7 @@ Néhány külön fájl:
 | `ranglista/ranglista-seged.js` | Apró segédek: `K()`, `alKulcs`, `ujElem`, `billentyuvelKattinthato` |
 | `ranglista/ranglista-kartyak.js` | Tier-sorok, forrásdobozok, italkártyák, kinagyított ital ablaka |
 | `ranglista/ranglista-naplo.js` | Ki, mikor, hová tette az italt (napló a kinagyított ablakban) |
-| `ranglista/ranglista-szuro.js` | Csoport- és saját szűrő: ablak, mentés, alkalmazás, számlálók |
+| `ranglista/ranglista-szuro.js` | Saját szűrő (böngészőben tárolva): ablak, alkalmazás, számlálók |
 | `ranglista/ranglista-urlap.js` | Új ital / szerkesztés ablak: kategória, kinézet, hozzávalók, mentés |
 | `ranglista/ranglista-adat.js` | Adatréteg: minden Supabase-hívás |
 | `ranglista/ital-kep.js` | Italkép egy helyen: színezett forma (rétegek), márkakép, kategória-ikon. Itt van a `FORMAK`, `MINTAK` lista és a `KEP_VERZIO` (lásd `img/README.md`) |

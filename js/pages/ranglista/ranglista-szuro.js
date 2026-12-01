@@ -1,104 +1,46 @@
-// Ranglista szűrő: a csoport mentett beállítása és a saját (böngészőben tárolt) nézet, és ezek alkalmazása.
+// Ranglista szűrő: mely kategóriák látszanak. A beállítás csak a saját böngészőben él (localStorage),
+// csoportonként külön, és újratöltés után is megmarad. Alapból minden kategória látszik.
 
-import { szuroMentese } from './ranglista-adat.js';
 import { K, ujElem } from './ranglista-seged.js';
 import { allapot, ujSajatSzuro } from './ranglista-allapot.js';
 
 const ZERO_ERTEKEK = ['mind', 'zero', 'nem_zero'];
 const ZERO_FELIRAT = { mind: tr('zero_all', 'Mind'), zero: tr('sugar_free_label', 'Cukormentes'), nem_zero: tr('with_sugar', 'Cukros') };
 
-/* ==========================================================================
-   RANGLISTA SZŰRŐK LOGIKÁJA
-   ========================================================================== */
+// ---------- Ablak ----------
 
-// A régi (v1) beállítás: { kikapcsolt_kategoriak: [kod], kizart_szoveg_tomb: [] } -> az összes, kivéve a kikapcsoltakat
-function szuroAtalakitas(regi) {
-    if (!regi || typeof regi !== 'object') return null;
-    if (regi.v === 2) return regi.beallitva ? regi : null;
-    if (Array.isArray(regi.kikapcsolt_kategoriak)) {
-        const ki = regi.kikapcsolt_kategoriak.map(k => String(k).toLowerCase());
-        return { v: 2, beallitva: true, kategoriak: K().fo.map(f => f.kod).filter(k => !ki.includes(k)), alkategoriak_ki: [], zero: {} };
-    }
-    return null;
-}
-
-// A csoport mentett szűrője (groups.filter_settings) a lekérdezett adatból
-export function alkalmazCsoportSzurot(filterSettings) {
-    betoltSajatSzuro();
-    const groupId = window.goatsAuth?.getState()?.group?.id;
-    if (!groupId) {
-        // Csoport nélkül (vendégként): minden látszik, csoport-beállítás nincs
-        allapot.csoportSzuro = { v: 2, beallitva: true, kategoriak: K().fo.map(f => f.kod), alkategoriak_ki: [], zero: {} };
-        // vendégként csak a saját nézet van, így a fülsor sem kell
-        const fulek = document.querySelector('#szuro-modal .szuro-fulek');
-        if (fulek) fulek.hidden = true;
-        alkalmazSzurot();
-        return;
-    }
-    allapot.csoportSzuro = szuroAtalakitas(filterSettings);
-    alkalmazSzurot();
-}
-
-// A csoport szűrőjét alapból bármelyik tag módosíthatja; a csoportszuro_csak_admin kapcsolóval csak
-// a csoport adminja (a superadmin mindig). A tényleges ellenőrzést a save_filter_settings RPC végzi.
-export function csoportSzuroModosithato() {
-    const auth = window.goatsAuth;
-    const authAllapot = auth?.getState();
-    if (!authAllapot?.group) return false;
-    if (auth.isSuperadmin?.()) return true;
-    const csakAdmin = authAllapot.beallitasok?.csoportszuro_csak_admin === true;
-    return !csakAdmin || authAllapot.groupRole === 'admin';
-}
-
-export function nyisdSzuroModal(ful = 'sajat') {
+export function nyisdSzuroModal() {
     renderSajatSzuro();
-    renderCsoportSzuro();
-    szuroFul(!allapot.csoportSzuro ? 'csoport' : ful);
     document.getElementById('szuro-modal').hidden = false;
 }
 
 export function zardSzuroModal() {
     document.getElementById('szuro-modal').hidden = true;
-    allapot.csoportVazlat = null; // a nem mentett csoport-módosítás elvész
-    const allapotElem = document.getElementById('csoport-szuro-allapotElem');
-    if (allapotElem) allapotElem.textContent = '';
 }
 
-export function szuroFul(nev) {
-    ['sajat', 'csoport'].forEach(f => {
-        const ful = document.getElementById(`szuro-ful-${f}`);
-        const panel = document.getElementById(`szuro-panel-${f}`);
-        const aktiv = f === nev;
-        ful?.classList.toggle('aktiv', aktiv);
-        ful?.setAttribute('aria-selected', String(aktiv));
-        if (panel) panel.hidden = !aktiv;
-    });
-}
+// ---------- Tárolás ----------
 
-// A saját szűrő ebben a böngészőben megmarad (csoportonként külön), újratöltés után is
-function sajatSzuroKulcs() {
+// Csoportonként külön kulcs, kijelentkezve a "vendeg"
+function szuroKulcs() {
     return `goats_ranglista_szuro_${aktualisGroupCode() || 'vendeg'}`;
 }
 
-function betoltSajatSzuro() {
-    try {
-        const adat = JSON.parse(localStorage.getItem(sajatSzuroKulcs()) || 'null');
-        if (adat && typeof adat === 'object') {
-            allapot.sajatSzuro = {
-                kategoriak_ki: Array.isArray(adat.kategoriak_ki) ? adat.kategoriak_ki : [],
-                zero: adat.zero && typeof adat.zero === 'object' ? adat.zero : {},
-            };
-            return;
-        }
-    } catch { /* sérült vagy nem elérhető tároló: alaphelyzet */ }
+export function betoltSajatSzuro() {
     allapot.sajatSzuro = ujSajatSzuro();
+    try {
+        const adat = JSON.parse(localStorage.getItem(szuroKulcs()) || 'null');
+        if (Array.isArray(adat?.kategoriak_ki)) allapot.sajatSzuro.kategoriak_ki = adat.kategoriak_ki;
+        if (adat?.zero && typeof adat.zero === 'object') allapot.sajatSzuro.zero = adat.zero;
+    } catch { /* sérült vagy nem elérhető tároló: marad az alaphelyzet */ }
 }
 
-export function mentSajatSzuro() {
-    try { localStorage.setItem(sajatSzuroKulcs(), JSON.stringify(allapot.sajatSzuro)); } catch { /* privát mód: csak most él */ }
+function mentSajatSzuro() {
+    try { localStorage.setItem(szuroKulcs(), JSON.stringify(allapot.sajatSzuro)); } catch { /* privát mód: csak most él */ }
 }
 
-// Zero-választó (Mind / Csak zero / Nem zero)
+// ---------- Az ablak tartalma ----------
+
+// Mind / Cukormentes / Cukros választó egy kategóriához
 function zeroValaszto(ertek, valtas) {
     const sor = ujElem('div', 'szuro-zero');
     sor.setAttribute('role', 'radiogroup');
@@ -115,129 +57,74 @@ function zeroValaszto(ertek, valtas) {
     return sor;
 }
 
-// Egy kategória-csempe: ikon, név, darabszám; bekapcsolva kerettel és pipával (aktív = látszik).
-// Alkategóriánként nem lehet szűrni: egy kategória vagy teljesen látszik, vagy egyáltalán nem.
-function kategoriaCsempe(fo, aktiv, valtas) {
+// Egy kategória sora: név és pipa; bekapcsolva (pipával) látszik
+function kategoriaSor(fo, lathato, valtas) {
     const sor = ujElem('label', 'ablak-sor ablak-valaszto');
-    sor.classList.toggle('aktiv', aktiv);
+    sor.classList.toggle('aktiv', lathato);
 
-    const cb = ujElem('input');
-    cb.type = 'checkbox';
-    cb.checked = aktiv;
+    const pipa = ujElem('input');
+    pipa.type = 'checkbox';
+    pipa.checked = lathato;
+    pipa.addEventListener('change', valtas);
 
-    const allapot = ujElem('span', 'ablak-pipa');
-    allapot.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L19 7"></path></svg>';
+    const jel = ujElem('span', 'ablak-pipa');
+    jel.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L19 7"></path></svg>';
 
-    sor.append(
-        cb,
-        ujElem('span', 'ablak-sor-szoveg', K().nevForditva(fo)),
-        allapot,
-    );
-
-    cb.addEventListener('change', valtas);
+    sor.append(pipa, ujElem('span', 'ablak-sor-szoveg', K().nevForditva(fo)), jel);
     return sor;
 }
 
-// A kategória-csempék rácsa egy szűrőhöz, alatta a cukor-választó(k) a bekapcsolt, zero-szűrős kategóriákhoz.
-// beallitas: { foLathato(fo), foValt(fo), zero(fo), zeroValt(fo, z), csakEzek }
-function kategoriaLista(kontener, beallitas) {
-    const fok = K().fo.filter(fo => !beallitas.csakEzek || beallitas.csakEzek(fo));
-    const racs = ujElem('div', 'szuro-csempek');
-    racs.append(...fok.map(fo => kategoriaCsempe(fo, beallitas.foLathato(fo), () => beallitas.foValt(fo))));
-    const zerok = fok.filter(fo => fo.zero_szuro && beallitas.foLathato(fo)).map(fo => {
-        const doboz = ujElem('div', 'szuro-finom');
-        doboz.append(ujElem('b', '', K().nevForditva(fo)), zeroValaszto(beallitas.zero(fo), (z) => beallitas.zeroValt(fo, z)));
-        return doboz;
-    });
-    kontener.replaceChildren(racs, ...zerok);
-}
-
-const valt = (tomb, ertek) => (tomb.includes(ertek) ? tomb.filter(t => t !== ertek) : [...tomb, ertek]);
-
-// --- Saját nézet (nem mentett) ---
-
-export function renderSajatSzuro() {
-    const kontener = document.getElementById('sajat-szuro-kategoriak');
-    if (!kontener) return;
-    const cs = allapot.csoportSzuro || { kategoriak: [], alkategoriak_ki: [], zero: {} };
-    if (!allapot.csoportSzuro) {
-        kontener.replaceChildren(ujElem('p', 'szuro-leiras', tr('filter_group_first', 'Előbb a csoport beállításban válaszd ki, mely italok jelenjenek meg.')));
-    } else {
-        kategoriaLista(kontener, {
-            csakEzek: (fo) => cs.kategoriak.includes(fo.kod),
-            foLathato: (fo) => !allapot.sajatSzuro.kategoriak_ki.includes(fo.kod),
-            foValt: (fo) => { allapot.sajatSzuro.kategoriak_ki = valt(allapot.sajatSzuro.kategoriak_ki, fo.kod); mentSajatSzuro(); renderSajatSzuro(); alkalmazSzurot(); },
-            zero: (fo) => allapot.sajatSzuro.zero[fo.kod] || cs.zero?.[fo.kod] || 'mind',
-            zeroValt: (fo, z) => { allapot.sajatSzuro.zero[fo.kod] = z; mentSajatSzuro(); renderSajatSzuro(); alkalmazSzurot(); },
-        });
-    }
-
-}
-
-function renderCsoportSzuro() {
-    const kontener = document.getElementById('csoport-szuro-kategoriak');
-    if (!kontener) return;
-    const modosithato = csoportSzuroModosithato();
-    allapot.csoportVazlat = allapot.csoportVazlat || JSON.parse(JSON.stringify(allapot.csoportSzuro || { v: 2, beallitva: true, kategoriak: [], alkategoriak_ki: [], zero: {} }));
-    const v = allapot.csoportVazlat;
-    const ujra = () => renderCsoportSzuro();
-    kategoriaLista(kontener, {
-        foLathato: (fo) => v.kategoriak.includes(fo.kod),
-        foValt: (fo) => { if (!modosithato) return; v.kategoriak = valt(v.kategoriak, fo.kod); ujra(); },
-        zero: (fo) => v.zero?.[fo.kod] || 'mind',
-        zeroValt: (fo, z) => { if (!modosithato) return; v.zero = { ...(v.zero || {}), [fo.kod]: z }; ujra(); },
-    });
-    kontener.classList.toggle('csak-olvashato', !modosithato);
-    const mentes = document.getElementById('csoport-szuro-mentes');
-    if (mentes) mentes.disabled = !modosithato;
-    const allapotElem = document.getElementById('csoport-szuro-allapotElem');
-    if (allapotElem && !modosithato) {
-        allapotElem.className = 'szuro-allapotElem';
-        allapotElem.textContent = tr('filter_admin_only', 'A csoport szűrőjét csak a csoport adminja módosíthatja.');
-    }
-}
-
-export async function mentCsoportSzuro() {
-    const groupId = window.goatsAuth?.getState()?.group?.id;
-    const allapotElem = document.getElementById('csoport-szuro-allapotElem');
-    const gomb = document.getElementById('csoport-szuro-mentes');
-    if (!groupId || !allapot.csoportVazlat) return;
-
-    // Alkategóriánként már nem lehet szűrni: a régi, elmentett alkategória-tiltásokat is töröljük
-    const beallitas = { ...allapot.csoportVazlat, v: 2, beallitva: true, alkategoriak_ki: [] };
-    gomb.disabled = true;
-    allapotElem.className = 'szuro-allapotElem';
-    allapotElem.textContent = tr('filter_saving', 'Mentés…');
-    const szuroHiba = await szuroMentese(groupId, beallitas);
-    if (szuroHiba) {
-        allapotElem.className = 'szuro-allapotElem hiba';
-        allapotElem.textContent = szuroHiba.message || tr('err_save_retry', 'A mentés nem sikerült, próbáld újra.');
-        gomb.disabled = false;
-        return;
-    }
-    gomb.disabled = false;
-    allapot.csoportSzuro = beallitas;
-    allapot.csoportVazlat = null;
-    allapotElem.className = 'szuro-allapotElem ok';
-    allapotElem.textContent = tr('filter_saved_group', 'Elmentve, a csoport minden tagjánál ez érvényes.');
+// Minden változás után: mentés, az ablak újrarajzolása és a kártyák szűrése
+function valtozott() {
+    mentSajatSzuro();
     renderSajatSzuro();
     alkalmazSzurot();
-    setTimeout(zardSzuroModal, 900);
 }
 
-// --- A szűrés alkalmazása ---
+function renderSajatSzuro() {
+    const kontener = document.getElementById('sajat-szuro-kategoriak');
+    if (!kontener) return;
+    const szuro = allapot.sajatSzuro;
+
+    const lista = ujElem('div', 'szuro-csempek');
+    K().fo.forEach(fo => {
+        lista.appendChild(kategoriaSor(fo, kategoriaLathato(fo.kod), () => {
+            const ki = szuro.kategoriak_ki;
+            szuro.kategoriak_ki = ki.includes(fo.kod) ? ki.filter(k => k !== fo.kod) : [...ki, fo.kod];
+            valtozott();
+        }));
+    });
+
+    // A cukor-választó csak a bekapcsolt, zero-szűrős kategóriákhoz (pl. energiaital) kell
+    const zeroDobozok = K().fo
+        .filter(fo => fo.zero_szuro && kategoriaLathato(fo.kod))
+        .map(fo => {
+            const doboz = ujElem('div', 'szuro-finom');
+            doboz.append(
+                ujElem('b', '', K().nevForditva(fo)),
+                zeroValaszto(szuro.zero[fo.kod] || 'mind', (z) => { szuro.zero[fo.kod] = z; valtozott(); }),
+            );
+            return doboz;
+        });
+
+    kontener.replaceChildren(lista, ...zeroDobozok);
+}
+
+// ---------- A szűrés alkalmazása ----------
+
+function kategoriaLathato(kod) {
+    return !allapot.sajatSzuro.kategoriak_ki.includes(kod);
+}
 
 function kartyaLathato(kartya) {
-    if (!allapot.csoportSzuro) return false;
     const fo = kartya.dataset.kategoria;
-    if (!allapot.csoportSzuro.kategoriak.includes(fo) || allapot.sajatSzuro.kategoriak_ki.includes(fo)) return false;
+    if (!kategoriaLathato(fo)) return false;
+    if (kartya.dataset.zeroSzuro !== '1') return true;
 
-    if (kartya.dataset.zeroSzuro === '1') {
-        const zero = allapot.sajatSzuro.zero[fo] || allapot.csoportSzuro.zero?.[fo] || 'mind';
-        const zeroE = kartya.dataset.zero === '1';
-        if ((zero === 'zero' && !zeroE) || (zero === 'nem_zero' && zeroE)) return false;
-    }
-
+    const zero = allapot.sajatSzuro.zero[fo] || 'mind';
+    const zeroE = kartya.dataset.zero === '1';
+    if (zero === 'zero') return zeroE;
+    if (zero === 'nem_zero') return !zeroE;
     return true;
 }
 
@@ -248,10 +135,9 @@ export function alkalmazSzurot() {
     frissitsSzamlalokat();
 }
 
-// Darabszámok és az üres dobozok/alcsoportok elrejtése.
-// A nevező a kategória TELJES darabszáma (a mar rangsorolt, tier-dobozokba athelyezett kartyakkal
-// egyutt), nem csak a meg a forras-dobozban levoke - igy a szam tenyleg a rangsorolasi haladast
-// mutatja, nem csak azt, hogy a szurés hany darabot rejt el a (ranggal mar csokkent) poolbol.
+// A forrásdobozok számlálója (látható / összes) és az üres dobozok, alcsoportok elrejtése.
+// Az "összes" a kategória minden kártyája, a már tier-sorba tetteket is beleértve, így a szám
+// azt mutatja, mennyi van még hátra a rangsorolásból.
 function frissitsSzamlalokat() {
     document.querySelectorAll('.forras-doboz').forEach(doboz => {
         const lista = doboz.querySelector('.ital-lista');

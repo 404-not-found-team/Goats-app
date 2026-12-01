@@ -240,39 +240,36 @@ export function kategoriaValtozasCheck() {
     }
 }
 
-export function valtsMódot(uMod) {
-    if (allapot.aktualisMod === uMod) return;
-    allapot.aktualisMod = uMod;
+// A recept módja: 'arany' (pl. 1 rész : 2 rész) vagy 'pontos' (mennyiség + egység)
+function modGombokBeallit(mod) {
+    allapot.aktualisMod = mod;
+    document.getElementById('mode-arany-btn')?.classList.toggle('active', mod === 'arany');
+    document.getElementById('mode-pontos-btn')?.classList.toggle('active', mod === 'pontos');
+}
 
-    const btnArany = document.getElementById('mode-arany-btn');
-    const btnPontos = document.getElementById('mode-pontos-btn');
-
-    if (btnArany) btnArany.classList.toggle('active', uMod === 'arany');
-    if (btnPontos) btnPontos.classList.toggle('active', uMod === 'pontos');
-
+// Módváltás a gombokkal: a meglévő sorok az új módhoz illő mezőket kapják, a beírt érték megmarad
+export function valtsModot(mod) {
+    if (allapot.aktualisMod === mod) return;
+    modGombokBeallit(mod);
     frissitsMindenSorSemat();
 }
 
-export function ujHozzavaloSor(m = '', e = 'dl', n = '') {
+// Új hozzávaló-sor a recept aljára (a "+" gomb, illetve szerkesztéskor a mentett hozzávalók)
+export function ujHozzavaloSor(mennyiseg = '', egyseg = 'dl', nev = '') {
     const kontener = document.getElementById('hozzavalok-lista');
     if (!kontener) return;
-
-    const sorDiv = document.createElement('div');
-    sorDiv.className = 'hozzavalo-sor';
-
-    sorDiv.replaceChildren(...keszitSorElemek(m, e, n));
-    kontener.appendChild(sorDiv);
-
+    const sor = ujElem('div', 'hozzavalo-sor');
+    sor.append(...keszitSorElemek(mennyiseg, egyseg, nev));
+    kontener.appendChild(sor);
     frissitsTorlesGombokat();
 }
 
-// Hozzávaló-sor elemei DOM-építéssel: a felhasználó által írt szöveg (m, n) value-ként
-// kerül be, nem HTML-ként (XSS-védelem).
-function keszitInput(osztaly, stilus, placeholder, ertek, tipus = 'text') {
+// Hozzávaló-sor elemei DOM-építéssel: a felhasználó által írt szöveg value-ként kerül be,
+// nem HTML-ként (XSS-védelem). A széles mező (név) kétszer annyi helyet kap.
+function keszitInput(osztaly, szeles, placeholder, ertek, tipus = 'text') {
     const input = document.createElement('input');
     input.type = tipus;
-    input.className = `sm-input ${osztaly}`;
-    input.classList.add(stilus === '2' ? 'nyujt-2' : 'nyujt');
+    input.className = `sm-input ${osztaly} ${szeles ? 'nyujt-2' : 'nyujt'}`;
     input.placeholder = placeholder;
     input.value = ertek;
     return input;
@@ -287,66 +284,94 @@ function keszitTorlesGomb() {
     return gomb;
 }
 
-function keszitSorElemek(m, e, n) {
+const EGYSEGEK = ['dl', 'ml', 'cl', 'db', 'öntet'];
+
+// Egy hozzávaló-sor mezői (mennyiség, egység, név) a recept módja szerint
+function keszitSorElemek(mennyiseg, egyseg, nev) {
     if (allapot.aktualisMod === 'arany') {
         return [
-            keszitInput('hozzavalo-mennyiseg', '1', tr('amount', 'Mennyiség'), m),
-            keszitInput('hozzavalo-nev', '2', tr('ingredient_name', 'Hozzávaló neve'), n),
-            keszitTorlesGomb()
+            keszitInput('hozzavalo-mennyiseg', false, tr('amount', 'Mennyiség'), mennyiseg),
+            keszitInput('hozzavalo-nev', true, tr('ingredient_name', 'Hozzávaló neve'), nev),
+            keszitTorlesGomb(),
         ];
     }
 
-    const egysegek = ['dl', 'ml', 'cl', 'db', 'öntet'];
-    const select = document.createElement('select');
-    select.className = 'sm-input hozzavalo-egyseg';
-    select.classList.add('nyujt');
-    egysegek.forEach(opt => {
-        const option = document.createElement('option');
-        option.value = opt;
-        option.textContent = opt;
-        option.selected = opt === e;
+    const select = ujElem('select', 'sm-input hozzavalo-egyseg nyujt');
+    EGYSEGEK.forEach(e => {
+        const option = ujElem('option', '', e);
+        option.value = e;
+        option.selected = e === egyseg;
         select.appendChild(option);
     });
 
     return [
-        keszitInput('hozzavalo-nev', '2', tr('ingredient_name', 'Hozzávaló neve'), n),
-        keszitInput('hozzavalo-mennyiseg', '1', tr('amount', 'Mennyiség'), m, 'number'),
+        keszitInput('hozzavalo-nev', true, tr('ingredient_name', 'Hozzávaló neve'), nev),
+        keszitInput('hozzavalo-mennyiseg', false, tr('amount', 'Mennyiség'), mennyiseg, 'number'),
         select,
-        keszitTorlesGomb()
+        keszitTorlesGomb(),
     ];
 }
 
+// Módváltás után minden sor újraépül; a beírt mennyiség, egység és név megmarad
 function frissitsMindenSorSemat() {
-    const sorok = document.querySelectorAll('#hozzavalok-lista .hozzavalo-sor');
-    sorok.forEach(sor => {
-        const m = sor.querySelector('.hozzavalo-mennyiseg')?.value || '';
-        const e = sor.querySelector('.hozzavalo-egyseg')?.value || 'dl';
-        const n = sor.querySelector('.hozzavalo-nev')?.value || '';
-
-        sor.replaceChildren(...keszitSorElemek(m, e, n));
+    document.querySelectorAll('#hozzavalok-lista .hozzavalo-sor').forEach(sor => {
+        const mennyiseg = sor.querySelector('.hozzavalo-mennyiseg')?.value || '';
+        const egyseg = sor.querySelector('.hozzavalo-egyseg')?.value || 'dl';
+        const nev = sor.querySelector('.hozzavalo-nev')?.value || '';
+        sor.replaceChildren(...keszitSorElemek(mennyiseg, egyseg, nev));
     });
-
     frissitsTorlesGombokat();
 }
 
+// Az utolsó sor nem törölhető (legalább egy hozzávaló-sor mindig marad)
 function torolSor(gomb) {
     const kontener = document.getElementById('hozzavalok-lista');
-    if (kontener.children.length > 1) {
-        gomb.parentElement.remove();
-        frissitsTorlesGombokat();
-    }
+    if (kontener.children.length < 2) return;
+    gomb.parentElement.remove();
+    frissitsTorlesGombokat();
 }
 
 function frissitsTorlesGombokat() {
     const sorok = document.querySelectorAll('#hozzavalok-lista .hozzavalo-sor');
-    const letiltva = sorok.length < 2;
-
     sorok.forEach(sor => {
-        const btn = sor.querySelector('.hozzavalo-torles-btn');
-        if (btn) btn.disabled = letiltva;
+        const gomb = sor.querySelector('.hozzavalo-torles-btn');
+        if (gomb) gomb.disabled = sorok.length < 2;
     });
 }
 
+// Az űrlapon beírt hozzávalók mentéshez (üres nevű sor kimarad; a mennyiség szám vagy null)
+function hozzavalokUrlapbol() {
+    const hozzavalok = [];
+    document.querySelectorAll('#hozzavalok-lista .hozzavalo-sor').forEach((sor, i) => {
+        const mennyiseg = (sor.querySelector('.hozzavalo-mennyiseg')?.value || '').trim().replace(',', '.');
+        const egyseg = sor.querySelector('.hozzavalo-egyseg')?.value || (allapot.aktualisMod === 'arany' ? 'rész' : 'dl');
+        const nev = (sor.querySelector('.hozzavalo-nev')?.value || '').trim();
+        if (!nev) return;
+        hozzavalok.push({
+            sorrend: i + 1,
+            nev: nev.slice(0, 60),
+            mennyiseg: /^\d+(\.\d+)?$/.test(mennyiseg) ? Number(mennyiseg) : null,
+            egyseg,
+        });
+    });
+    return hozzavalok;
+}
+
+// A recept mentése és a helyi gyorsítótár (osszetevokItalonkent) frissítése.
+// Szerkesztéskor a régi hozzávalók előbb törlődnek.
+async function receptMentes(italId, hozzavalok, szerkesztes) {
+    if (!szerkesztes && hozzavalok.length === 0) return;
+    const rendben = await receptMentese(italId, hozzavalok, szerkesztes);
+    if (!rendben) {
+        goatsAblak.toast(tr('err_ingredients_save', 'Az ital elmentve, de a hozzávalók mentése nem sikerült.'), 'hiba');
+        return;
+    }
+    if (hozzavalok.length > 0) osszetevokItalonkent.set(italId, hozzavalok);
+    else osszetevokItalonkent.delete(italId);
+}
+
+// Az "Új ital" ablak Hozzáadás / Mentés gombja: új italnál javaslatot ment (jóváhagyásig csak a
+// javasló és a csoportja látja), szerkesztéskor (superadmin) a meglévő italt módosítja
 export async function mentUjItal() {
     const nev = document.getElementById('uj-ital-nev').value.trim();
     const fo = valasztottFoKategoria();
@@ -361,54 +386,8 @@ export async function mentUjItal() {
         return;
     }
 
-    const hozzavalok = [];
-    if (fo.recept) {
-        document.querySelectorAll('#hozzavalok-lista .hozzavalo-sor').forEach((sor, i) => {
-            const m = (sor.querySelector('.hozzavalo-mennyiseg')?.value || '').trim().replace(',', '.');
-            const e = sor.querySelector('.hozzavalo-egyseg')?.value || (allapot.aktualisMod === 'arany' ? 'rész' : 'dl');
-            const n = (sor.querySelector('.hozzavalo-nev')?.value || '').trim();
-            if (n) hozzavalok.push({ sorrend: i + 1, nev: n.slice(0, 60), mennyiseg: /^\d+(\.\d+)?$/.test(m) ? Number(m) : null, egyseg: e });
-        });
-    }
-
-    if (allapot.szerkesztettItalId) {
-        const italId = allapot.szerkesztettItalId;
-        const valtozas = {
-            nev,
-            marka: window.italKep ? window.italKep.markaNevbol(nev) : null,
-            kategoria_id: fo.id,
-            alkohol_fok: fo.alkoholos ? (szazalek ? parseFloat(szazalek) : null) : 0,
-            kiszereles: fo.kiszereles ? (document.getElementById('uj-ital-kiszereles')?.value || null) : null,
-            recept_mod: fo.recept ? allapot.aktualisMod : null,
-            ...kepAdatokUrlapbol(),
-        };
-
-        const { data, error } = await italModositasa(italId, valtozas);
-        if (error) {
-            goatsAblak.toast(tr('err_saving_msg', 'Hiba történt a mentéskor: {msg}', { msg: error.message }), 'hiba');
-            return;
-        }
-
-        const receptRendben = await receptMentese(italId, hozzavalok, true);
-        if (hozzavalok.length > 0) {
-            if (!receptRendben) {
-                goatsAblak.toast(tr('err_ingredients_save', 'Az ital elmentve, de a hozzávalók mentése nem sikerült.'), 'hiba');
-            } else {
-                osszetevokItalonkent.set(italId, hozzavalok);
-            }
-        } else {
-            osszetevokItalonkent.delete(italId);
-        }
-
-        frissitsItalKartyaDOM(italId, data);
-        alkalmazSzurot();
-        zardUjItalModal();
-        return;
-    }
-
-    // A kép nélküli új ital: a kép a márkából vagy a kategória-ikonból jön (ital-kep.js),
-    // a jóváhagyásig pedig nem látszik a közös katalógusban.
-    const ujItalAdat = {
+    // Ami új italnál és szerkesztésnél is ugyanígy mentődik
+    const italAdat = {
         nev,
         marka: window.italKep ? window.italKep.markaNevbol(nev) : null,
         kategoria_id: fo.id,
@@ -416,25 +395,26 @@ export async function mentUjItal() {
         kiszereles: fo.kiszereles ? (document.getElementById('uj-ital-kiszereles')?.value || null) : null,
         recept_mod: fo.recept ? allapot.aktualisMod : null,
         ...kepAdatokUrlapbol(),
-        jovahagyva: false,
-        javasolta_id: window.goatsAuth?.getState()?.user?.id || null,
     };
+    const hozzavalok = fo.recept ? hozzavalokUrlapbol() : [];
+    const szerkesztettId = allapot.szerkesztettItalId;
 
-    const { data, error } = await ujItalMentese(ujItalAdat);
+    const { data, error } = szerkesztettId
+        ? await italModositasa(szerkesztettId, italAdat)
+        : await ujItalMentese({
+            ...italAdat,
+            jovahagyva: false,
+            javasolta_id: window.goatsAuth?.getState()?.user?.id || null,
+        });
     if (error) {
         goatsAblak.toast(tr('err_saving_msg', 'Hiba történt a mentéskor: {msg}', { msg: error.message }), 'hiba');
         return;
     }
 
-    if (hozzavalok.length > 0) {
-        if (!await receptMentese(data.id, hozzavalok, false)) {
-            goatsAblak.toast(tr('err_ingredients_save', 'Az ital elmentve, de a hozzávalók mentése nem sikerült.'), 'hiba');
-        } else {
-            osszetevokItalonkent.set(data.id, hozzavalok);
-        }
-    }
+    await receptMentes(data.id, hozzavalok, !!szerkesztettId);
 
-    addItalKartyaToUI(data);
+    if (szerkesztettId) frissitsItalKartyaDOM(data.id, data);
+    else addItalKartyaToUI(data);
     alkalmazSzurot();
     zardUjItalModal();
 }
@@ -445,7 +425,7 @@ export function nyisdSzerkesztesModal() {
     if (!allapot.aktivItalAdat || !window.goatsAuth?.isSuperadmin?.()) return;
     const ital = allapot.aktivItalAdat;
     allapot.szerkesztettItalId = ital.id;
-    modalBezár();
+    zardItalErtekelesModal();
 
     document.getElementById('uj-ital-modal-cim').textContent = tr('edit_drink', 'Ital szerkesztése');
     document.getElementById('uj-ital-mentes-gomb').textContent = tr('save', 'Mentés');
@@ -456,13 +436,9 @@ export function nyisdSzerkesztesModal() {
     document.getElementById('uj-ital-kiszereles').value = ital.kiszereles || 'dobozos';
     kepMezokBeallit(ital);
 
-    const mod = ital.recept_mod === 'pontos' ? 'pontos' : 'arany';
-    allapot.aktualisMod = mod;
-    document.getElementById('mode-arany-btn')?.classList.toggle('active', mod === 'arany');
-    document.getElementById('mode-pontos-btn')?.classList.toggle('active', mod === 'pontos');
+    modGombokBeallit(ital.recept_mod === 'pontos' ? 'pontos' : 'arany');
 
-    const hozzavalokLista = document.getElementById('hozzavalok-lista');
-    hozzavalokLista.replaceChildren();
+    document.getElementById('hozzavalok-lista').replaceChildren();
     const recept = osszetevokItalonkent.get(ital.id) || [];
     recept.forEach(r => ujHozzavaloSor(r.mennyiseg ?? '', r.egyseg || 'dl', r.nev || ''));
 

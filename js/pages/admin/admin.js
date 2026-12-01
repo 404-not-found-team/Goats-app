@@ -16,14 +16,6 @@ const $ = (id) => document.getElementById(id);
 const KAPCSOLOK = [
     ...OLDALAK.filter(o => o.kapcsolo).map(o => ({ kulcs: o.kapcsolo, nev: o.nev, leiras: null, csoport: 'adminOldalak' })),
     ...FUNKCIOK.map(f => ({ kulcs: f.kulcs, nev: f.nev, leiras: f.leiras, csoport: 'adminFunkciok' })),
-    // Beállítás (nem tiltás): alapból kikapcsolt, ezért nem kerül a "Jelenleg kikapcsolva" sorba
-    {
-        kulcs: 'csoportszuro_csak_admin',
-        nev: tr('sw_filter_admin_only', 'A csoportszűrőt csak a csoport adminja módosíthatja'),
-        leiras: tr('sw_filter_admin_only_desc', 'Kikapcsolva a csoport bármelyik tagja beállíthatja, mely italok jelenjenek meg a Ranglistán.'),
-        csoport: 'adminBeallitasok',
-        figyelmeztet: false,
-    },
     // Beállítás (alapból ki): mindenkinek egységes, a superadminoknak is (a ranglista közvetlenül az értéket olvassa)
     {
         kulcs: 'ranglista_uj_kinezet',

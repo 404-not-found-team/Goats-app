@@ -10,10 +10,10 @@ const K = () => window.italKategoriak;
 export const ITAL_MEZOK = 'id, marka, nev, kategoria_id, alkategoria_id, alkategoria_kezi, zero, alkohol_fok, kiszereles, recept_mod, jovahagyva, javasolta_id, kep_forma, kep_minta, kep_szin_1, kep_szin_2, kep_szin_3, kep_szin_1_id, kep_szin_2_id, kep_szin_3_id';
 
 // Az oldal teljes adatcsomagja (minden lekérdezés párhuzamosan):
-// { kategoriak, katalogus, osszetevok, ranglista, filterSettings, szinPaletta }; ha a kategóriák vagy a
+// { kategoriak, katalogus, osszetevok, ranglista, szinPaletta }; ha a kategóriák vagy a
 // katalógus nem jött le, undefined
-export async function ranglistaLekerese(groupCode, groupId) {
-    const [kategoriak, katalogusRes, osszetevoRes, rangRes, szuroRes, szinPalettaRes] = await Promise.all([
+export async function ranglistaLekerese(groupCode) {
+    const [kategoriak, katalogusRes, osszetevoRes, rangRes, szinPalettaRes] = await Promise.all([
         K().lekeres(client).catch(err => ({ hiba: err })),
         client.from('italok')
             .select(ITAL_MEZOK)
@@ -25,9 +25,6 @@ export async function ranglistaLekerese(groupCode, groupId) {
         groupCode
             ? client.from('ital_ranglista').select('*').eq('group_code', groupCode)
             : Promise.resolve({ data: [], error: null }),
-        groupId
-            ? client.from('groups').select('filter_settings').eq('id', groupId).maybeSingle()
-            : Promise.resolve({ data: null, error: null }),
         client.from('szin_paletta').select('id, nev, kep_szin_1').order('nev', { ascending: true }),
     ]);
 
@@ -36,7 +33,6 @@ export async function ranglistaLekerese(groupCode, groupId) {
 
     hibaVan(osszetevoRes.error, 'a receptek betöltésekor');
     hibaVan(rangRes.error, 'a ranglista betöltésekor');
-    hibaVan(szuroRes.error, 'a szűrő beállítások betöltésekor');
     hibaVan(szinPalettaRes.error, 'a színpaletta betöltésekor');
 
     return {
@@ -44,7 +40,6 @@ export async function ranglistaLekerese(groupCode, groupId) {
         katalogus: katalogusRes.data || [],
         osszetevok: osszetevoRes.data || [],
         ranglista: rangRes.data || [],
-        filterSettings: szuroRes.data?.filter_settings ?? null,
         szinPaletta: szinPalettaRes.data || [],
     };
 }
@@ -55,18 +50,6 @@ export async function helyezesMentese(italId, tier, groupCode) {
         .from('ital_ranglista')
         .upsert({ id: italId, kategoria: tier, group_code: groupCode }, { onConflict: 'id,group_code' });
     return !hibaVan(error, 'a ranglista-helyezés mentésekor');
-}
-
-// A csoport szűrője. A groups tábla kliens felől csak olvasható (RLS), az írás RPC-n megy.
-// Visszaadja a hibát (sikernél null), mert a felület kiírja az üzenetét.
-export async function szuroMentese(groupId, beallitas) {
-    try {
-        await window.goatsAuth.callRpc('save_filter_settings', { group_id_input: groupId, settings: beallitas });
-        return null;
-    } catch (err) {
-        hibaVan(err, 'a szűrő beállítások mentésekor');
-        return err;
-    }
 }
 
 // Meglévő ital módosítása; { data: a frissített sor, error }

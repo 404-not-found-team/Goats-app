@@ -2,21 +2,18 @@
 // Modul: az adatréteg (ranglista-adat.js) végzi a Supabase-hívásokat; ez a fájl a felület és a vezérlés.
 
 import { helyezesMentese, ranglistaLekerese } from './ranglista-adat.js';
-import { betolt, olvas } from '../../segedek/adat-gyorsitotar.js';
-import { allapot, osszetevokItalonkent, ujSajatSzuro } from './ranglista-allapot.js';
-import { alkalmazCsoportSzurot, alkalmazSzurot, csoportSzuroModosithato, mentCsoportSzuro, mentSajatSzuro, nyisdSzuroModal, renderSajatSzuro, szuroFul, zardSzuroModal } from './ranglista-szuro.js';
+import { betolt } from '../../segedek/adat-gyorsitotar.js';
+import { allapot, osszetevokItalonkent } from './ranglista-allapot.js';
+import { alkalmazSzurot, betoltSajatSzuro, nyisdSzuroModal, zardSzuroModal } from './ranglista-szuro.js';
 import { K } from './ranglista-seged.js';
 import { addItalKartyaToUI, epitForrasDobozok, epitTierek, forrasKontener, zardItalErtekelesModal, rendezKartyakatContainerben, tierKontener } from './ranglista-kartyak.js';
-import { epitFormaValaszto, epitKategoriaValaszto, epitKiszerelesValaszto, kategoriaValtozasCheck, kepElonezetFrissit, masodikSzinValtozott, mentUjItal, nyisdSzerkesztesModal, nyisdUjItalModal, ujHozzavaloSor, valtsMódot, zardUjItalModal } from './ranglista-urlap.js';
+import { epitFormaValaszto, epitKategoriaValaszto, epitKiszerelesValaszto, kategoriaValtozasCheck, kepElonezetFrissit, masodikSzinValtozott, mentUjItal, nyisdSzerkesztesModal, nyisdUjItalModal, ujHozzavaloSor, valtsModot, zardUjItalModal } from './ranglista-urlap.js';
 
 // Ital ranglista (ranglista.html).
 // Adatok: public.italok (katalógus), public.ital_kategoriak (fő- és alkategóriák, lásd
 // js/segedek/ital-kategoriak.js), public.ital_osszetevok (koktél/fröccs recept),
 // public.ital_ranglista (a csoport besorolásai).
-// Szűrés két szinten:
-//  - Csoport beállítás (groups.filter_settings, mentett): mely fő- és alkategóriák, és energiaitalnál
-//    a zero/nem zero látszik. Amíg nincs beállítva, egyetlen ital sem látszik, és az oldal felkínálja.
-//  - Saját nézet: ezen belül tovább szűkít (kategóriák, zero, név szerinti elrejtés), de nem mentjük.
+// Szűrés: mindenki maga választja ki, mely kategóriák látszanak (ranglista-szuro.js, böngészőben tárolva).
 
 // ---------- Kinézet ----------
 
@@ -37,30 +34,16 @@ async function inicializalas() {
     // Globálisan kikapcsolt italjavaslat (FELADAT15): a gomb letiltva, a szerver is elutasítaná
     window.goatsKapcsolok?.funkcioGombTiltas(document.getElementById('uj-ital-gomb'), 'funkcio_italjavaslat');
     window.goatsKapcsolok?.funkcioGombTiltas(document.getElementById('uj-ital-gomb-rovid'), 'funkcio_italjavaslat');
-    const groupCode = aktualisGroupCode();
-    const groupId = window.goatsAuth?.getState()?.group?.id || null;
-
     // Minden lekérdezés párhuzamosan (ranglista-adat.js)
-    const lekero = () => ranglistaLekerese(groupCode, groupId);
+    const lekero = () => ranglistaLekerese(aktualisGroupCode());
 
     // Bejelentkezve előbb az utoljára látott állapot jelenik meg azonnal, a friss a háttérben érkezik
     // (js/segedek/adat-gyorsitotar.js); kijelentkezve nincs tárolás, ott csak a friss adat
-    let frissMegjott = false;
-    const megjelenito = (adat, tarolt) => {
-        teljesKirajzolas(adat);
-        if (!tarolt) frissMegjott = true;
-    };
     if (window.goatsAuth?.getState()?.user) {
-        await betolt('ranglista', lekero, megjelenito);
+        await betolt('ranglista', lekero, teljesKirajzolas);
     } else {
         const adat = await lekero();
-        if (adat !== undefined) megjelenito(adat, false);
-    }
-
-    // A csoport szűrője még nincs beállítva: felkínáljuk (ha a tag módosíthatja). Csak a friss adat
-    // alapján (vagy ha az azonos volt a tárolttal, azzal), hogy egy elavult tárolt állapot ne nyissa meg.
-    if (groupId && !allapot.csoportSzuro && csoportSzuroModosithato() && (frissMegjott || olvas('ranglista'))) {
-        nyisdSzuroModal('csoport');
+        if (adat !== undefined) teljesKirajzolas(adat);
     }
 }
 
@@ -101,7 +84,8 @@ function teljesKirajzolas(adat) {
         }
     });
 
-    alkalmazCsoportSzurot(adat.filterSettings);
+    betoltSajatSzuro();
+    alkalmazSzurot();
 }
 
 async function kategoriatValaszt(tier) {
@@ -133,23 +117,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.target === hatter) zardItalErtekelesModal();
     });
 
-    // Szűrő ablak: fülek, gombok, bezárás (háttér, Esc)
+    // Szűrő ablak: bezárás (gombok, háttér, Esc)
     const szuroModal = document.getElementById('szuro-modal');
     szuroModal?.addEventListener('click', (e) => {
         if (e.target === szuroModal) zardSzuroModal();
     });
     document.querySelectorAll('#szuro-modal .szuro-bezar').forEach(g => g.addEventListener('click', zardSzuroModal));
-    document.getElementById('szuro-ful-sajat')?.addEventListener('click', () => szuroFul('sajat'));
-    document.getElementById('szuro-ful-csoport')?.addEventListener('click', () => szuroFul('csoport'));
     document.getElementById('uj-ital-nev')?.addEventListener('input', kepElonezetFrissit);
-    document.getElementById('sajat-szuro-alaphelyzet')?.addEventListener('click', () => {
-        allapot.sajatSzuro = ujSajatSzuro();
-        mentSajatSzuro();
-        renderSajatSzuro();
-        alkalmazSzurot();
-    });
-    document.getElementById('csoport-szuro-mentes')?.addEventListener('click', mentCsoportSzuro);
-    document.getElementById('csoport-szuro-beallitas-gomb')?.addEventListener('click', () => nyisdSzuroModal('csoport'));
 
     document.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape') return;
@@ -165,5 +139,5 @@ window.addEventListener('DOMContentLoaded', inicializalas);
 // data-bevitel attribútumai (js/segedek/html-esemenyek.js) viszont a window-on keresik őket.
 Object.assign(window, {
     nyisdSzuroModal, nyisdUjItalModal, zardUjItalModal, nyisdSzerkesztesModal, zardItalErtekelesModal, kategoriatValaszt,
-    kategoriaValtozasCheck, kepElonezetFrissit, masodikSzinValtozott, valtsMódot, ujHozzavaloSor, mentUjItal,
+    kategoriaValtozasCheck, kepElonezetFrissit, masodikSzinValtozott, valtsModot, ujHozzavaloSor, mentUjItal,
 });

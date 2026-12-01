@@ -10,9 +10,7 @@ export const allapot = {
     aktivItalAdat: null,
     aktualisMod: 'arany',
     szerkesztettItalId: null, // az "Új ital" ablak szerkesztés módban: ennek az italnak az id-ja (null = új felvétel)
-    csoportSzuro: null, // { v: 2, beallitva: true, kategoriak: [kod], alkategoriak_ki: [kulcs], zero: {fokod: ertek} }
-    sajatSzuro: ujSajatSzuro(),
-    csoportVazlat: null, // a csoport-panel szerkesztés alatti állapota (Mentésig nem érvényes)
+    sajatSzuro: ujSajatSzuro(), // { kategoriak_ki: [kod], zero: {fokod: 'mind'|'zero'|'nem_zero'} }
     szinPaletta: [], // [{id, nev, kep_szin_1}] - public.szin_paletta, bármelyik italnál újrahasználható mentett színek
 };
 

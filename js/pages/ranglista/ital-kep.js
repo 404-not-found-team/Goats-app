@@ -1,15 +1,14 @@
-// Italkép-feloldás egy helyen. Sorrend:
-//   0) színezett forma (italok.kep_forma + kep_szin_1/2/3 + kep_minta): rétegekből
+// Italkép-feloldás egy helyen:
+//   1) színezett forma (italok.kep_forma + kep_szin_1/2/3 + kep_minta): rétegekből
 //      összerakott kép, a színt a kód adja (lásd img/formak/README.md, css/elemek/ital-szinezes.css),
-//   1) a felhasználó saját képe (kep_url),
-//   2) koktélnál: img/koktelok/<ital-neve-szlugositve>.webp (ha van ilyen fájl),
-//   3) kategória-ikon: img/ikonok/<ikon>.svg (CSS maszkkal, így a téma színét veszi fel).
+//   2) ha nincs forma (vagy a fájlja hiányzik): kategória-ikon, img/ikonok/<ikon>.svg
+//      (CSS maszkkal, így a téma színét veszi fel).
 // Márkás rajzokat jogi okból nem tárolunk: márkás italnál is a színezett forma (vagy az ikon) jelenik meg.
-// A képek betöltési hibáját onerror kezeli, így a hiányzó fájl nem töri el a kártyát.
+// A forma betöltési hibáját onerror kezeli, így a hiányzó fájl nem töri el a kártyát.
 // Klasszikus script (nem modul): window.italKep-en keresztül érhető el.
 // A képek útvonala az app gyökeréhez viszonyított (img/...), ezt a script saját helyéből számoljuk
 // (js/pages/ranglista/ -> három szinttel feljebb), mert az oldal almappában van (lásd js/segedek/utvonal.js).
-// A MARKA_MINTAK listát a sql/03_ital_marka.sql-ből kell szinkronban tartani.
+// A MARKA_MINTAK listát az adatbázis márka-szabályaival szinkronban kell tartani.
 (function () {
     const GYOKER = new URL('../../../', document.currentScript.src);
     const abszolut = (ut) => new URL(ut, GYOKER).href;
@@ -114,25 +113,6 @@
 
     function ikonFajl(kategoria) {
         return KATEGORIA_IKON[String(kategoria || '').toLowerCase()] || 'egyeb';
-    }
-
-    // Fájlnév-barát szlug: ékezetek levágva, kisbetű, kötőjelekkel (pl. "Hugó Spéci" -> "hugo-speci")
-    function nevSzlug(nev) {
-        return String(nev || '')
-            .toLowerCase()
-            .normalize('NFD').replace(/[̀-ͯ]/g, '')
-            .replace(/[^a-z0-9]+/g, '-')
-            .replace(/^-+|-+$/g, '');
-    }
-
-    function kepJeloltek(ital) {
-        const jeloltek = [];
-        if (ital.kep_url) jeloltek.push(ital.kep_url);
-        if (String(ital.kategoria || '').toLowerCase() === 'koktel') {
-            const szlug = nevSzlug(ital.nev);
-            if (szlug) jeloltek.push(abszolut(`img/koktelok/${szlug}.webp`));
-        }
-        return jeloltek;
     }
 
     function ikonElem(ital) {
@@ -306,44 +286,20 @@
         return doboz;
     }
 
-    // Kártyába való elem: színezett forma, kép, vagy ikon, ha nincs használható kép
+    // Kártyába való elem: a színezett forma, vagy ha nincs, a kategória ikonja
     function elemLetrehoz(ital) {
-        if (vanSzinezettForma(ital)) {
-            const elem = szinezettElem(ital);
-            // Ha a forma fájlja még nincs feltöltve, a régi lánc (márkakép, ikon) veszi át a helyét.
-            const proba = new Image();
-            proba.onerror = () => {
-                const tartalek = kepesElem(ital);
-                if (elem.id) tartalek.id = elem.id;
-                elem.replaceWith(tartalek);
-            };
-            proba.src = kepUt('formak', `${uvegForma(ital.kep_forma)}-sav`, false);
-            return elem;
-        }
-        return kepesElem(ital);
-    }
-
-    function kepesElem(ital) {
-        const jeloltek = kepJeloltek(ital);
-        if (jeloltek.length === 0) return ikonElem(ital);
-
-        const img = document.createElement('img');
-        img.loading = 'lazy';
-        img.decoding = 'async';
-        img.alt = ital.nev || '';
-        let i = 0;
-        img.onerror = () => {
-            i++;
-            if (i < jeloltek.length) img.src = jeloltek[i];
-            else {
-                // az ikon átveszi a kép azonosítóját (pl. #modal-kep), hogy a CSS és a hívó is megtalálja
-                const ikon = ikonElem(ital);
-                if (img.id) ikon.id = img.id;
-                img.replaceWith(ikon);
-            }
+        if (!vanSzinezettForma(ital)) return ikonElem(ital);
+        const elem = szinezettElem(ital);
+        // Ha a forma fájlja még nincs feltöltve, az ikon veszi át a helyét, és az azonosítóját is
+        // (pl. #modal-kep), hogy a CSS és a hívó is megtalálja
+        const proba = new Image();
+        proba.onerror = () => {
+            const ikon = ikonElem(ital);
+            if (elem.id) ikon.id = elem.id;
+            elem.replaceWith(ikon);
         };
-        img.src = jeloltek[0];
-        return img;
+        proba.src = kepUt('formak', `${uvegForma(ital.kep_forma)}-sav`, false);
+        return elem;
     }
 
     window.italKep = {

@@ -30,9 +30,7 @@ function feliratBeallit(felirat, nev) {
     felirat.title = nev || '';
 }
 
-/**
- * Segédfüggvény: Egy adott konténerben lévő kártyákat ábécésorrendbe rendezi a nevük alapján
- */
+// Egy tároló kártyáit ábécésorrendbe teszi a nevük alapján
 export function rendezKartyakatContainerben(container) {
     if (!container) return;
     const kartyak = Array.from(container.querySelectorAll(':scope > .ital-kartya'));
@@ -47,9 +45,9 @@ export function rendezKartyakatContainerben(container) {
             && (b.dataset.marka || '').toLowerCase() === 'tatratea') {
             const fokA = parseFloat(a.dataset.alkohol);
             const fokB = parseFloat(b.dataset.alkohol);
-            const szA = Number.isNaN(fokA) ? Infinity : fokA;
-            const szB = Number.isNaN(fokB) ? Infinity : fokB;
-            if (szA !== szB) return szA - szB;
+            const szamA = Number.isNaN(fokA) ? Infinity : fokA;
+            const szamB = Number.isNaN(fokB) ? Infinity : fokB;
+            if (szamA !== szamB) return szamA - szamB;
         }
         return nevA.localeCompare(nevB, 'hu', { sensitivity: 'base' });
     });
@@ -82,33 +80,43 @@ export function zardItalErtekelesModal() {
 
 // ---------- Felépítés ----------
 
+// A tier-sorok betűje és a színét adó CSS-osztály
 const TIEREK = [
-    { kod: 'S', cls: 'legeslegjobb' },
-    { kod: 'A', cls: 'legjobb' },
-    { kod: 'B', cls: 'elmegy' },
-    { kod: 'C', cls: 'soha' },
-    { kod: 'D', cls: 'megjobbansoha' }
+    { kod: 'S', osztaly: 'legeslegjobb' },
+    { kod: 'A', osztaly: 'legjobb' },
+    { kod: 'B', osztaly: 'elmegy' },
+    { kod: 'C', osztaly: 'soha' },
+    { kod: 'D', osztaly: 'megjobbansoha' },
 ];
 
 export function epitTierek() {
-    const katKontener = document.getElementById('kategoriak-kontener');
-    if (!katKontener) return;
-    katKontener.replaceChildren(...TIEREK.map(k => {
-        const doboz = ujElem('div', 'kategoria-kontener');
-        const cimke = ujElem('h3', `cimke ${k.cls} dark`, k.kod);
-        const dropzone = ujElem('div', 'ranglista-dropzone');
-        dropzone.dataset.tier = k.kod;
-        doboz.append(cimke, dropzone);
-        return doboz;
+    const kontener = document.getElementById('kategoriak-kontener');
+    if (!kontener) return;
+    kontener.replaceChildren(...TIEREK.map(tier => {
+        const sor = ujElem('div', 'kategoria-kontener');
+        const cimke = ujElem('h3', `cimke ${tier.osztaly} dark`, tier.kod);
+        const kartyaHely = ujElem('div', 'ranglista-dropzone');
+        kartyaHely.dataset.tier = tier.kod;
+        sor.append(cimke, kartyaHely);
+        return sor;
     }));
+}
+
+// Egy alkategória-csoport a forrásdobozban: csík a nevével, alatta a kártyák helye
+function alcsoport(cim, kulcs) {
+    const csoport = ujElem('div', 'ital-alcsoport');
+    const lista = ujElem('div', 'ital-alcsoport-lista');
+    lista.dataset.alkulcs = kulcs;
+    csoport.append(ujElem('h4', 'ital-alcsoport-cim', cim), lista);
+    return csoport;
 }
 
 // Főkategóriánként egy lenyitható doboz; ha vannak alkategóriái, azokon belül alcsoportok
 // (alkategóriánként egy; az alkategória nélküli italok a lista alján egy "Egyéb" csoportba kerülnek)
 export function epitForrasDobozok() {
-    const forrasKontenerElem = document.getElementById('forras-dobozok-kontener');
-    if (!forrasKontenerElem) return;
-    forrasKontenerElem.replaceChildren(...K().fo.map(fo => {
+    const kontener = document.getElementById('forras-dobozok-kontener');
+    if (!kontener) return;
+    kontener.replaceChildren(...K().fo.map(fo => {
         const doboz = ujElem('div', 'forras-doboz csukva');
         doboz.dataset.kategoria = fo.kod;
         const fejlec = ujElem('div', 'forras-fejlec');
@@ -128,23 +136,10 @@ export function epitForrasDobozok() {
         const alok = K().alkategoriai(fo.id);
         if (alok.length > 0) {
             lista.classList.add('van-alcsoport');
-            alok.forEach(a => {
-                const csoport = ujElem('div', 'ital-alcsoport');
-                csoport.dataset.alkulcs = a.kod;
-                const alcim = ujElem('h4', 'ital-alcsoport-cim', K().nevForditva(a));
-                const allista = ujElem('div', 'ital-alcsoport-lista');
-                allista.dataset.alkulcs = a.kod;
-                csoport.append(alcim, allista);
-                lista.appendChild(csoport);
-            });
-            // Az alkategória nélküli italok a lista alján egy "Egyéb" alcsoportba kerülnek, ugyanolyan
-            // csíkkal, mint a többi; üresen (vagy ha a szűrő mindet elrejti) a csík sem látszik
-            const egyebCsoport = ujElem('div', 'ital-alcsoport');
-            const egyebCim = ujElem('h4', 'ital-alcsoport-cim', tr('other', 'Egyéb'));
-            const egyeb = ujElem('div', 'ital-alcsoport-lista');
-            egyeb.dataset.alkulcs = alKulcs(fo.kod, '');
-            egyebCsoport.append(egyebCim, egyeb);
-            lista.appendChild(egyebCsoport);
+            alok.forEach(al => lista.appendChild(alcsoport(K().nevForditva(al), al.kod)));
+            // Az alkategória nélküli italok a lista alján egy "Egyéb" csoportba kerülnek; üresen
+            // (vagy ha a szűrő mindet elrejti) a csíkja sem látszik
+            lista.appendChild(alcsoport(tr('other', 'Egyéb'), alKulcs(fo.kod, '')));
         }
         doboz.append(fejlec, lista);
         return doboz;
@@ -169,6 +164,41 @@ export function effektivSzinek(ital) {
 // Kisebb kiszerelés (0,33 l-es doboz): a képe valamivel kisebb az alap 0,5 l-esnél
 const kisebbKiszereles = (ital) => ital.kiszereles === 'dobozos_330';
 
+// Az ital főkategóriája; ismeretlen kategóriánál az "Egyéb" (vagy végső esetben az első)
+function foKategoria(ital) {
+    return K().kategoria(ital.kategoria_id) || K().fo.find(f => f.kod === 'egyeb') || K().fo[0];
+}
+
+// Az ital-kep.js a kategória kódját és ikonját várja; a színek a paletta jelenlegi állása szerint
+function kepAdatok(ital) {
+    const fo = foKategoria(ital);
+    return { ...ital, ...effektivSzinek(ital), kategoria: fo.kod, ikon: fo.ikon };
+}
+
+// Minden kártya italának legfrissebb adatai (kártya id -> ital), hogy szerkesztés után a
+// kinagyított ablak már az új adatokat mutassa
+const kartyaItalok = new Map();
+
+// A kártya adatai (data-*), amiből a szűrő, a rendezés és a forrásdoboz dolgozik. Új kártyánál és
+// szerkesztés utáni frissítésnél is ez fut.
+function kartyaAdatokBeallit(kartya, ital) {
+    kartyaItalok.set(kartya.id, ital);
+    const fo = foKategoria(ital);
+    const al = K().alkategoria(ital);
+    kartya.dataset.kategoria = fo.kod;
+    kartya.dataset.alkategoria = al ? al.kod : '';
+    kartya.dataset.zeroSzuro = fo.zero_szuro ? '1' : '0';
+    kartya.dataset.zero = K().zero(ital) ? '1' : '0';
+    // teljes név (márkával) a rendezéshez; a felirat márka nélküli
+    kartya.dataset.nev = ital.nev || '';
+    // a márka és az alkoholfok is a rendezéshez kell (a Tátrateák alkoholfok szerint)
+    kartya.dataset.marka = megjelenitettMarka(ital.nev);
+    kartya.dataset.alkohol = ital.alkohol_fok != null ? String(ital.alkohol_fok) : '';
+    // a 0,33 l-es doboz valamivel kisebb képet kap (css: .kisebb-kiszereles)
+    kartya.classList.toggle('kisebb-kiszereles', kisebbKiszereles(ital));
+    kartya.setAttribute('aria-label', ital.nev || '');
+}
+
 // Alkoholfok-jelvény szövege: előtag + kiemelt érték, textContent-tel (nincs innerHTML)
 function badgeSzoveg(elem, elotag, ertek) {
     elem.replaceChildren();
@@ -178,37 +208,16 @@ function badgeSzoveg(elem, elotag, ertek) {
     elem.appendChild(kiemelt);
 }
 
+// Új italkártya a forrásdobozba (rendez = false-szal a hívó rendez a végén egyszerre)
 export function addItalKartyaToUI(ital, rendez = true) {
-    const fo = K().kategoria(ital.kategoria_id) || K().fo.find(f => f.kod === 'egyeb') || K().fo[0];
-    if (!fo) return;
-    const al = K().alkategoria(ital);
-    // Az ital-kep.js a kategória kódját és ikonját várja; a színeket a paletta jelenlegi állása szerint oldjuk fel
-    const kepAdat = { ...ital, ...effektivSzinek(ital), kategoria: fo.kod, ikon: fo.ikon };
-
-    const kartya = document.createElement('div');
-    kartya.className = 'ital-kartya';
+    if (!K().fo.length) return;
+    const kartya = ujElem('div', 'ital-kartya');
     kartya.id = `ital-${ital.id}`;
-    kartya.dataset.kategoria = fo.kod;
-    kartya.dataset.alkategoria = al ? al.kod : '';
-    kartya.dataset.vanAlcsoport = K().alkategoriai(fo.id).length > 0 ? '1' : '0';
-    kartya.dataset.zeroSzuro = fo.zero_szuro ? '1' : '0';
-    kartya.dataset.zero = K().zero(ital) ? '1' : '0';
-    // A 0,33 l-es doboz valamivel kisebb képet kap, mint az alap 0,5 l-es (css: .kisebb-kiszereles)
-    kartya.classList.toggle('kisebb-kiszereles', kisebbKiszereles(ital));
-    // Teljes név (márkával) a rendezéshez és a név szerinti elrejtéshez; a felirat márka nélküli
-    kartya.dataset.nev = ital.nev || '';
-    // A márka és az alkoholfok a rendezéshez kell (a Tátrateák alkohol szerint növekvő sorrendben)
-    kartya.dataset.marka = megjelenitettMarka(ital.nev);
-    kartya.dataset.alkohol = ital.alkohol_fok != null ? String(ital.alkohol_fok) : '';
+    kartyaAdatokBeallit(kartya, ital);
 
-    const kep = window.italKep.elemLetrehoz(kepAdat);
-
-    const felirat = document.createElement('span');
-    felirat.className = 'ital-felirat';
+    const felirat = ujElem('span', 'ital-felirat');
     feliratBeallit(felirat, ital.nev);
-
-    kartya.appendChild(kep);
-    kartya.appendChild(felirat);
+    kartya.append(window.italKep.elemLetrehoz(kepAdatok(ital)), felirat);
 
     // A saját, még jóváhagyatlan italon jelvény (mást a szerver nem is ad vissza jóváhagyatlanul)
     const sajatJavaslat = !ital.jovahagyva && !!ital.javasolta_id
@@ -218,8 +227,7 @@ export function addItalKartyaToUI(ital, rendez = true) {
         kartya.appendChild(ujElem('span', 'jovahagyasra-var', tr('pending_approval', 'Jóváhagyásra vár')));
     }
 
-    kartya.setAttribute('aria-label', ital.nev || '');
-    billentyuvelKattinthato(kartya, () => italReszletek(kartya, ital, fo, kepAdat));
+    billentyuvelKattinthato(kartya, () => italReszletek(kartya));
 
     const cel = forrasKontener(kartya);
     if (!cel) return;
@@ -227,13 +235,36 @@ export function addItalKartyaToUI(ital, rendez = true) {
     if (rendez) rendezKartyakatContainerben(cel);
 }
 
+// Az alkoholfok-jelvény a kinagyított ital ablakában: kevert italnál "Változó", alkoholmentes
+// kategóriánál "Alkoholmentes", különben a megadott fok (ha nincs megadva, a jelvény rejtve)
+function alkoholJelveny(ital, fo) {
+    const jelveny = document.getElementById('modal-alkohol-badge');
+    if (!jelveny) return;
+    const elotag = tr('abv_prefix', 'Alkoholfok: ');
+    jelveny.hidden = false;
+    if (fo.recept) {
+        jelveny.className = 'alkohol-badge valtozo';
+        badgeSzoveg(jelveny, elotag, tr('variable', 'Változó'));
+    } else if (!fo.alkoholos) {
+        jelveny.className = 'alkohol-badge mentes';
+        badgeSzoveg(jelveny, '', tr('alcohol_free', 'Alkoholmentes'));
+    } else if (ital.alkohol_fok != null) {
+        jelveny.className = 'alkohol-badge';
+        badgeSzoveg(jelveny, elotag, `${ital.alkohol_fok}%`);
+    } else {
+        jelveny.hidden = true;
+    }
+}
+
 // A kiválasztott ital ablaka: kép, név, alkoholfok, recept, besorolás gombok
-function italReszletek(kartya, ital, fo, kepAdat) {
+function italReszletek(kartya) {
+    const ital = kartyaItalok.get(kartya.id);
+    const fo = foKategoria(ital);
     allapot.aktivElemId = kartya.id;
     allapot.aktivItalAdat = ital;
 
     // Ugyanaz az elem, mint a kártyán: kép (tartalék-sorrenddel), vagy kép híján a színezett kategória-ikon
-    const kep = window.italKep.elemLetrehoz(kepAdat);
+    const kep = window.italKep.elemLetrehoz(kepAdatok(ital));
     kep.id = 'modal-kep';
     const kepHely = document.getElementById('modal-kep-hely');
     kepHely.replaceChildren(kep);
@@ -241,24 +272,7 @@ function italReszletek(kartya, ital, fo, kepAdat) {
 
     document.getElementById('modal-nev').textContent = ital.nev;
 
-    const badge = document.getElementById('modal-alkohol-badge');
-    if (badge) {
-        if (fo.recept) {
-            badge.className = 'alkohol-badge valtozo';
-            badgeSzoveg(badge, tr('abv_prefix', 'Alkoholfok: '), tr('variable', 'Változó'));
-            badge.hidden = false;
-        } else if (!fo.alkoholos) {
-            badge.className = 'alkohol-badge mentes';
-            badgeSzoveg(badge, '', tr('alcohol_free', 'Alkoholmentes'));
-            badge.hidden = false;
-        } else if (ital.alkohol_fok !== null && ital.alkohol_fok !== undefined) {
-            badge.className = 'alkohol-badge';
-            badgeSzoveg(badge, tr('abv_prefix', 'Alkoholfok: '), `${ital.alkohol_fok}%`);
-            badge.hidden = false;
-        } else {
-            badge.hidden = true;
-        }
-    }
+    alkoholJelveny(ital, fo);
 
     // Zero energiaital: "Cukormentes" jelvény az alkohol-jelvény mellett (italok.zero, üresen a névből)
     const cukor = document.getElementById('modal-cukor-badge');
@@ -294,20 +308,10 @@ export function frissitsItalKartyaDOM(italId, ital) {
     const kartya = document.getElementById(`ital-${italId}`);
     if (!kartya) return;
 
-    const fo = K().kategoria(ital.kategoria_id) || K().fo.find(f => f.kod === 'egyeb') || K().fo[0];
-    const al = K().alkategoria(ital);
-    const kepAdat = { ...ital, ...effektivSzinek(ital), kategoria: fo.kod, ikon: fo.ikon };
-
-    kartya.dataset.kategoria = fo.kod;
-    kartya.dataset.alkategoria = al ? al.kod : '';
-    kartya.dataset.vanAlcsoport = K().alkategoriai(fo.id).length > 0 ? '1' : '0';
-    kartya.dataset.zeroSzuro = fo.zero_szuro ? '1' : '0';
-    kartya.dataset.zero = K().zero(ital) ? '1' : '0';
-    kartya.classList.toggle('kisebb-kiszereles', kisebbKiszereles(ital));
-    kartya.dataset.nev = ital.nev || '';
+    kartyaAdatokBeallit(kartya, ital);
 
     const regiKep = kartya.querySelector('img, .ital-ikon, .ital-szinezett');
-    const ujKep = window.italKep.elemLetrehoz(kepAdat);
+    const ujKep = window.italKep.elemLetrehoz(kepAdatok(ital));
     if (regiKep) regiKep.replaceWith(ujKep); else kartya.insertBefore(ujKep, kartya.firstChild);
 
     const felirat = kartya.querySelector('.ital-felirat');
