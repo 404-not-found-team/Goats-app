@@ -206,87 +206,45 @@
     color: #ef4444;
 }
 
-/* Jelentés-ablak (natív <dialog>) */
+/* Jelentés- és kivágó ablak: natív <dialog>, a közös ablak (.ablak, css/elemek/ablak.css) kinézetével.
+   Itt csak a <dialog> saját alapértékeit írjuk felül. */
 .kepek-dialog {
-    margin: auto; /* a visszaállító CSS nullázza, így a dialog nem lenne középen */
-    width: min(420px, calc(100% - 32px));
-    padding: 20px;
-    border: 1px solid var(--border-color);
-    border-radius: 14px;
-    background: var(--inner-bg);
-    color: var(--text-primary);
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    /* függőlegesen is középre (a margin: auto magában itt nem elég) */
+    align-self: center;
+    padding: 0;
+}
+
+/* az .ablak display: flex-e felülírná a böngésző "zárt dialog rejtve" szabályát */
+.kepek-dialog:not([open]) {
+    display: none;
 }
 
 .kepek-dialog::backdrop {
-    background: rgba(0, 0, 0, 0.6);
+    background: rgba(8, 6, 16, 0.72);
+    backdrop-filter: blur(4px);
 }
 
-.kepek-dialog h2 {
-    margin: 0 0 6px;
-    font-size: var(--fs-lg, 1.2rem);
-}
-
-.kepek-dialog-leiras {
-    margin: 0 0 12px;
-    color: var(--text-secondary);
-    font-size: var(--fs-sm);
-}
-
-.kepek-okok {
+/* a jelentésnél az űrlap az ablak teljes belseje: fejléc + görgethető törzs */
+.kepek-dialog-urlap {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    margin: 0 0 12px;
-    padding: 10px 12px;
-    border: 1px solid var(--border-color);
-    border-radius: 10px;
+    flex: 1;
+    min-height: 0;
 }
 
-.kepek-okok legend {
-    padding: 0 4px;
-    font-size: var(--fs-xs);
-    color: var(--text-secondary);
-}
-
-.kepek-okok label {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: var(--fs-sm);
-    cursor: pointer;
-}
-
-.kepek-leiras-cimke {
-    display: block;
-    margin-bottom: 4px;
-    font-size: var(--fs-xs);
-    color: var(--text-secondary);
-}
-
-.kepek-dialog textarea {
-    width: 100%;
-    box-sizing: border-box;
-    padding: 8px 10px;
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    background: var(--input-bg);
-    color: var(--text-primary);
-    font: inherit;
-    font-size: var(--fs-sm);
+.kepek-jelentes-szoveg {
+    height: auto;
+    min-height: 96px;
+    padding: 12px 16px;
     resize: vertical;
-}
-
-.kepek-dialog-gombok {
-    display: flex;
-    justify-content: flex-end;
-    gap: 8px;
-    margin-top: 14px;
 }
 
 /* Kivágó ablak */
 .kivago-dialog {
-    width: min(400px, calc(100% - 32px));
+    max-width: 440px;
 }
 
 .kivago-vaszon {
@@ -313,7 +271,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    margin-top: 12px;
+    margin: 4px 4px 0;
     color: var(--text-secondary);
 }
 
@@ -323,11 +281,30 @@
 }
 
 .kivago-gombok {
+    display: flex;
     flex-wrap: wrap;
+    gap: 8px;
 }
 
-#kivagoKesz {
-    margin-left: auto;
+.kivago-gombok .kepek-gomb {
+    flex: 1;
+    justify-content: center;
+    text-align: center;
+}
+
+/* telefonon teljes képernyő: a <dialog> alap méretkorlátja se szűkítse */
+@media (max-width: 600px) {
+    .kepek-dialog {
+        max-width: none;
+        max-height: none;
+        height: 100dvh;
+        margin: 0;
+    }
+
+    .kepek-dialog::backdrop {
+        background: transparent;
+        backdrop-filter: none;
+    }
 }
 
 @media (max-width: 600px) {
