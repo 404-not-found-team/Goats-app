@@ -338,26 +338,31 @@ function rajzolRegiTeteleket(members, legacy) {
     }
     const cim = document.createElement('h3');
     cim.textContent = tr('old_items', 'Régi tételek');
-    const sorok = legacy.map(item => {
+    // ugyanolyan sorok, mint a pár-panelen (css/elemek/tartozasok-egyenlitese.css, .par-sor), a végén kuka
+    const csoport = document.createElement('div');
+    csoport.className = 'ablak-csoport par-csoport';
+    csoport.append(...legacy.map(item => {
         const sor = document.createElement('div');
-        sor.className = 'tetel-sor';
+        sor.className = 'par-sor tetel-sor';
         const szoveg = document.createElement('span');
-        szoveg.className = 'tetel-szoveg';
+        szoveg.className = 'par-sor-szoveg tetel-miert';
         szoveg.textContent = tr('old_debt_row', '{debtor} → {creditor}: {why}', {
             debtor: nevE(item.ados_id, item.kitartozik), creditor: nevE(item.hitelezo_id, item.kinek), why: item.miert,
         });
-        const osszeg = document.createElement('b');
-        osszeg.className = 'tetel-osszeg';
+        const osszeg = document.createElement('span');
+        osszeg.className = 'tetel-osszeg tetel-osszeg-fo';
         osszeg.textContent = formatFt(Number(item.mennyiert) || 0);
         const torles = document.createElement('button');
         torles.type = 'button';
-        torles.className = 'tetel-gomb torles';
-        torles.textContent = tr('delete', 'Törlés');
+        torles.className = 'par-ikon-gomb torles';
+        torles.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"></path><path d="M10 11v6M14 11v6"></path><path d="M6 7l1 13h10l1-13"></path><path d="M9 7V4h6v3"></path></svg>';
+        torles.setAttribute('aria-label', tr('delete_item_aria', 'Törlés: {what}', { what: item.miert }));
+        torles.title = tr('delete', 'Törlés');
         torles.addEventListener('click', () => deleteTartozas(item.id));
         sor.append(szoveg, osszeg, torles);
         return sor;
-    });
-    kontener.replaceChildren(cim, ...sorok);
+    }));
+    kontener.replaceChildren(cim, csoport);
     kontener.hidden = false;
 }
 
@@ -424,22 +429,26 @@ async function nyisdPart(adosId, hitelezoId, { frissites = false } = {}) {
     const panel = document.getElementById('par-reszletek');
     if (!panel) return;
     nyitottPar = { ados: adosId, hitelezo: hitelezoId };
+    if (!frissites) document.getElementById('par-lab').hidden = true; // másik pár: a betöltésig ne a régi összeg látsszon
 
     document.querySelectorAll('.tartozas-cimke').forEach(c =>
         c.classList.toggle('kivalasztva', c.dataset.ados === adosId && c.dataset.hitelezo === hitelezoId));
 
     const osszeg = nyitottOsszeg(adosId, hitelezoId);
     const ellen = nyitottOsszeg(hitelezoId, adosId);
-    document.getElementById('par-cim').textContent =
-        tr('pair_title', '{debtor} tartozik {creditor}', { debtor: tagNev(adosId), creditor: getNakNek(tagNev(hitelezoId)) });
+    // fejléc: "Zalán → Feri"; alatta nagyban a nyitott összeg és egy mondatban, ki kinek tartozik
+    document.getElementById('par-cim').textContent = `${tagNev(adosId)} → ${tagNev(hitelezoId)}`;
     const osszegElem = document.getElementById('par-osszeg');
     osszegElem.textContent = osszeg > 0 ? formatFt(osszeg) : tr('settled_short', 'rendezve');
     osszegElem.classList.toggle('rendezve', osszeg <= 0);
+    document.getElementById('par-alcim').textContent =
+        tr('pair_title', '{debtor} tartozik {creditor}', { debtor: tagNev(adosId), creditor: getNakNek(tagNev(hitelezoId)) });
 
     // Kölcsönös tartozásnál beszámítás: bárki csoporttag indíthatja (mint a törlést is)
     const egyenlites = document.getElementById('par-egyenlites');
     if (osszeg > 0 && ellen > 0) {
         const info = document.createElement('span');
+        info.className = 'par-egyenlites-szoveg';
         info.textContent = tr('pair_reverse', 'Közben {creditor} is tartozik {debtor}: {amount}', {
             creditor: tagNev(hitelezoId), debtor: getNakNek(tagNev(adosId)), amount: formatFt(ellen),
         });
@@ -460,7 +469,42 @@ async function nyisdPart(adosId, hitelezoId, { frissites = false } = {}) {
     if (!frissites) document.getElementById('par-cim').focus({ preventScroll: window.innerWidth > 600 });
 
     const modul = await import('./tartozasok-egyenlites.js');
-    modul.toltsReszleteket(document.getElementById('par-tetelek'), adosId, hitelezoId);
+    const nyitottTetelek = await modul.toltsReszleteket(document.getElementById('par-tetelek'), adosId, hitelezoId);
+    if (nyitottTetelek) mindKifizetveGomb(nyitottTetelek);
+}
+
+// ---------- "Mind kifizetve" (a pár-panel alján) ----------
+// Az összes nyitott tétel egyszerre kifizetettnek jelölve (egy megerősítéssel); nem vonható vissza.
+let mindKifizetendo = [];
+
+function mindKifizetveGomb(tetelek) {
+    mindKifizetendo = tetelek;
+    const osszesen = tetelek.reduce((s, t) => s + t.nyitott, 0);
+    document.getElementById('par-lab').hidden = tetelek.length === 0;
+    document.getElementById('par-mind-kifizetve').textContent =
+        tr('pay_all', 'Mind kifizetve · {amount}', { amount: formatFt(osszesen) });
+}
+
+async function mindKifizetve() {
+    const tetelek = mindKifizetendo;
+    if (tetelek.length === 0) return;
+    const osszesen = tetelek.reduce((s, t) => s + t.nyitott, 0);
+    const igen = await goatsAblak.megerosites(
+        tr('confirm_pay_all', 'Mind a(z) {n} nyitott tételt kifizetettnek jelölöd ({amount})? Ezt később nem lehet visszavonni.',
+            { n: tetelek.length, amount: formatFt(osszesen) }),
+        { gomb: tr('mark_paid', 'Kifizetve') });
+    if (!igen) return;
+    const gomb = document.getElementById('par-mind-kifizetve');
+    gomb.disabled = true;
+    let hiba = null;
+    for (const t of tetelek) {
+        hiba = await tartozasKifizetese(t.id);
+        if (hiba) break; // ami addig sikerült, az kifizetve marad
+    }
+    gomb.disabled = false;
+    if (hiba) goatsAblak.toast(hiba.message || tr('err_paid', 'A kifizetés rögzítése nem sikerült.'), 'hiba');
+    else goatsAblak.toast(tr('marked_paid_all', 'Kifizetve.'), 'ok');
+    loadTartozasok();
 }
 
 function zardPart() {
@@ -494,6 +538,11 @@ async function kezeldTartozasKattintast(e) {
         return;
     }
 
+    if (e.target.closest('#par-mind-kifizetve')) {
+        mindKifizetve();
+        return;
+    }
+
     if (e.target.closest('.gomb-egyenlit') && nyitottPar) {
         const { ados: adosId, hitelezo: hitelezoId } = nyitottPar;
         const modul = await import('./tartozasok-egyenlites.js');
@@ -509,14 +558,14 @@ async function kezeldTartozasKattintast(e) {
     }
 }
 
-// Kifizetve: a tétel nyitott része rendezettnek számít; az előzményekből visszavonható
+// Kifizetve: a tétel nyitott része rendezettnek számít (az előzményekben látszik, nem vonható vissza)
 async function kifizetTartozas(id) {
     const hiba = await tartozasKifizetese(id);
     if (hiba) {
         goatsAblak.toast(hiba.message || tr('err_paid', 'A kifizetés rögzítése nem sikerült.'), 'hiba');
         return;
     }
-    goatsAblak.toast(tr('marked_paid', 'Kifizetve – az előzményekből visszavonható.'), 'ok');
+    goatsAblak.toast(tr('marked_paid', 'Kifizetve.'), 'ok');
     loadTartozasok();
 }
 

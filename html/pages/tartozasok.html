@@ -64,13 +64,25 @@
          A .jobb-sav rácsa a tartalom-oszlopba sorolja, a szélessége a konténerével egyezik. -->
     <div id="par-hatter" class="par-hatter" hidden></div>
     <section id="par-reszletek" class="par-reszletek" aria-labelledby="par-cim" hidden>
-        <div class="par-fejlec">
-            <h3 id="par-cim" class="par-cim" tabindex="-1"></h3>
-            <span id="par-osszeg" class="par-osszeg"></span>
-            <button type="button" id="par-bezar" class="par-bezar" data-i18n-attr="aria-label:close" aria-label="Bezárás">&times;</button>
+        <!-- fejléc a közös ablak sávja: × · "Zalán → Feri" -->
+        <div class="par-fejlec ablak-fej">
+            <button type="button" id="par-bezar" class="ablak-bezar" data-i18n-attr="aria-label:close" aria-label="Bezárás"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+            <h3 id="par-cim" class="ablak-cim par-cim" tabindex="-1"></h3>
         </div>
-        <div id="par-egyenlites" class="par-egyenlites" hidden></div>
-        <div id="par-tetelek" class="par-tetelek"></div>
+        <div class="par-torzs">
+            <!-- a nyitott összeg nagyban, alatta egy mondatban, ki kinek tartozik -->
+            <div class="par-hos">
+                <span id="par-osszeg" class="par-osszeg"></span>
+                <span id="par-alcim" class="par-alcim"></span>
+            </div>
+            <div id="par-egyenlites" class="par-egyenlites ablak-csoport" hidden></div>
+            <!-- tételek és előzmények: a tartozasok-egyenlites.js tölti -->
+            <div id="par-tetelek" class="par-tetelek"></div>
+        </div>
+        <!-- alul: az összes nyitott tétel kifizetése egyszerre -->
+        <div id="par-lab" class="par-lab" hidden>
+            <button type="button" id="par-mind-kifizetve" class="par-mind-gomb"></button>
+        </div>
     </section>
 
     <!-- Új tartozás felvétele (a fejléc "Új tartozás" gombjára nyílik) -->
@@ -123,4 +135,4 @@
     </div>
 </body>
 
-</html>
+</html>
