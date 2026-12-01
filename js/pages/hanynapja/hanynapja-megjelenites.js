@@ -346,6 +346,7 @@ export function sablonValasztoFrissites(sajat, sablonok) {
         opcio(UJ_JAVASLAT, tr('hn_new_suggestion', '+ Új javaslat...')),
     );
     valaszto.value = [...valaszto.options].some(o => o.value === elozo && !o.disabled) ? elozo : '';
+    window.goatsAblak?.lenyiloFrissit(valaszto);
     ujJavaslatMezo();
 }
 
@@ -353,7 +354,7 @@ export function ujJavaslatMezo() {
     const uj = document.getElementById('hn-sablon')?.value === UJ_JAVASLAT;
     const mezo = document.getElementById('hn-mit');
     if (!mezo) return;
-    mezo.hidden = !uj;
+    document.getElementById('hn-mit-sor').hidden = !uj;
     document.getElementById('hn-javaslat-tipp').hidden = !uj;
     if (uj) mezo.focus();
 }

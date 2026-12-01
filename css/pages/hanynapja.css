@@ -223,37 +223,42 @@
     color: #f5c542;
 }
 
-/* "Sosem csináltam" / "Leszoktam" kapcsoló az új számláló űrlapon */
+/* "Sosem csináltam" / "Leszoktam" kapcsoló az új számláló űrlapon: a közös szegmens-kapcsoló
+   (css/elemek/ablak.css, .ablak-szegmens) kinézete */
 .hn-mod-valaszto {
     display: flex;
-    gap: 5px;
-    padding: 5px;
-    border-radius: 12px;
-    background: var(--inner-bg);
+    gap: 4px;
+    padding: 4px;
+    border-radius: 14px;
     border: 1px solid var(--border-color);
+    background: color-mix(in srgb, var(--text-primary) 5%, transparent);
 }
 
 .hn-mod-gomb {
     flex: 1;
-    padding: 9px 10px;
+    min-height: 40px;
+    padding: 0 12px;
     border: 0;
-    border-radius: 8px;
+    border-radius: 10px;
     background: transparent;
     color: var(--text-secondary);
     font: inherit;
     font-size: var(--fs-sm);
-    font-weight: 700;
+    font-weight: 600;
     white-space: nowrap;
     cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .hn-mod-gomb.aktiv {
-    background: var(--accent-color);
-    color: #fff;
+    background: color-mix(in srgb, var(--text-primary) 14%, transparent);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    color: var(--text-primary);
+    font-weight: 700;
 }
 
 .hn-mod-gomb:focus-visible {
-    outline: 3px solid var(--accent-color);
+    outline: 2px solid var(--accent-text);
     outline-offset: 2px;
 }
 
@@ -608,22 +613,114 @@ select.hn-mezo {
 @media (min-width: 601px) {
     .hn-uj {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) auto auto auto;
+        grid-template-columns: minmax(150px, 1fr) auto auto auto;
         /* gépen az űrlap a fejlécben van: a telefonos modalhoz tartozó belső padding
            elhagyásával a fejléc nem lesz magasabb a profil gombnál (mindkettő 88px) */
         padding: 0;
     }
 
-    .hn-uj .hn-mezo-nev {
-        width: 100%;
+    /* a telefonos csoportok gépen nem dobozok: az elemeik a rács cellái (egy sorban a fejlécben) */
+    .hn-uj .hn-uj-csoport {
+        display: contents;
     }
 
-    .hn-uj .hn-datum-cimke {
+    /* a "Mit?" lenyíló, az új javaslat neve és a dátum gépen a megszokott mezők kinézetével */
+    #hn-uj .ablak-lenyilo {
+        position: relative;
+        min-width: 0;
+        border: 0;
+    }
+
+    /* a szegmens-kapcsoló gépen a mezőkkel egy magas (42px) */
+    #hn-uj .hn-mod-gomb {
+        min-height: 32px;
+        padding: 0 10px;
+    }
+
+    #hn-uj .ablak-lenyilo-gomb,
+    #hn-uj .hn-mit-sor {
+        min-height: 42px;
+        height: 42px;
+        padding: 0 12px;
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        background: var(--input-bg);
+    }
+
+    #hn-uj .ablak-lenyilo-gomb .ablak-cimke,
+    #hn-uj .hn-mit-sor .ablak-cimke {
+        display: none;
+    }
+
+    #hn-uj .ablak-lenyilo-gomb .ablak-sor-szoveg,
+    #hn-uj .hn-mit-sor .ablak-mezo {
+        text-align: left;
+    }
+
+    #hn-uj .ablak-lenyilo-gomb:focus-visible,
+    #hn-uj .ablak-lenyilo-gomb[aria-expanded="true"],
+    #hn-uj .hn-mit-sor:focus-within {
+        box-shadow: none;
+        border-color: var(--accent-color);
+    }
+
+    /* a lista gépen lebegő legördülő a mező alatt (telefonon a csoportban nyílik le) */
+    #hn-uj .ablak-lenyilo-lista {
+        position: absolute;
+        top: calc(100% + 6px);
+        left: 0;
+        right: 0;
+        z-index: 50;
+        min-width: 220px;
+        border: 1px solid var(--border-color);
+        border-radius: 14px;
+        background: linear-gradient(var(--card-bg), var(--card-bg)), var(--bg-color);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    #hn-uj .ablak-lenyilo-lista .ablak-sor {
+        padding-left: 16px;
+        border-radius: 0;
+    }
+
+    #hn-uj .hn-datum-cimke {
+        min-height: 0;
+        padding: 0;
+        gap: 8px;
+        border: 0;
         white-space: nowrap;
     }
 
+    #hn-uj .hn-datum-cimke:focus-within {
+        box-shadow: none;
+    }
+
+    #hn-uj .hn-datum-cimke .ablak-cimke {
+        flex: none;
+        font-weight: 600;
+    }
+
+    #hn-uj #hn-datum {
+        flex: none;
+        height: 42px;
+        padding: 0 12px;
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        background: var(--input-bg);
+        color-scheme: dark;
+        text-align: left;
+    }
+
+    [data-theme="light"] #hn-uj #hn-datum {
+        color-scheme: light;
+    }
+
+    #hn-uj #hn-datum:focus {
+        border-color: var(--accent-color);
+    }
+
     /* az új javaslat neve, a tipp és az állapot az első sor alá kerül */
-    .hn-uj #hn-mit,
+    .hn-uj .hn-mit-sor,
     .hn-uj .hn-tipp,
     .hn-uj .hn-allapot {
         grid-column: 1 / -1;
@@ -631,6 +728,14 @@ select.hn-mezo {
     }
 
     .hn-uj .hn-allapot:empty {
+        display: none;
+    }
+}
+
+/* keskenyebb gépi szélességen a dátum címkéje nem fér el a fejlécben: ott csak a dátummező látszik
+   (a mező saját aria-label-je mondja meg, mire való) */
+@media (min-width: 601px) and (max-width: 1400px) {
+    #hn-uj .hn-datum-cimke .ablak-cimke {
         display: none;
     }
 }
@@ -681,8 +786,29 @@ select.hn-mezo {
         margin-inline: 16px;
     }
 
-    .hn-datum-cimke .hn-mezo {
-        flex: 1;
+    /* a dátum sora a csoportban rendes ablak-sor (a .hn-datum-cimke alapstílusa a többi panelé) */
+    .hn-uj-csoport .hn-datum-cimke .ablak-cimke {
+        flex: 0 0 auto;
+    }
+
+    .hn-uj-csoport .hn-datum-cimke {
+        display: flex;
+        color: var(--text-primary);
+        font-size: var(--fs-base);
+        font-weight: 400;
+    }
+
+    /* a dátumválasztó ikonja a téma szerint (sötét témában világos) */
+    #hn-datum {
+        color-scheme: dark;
+    }
+
+    [data-theme="light"] #hn-datum {
+        color-scheme: light;
+    }
+
+    .hn-tipp {
+        margin-top: -4px;
     }
 
     /* telefonon a fejléc Hozzáadás gombja a fő gomb, a lenti rejtve */

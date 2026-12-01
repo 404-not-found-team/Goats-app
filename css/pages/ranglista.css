@@ -573,33 +573,42 @@
    6. ALKOHOL BADGE & FLOATING LABELS
    ========================================================================== */
 
+/* Arány / pontos mennyiség váltó: a közös szegmens-kapcsoló (css/elemek/ablak.css, .ablak-szegmens) kinézete */
 .toggle-mode-container {
     display: flex;
-    background: var(--input-bg);
-    border: 1px solid var(--border-color);
-    border-radius: 12px;
+    gap: 4px;
     padding: 4px;
     margin-bottom: 15px;
-    gap: 4px;
+    border-radius: 14px;
+    border: 1px solid var(--border-color);
+    background: color-mix(in srgb, var(--text-primary) 5%, transparent);
 }
 
 .toggle-mode-btn {
     flex: 1;
-    padding: 8px 12px;
+    min-height: 40px;
+    padding: 0 8px;
     border: none;
+    border-radius: 10px;
     background: transparent;
     color: var(--text-secondary);
+    font: inherit;
     font-size: var(--fs-sm);
     font-weight: 600;
-    border-radius: 8px;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .toggle-mode-btn.active {
-    background: var(--accent-color);
-    color: var(--on-accent);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    background: color-mix(in srgb, var(--text-primary) 14%, transparent);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    color: var(--text-primary);
+    font-weight: 700;
+}
+
+.toggle-mode-btn:focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
 }
 
 .hozzavalo-sor {

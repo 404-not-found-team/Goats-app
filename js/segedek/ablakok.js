@@ -306,7 +306,8 @@ function lenyiloBezar(select) {
 
 function lenyiloListaEpit(select) {
     const { lista } = lenyilok.get(select);
-    lista.replaceChildren(...Array.from(select.options).map(opt => {
+    // a letiltott lehetőség (pl. "Válassz...") csak felirat, a listában nem választható
+    lista.replaceChildren(...Array.from(select.options).filter(opt => !opt.disabled).map(opt => {
         const sor = document.createElement('label');
         sor.className = 'ablak-sor ablak-valaszto';
         const radio = document.createElement('input');
@@ -317,9 +318,11 @@ function lenyiloListaEpit(select) {
         radio.addEventListener('change', () => {
             select.value = opt.value;
             select.dispatchEvent(new Event('change', { bubbles: true }));
+            // ha a change-kezelő máshová vitte a fókuszt (pl. egy új mezőbe), ott marad
+            const fokuszListaban = lista.contains(document.activeElement);
             lenyiloFrissit(select);
             lenyiloBezar(select);
-            lenyilok.get(select).gomb.focus();
+            if (fokuszListaban) lenyilok.get(select).gomb.focus();
         });
         const szoveg = document.createElement('span');
         szoveg.className = 'ablak-sor-szoveg';
@@ -336,6 +339,7 @@ export function lenyiloFrissit(select) {
     const l = lenyilok.get(select);
     if (!l) return;
     l.szoveg.textContent = select.selectedOptions[0]?.textContent || '';
+    l.szoveg.classList.toggle('ures', !select.value); // még nincs választva: halvány felirat
     if (!l.lista.hidden) lenyiloListaEpit(select);
 }
 

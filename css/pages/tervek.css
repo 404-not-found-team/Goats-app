@@ -1,149 +1,138 @@
 /* ==========================================================================
-   1. KONTÉNER ÉS INPUT MEZŐK
+   TERVEK: a lista egy csoportban, mint az ablakok sorai (css/elemek/ablak.css, .ablak-csoport)
    ========================================================================== */
 
+/* az oldal "kártyája" nem kell: a lista csoportja maga a doboz */
 .container {
     width: 100%;
     max-width: 680px;
-    background-color: var(--card-bg);
-    padding: 25px;
-    border-radius: 16px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-    border: 1px solid var(--border-color);
     grid-column: 1;
 }
-
-.input {
-    display: flex;
-    gap: 10px;
-    margin-bottom: 25px;
-    width: 100%;
-}
-
-.input input[type="text"] {
-    flex: 1;
-    padding: 12px 15px;
-    background-color: var(--input-bg);
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    color: var(--text-primary);
-    font-size: var(--fs-base);
-    outline: none;
-    min-width: 0;
-}
-
-.input input[type="text"]:focus {
-    border-color: var(--accent-color);
-}
-
-.input input[type="button"] {
-    background-color: var(--accent-color);
-    color: var(--on-accent);
-    border: none;
-    padding: 12px 20px;
-    border-radius: 8px;
-    font-weight: 600;
-    cursor: pointer;
-    white-space: nowrap;
-}
-
-.input input[type="button"]:hover {
-    background-color: var(--accent-hover);
-}
-
-/* ==========================================================================
-   2. TERVEK LISTÁJA (ITEMS)
-   ========================================================================== */
 
 .tervek {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    overflow: hidden;
+    border-radius: 16px;
+    border: 1px solid var(--border-color);
+    background: var(--card-bg);
 }
 
-/* széles képernyőn (a lista a fejléc szélességében van) két oszlopban */
-@media (min-width: 901px) {
-    .tervek {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+.tervek[hidden] {
+    display: none;
 }
 
+.tervek-ures {
+    margin: 0;
+    padding: 28px 20px;
+    border-radius: 16px;
+    border: 1px dashed var(--border-color);
+    text-align: center;
+}
+
+/* egy terv: pipa · szöveg (+ ki vette fel) · törlés */
 .terv-item {
     display: flex;
     align-items: center;
-    background-color: var(--inner-bg);
-    padding: 12px 15px;
-    border-radius: 8px;
-    gap: 12px;
-    border: 1px solid var(--border-color);
+    gap: 14px;
+    min-height: 60px;
+    padding: 10px 8px 10px 16px;
+    box-sizing: border-box;
+    border-bottom: 1px solid var(--border-color);
 }
 
-.terv-item input[type="checkbox"] {
-    width: 18px;
-    height: 18px;
-    accent-color: var(--accent-color);
+.terv-item:last-child {
+    border-bottom: 0;
+}
+
+/* a pipa: a jelölőnégyzet láthatatlan, a kerek jel látszik (mint az ablakok választó-sorain) */
+.terv-pipa {
+    position: relative;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
     cursor: pointer;
 }
 
-.terv-item .terv-szoveg-sor {
+.terv-pipa input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.terv-pipa .ablak-pipa {
+    pointer-events: none;
+}
+
+.terv-pipa input:checked + .ablak-pipa {
+    border-color: var(--accent-color);
+    background: var(--accent-color);
+    color: var(--on-accent);
+}
+
+.terv-pipa input:focus-visible + .ablak-pipa {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+}
+
+.terv-szoveg-sor {
     flex: 1;
     min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
 }
 
-.terv-item span:not(.delete-btn) {
-    font-size: var(--fs-base);
-    word-break: break-word;
+.terv-szoveg {
     color: var(--text-primary);
-}
-
-.terv-item .delete-btn {
-    cursor: pointer;
-    padding-left: 8px;
     font-size: var(--fs-base);
-    user-select: none;
-    transition: transform 0.2s, opacity 0.2s;
-    flex-shrink: 0;
+    overflow-wrap: anywhere;
 }
 
-.terv-item .delete-btn:hover {
-    opacity: 0.7;
-    transform: scale(1.1);
-}
-
-/* Teljesített terv stílus */
-.terv-item.completed {
-    background-color: var(--inner-bg);
-    border-color: var(--border-color);
-    opacity: 0.6;
-}
-
-.terv-item.completed span:not(.delete-btn) {
-    text-decoration: line-through;
+.terv-szoveg-sor .meta-szoveg {
+    margin-top: 0;
     color: var(--text-secondary);
+    opacity: 1;
 }
 
-
-/* ==========================================================================
-   3. RESZPONZÍV SZABÁLYOK
-   ========================================================================== */
-
-@media screen and (max-width: 600px) {
-    .container {
-        padding: 15px;
-    }
-
-    .input input[type="button"] {
-        padding: 12px 14px;
-    }
+/* törlés: halvány kuka, rámutatva / fókuszban piros */
+.terv-torles {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: color 0.15s ease, background-color 0.15s ease;
 }
 
-/* Új terv ablak: a közös .sm-card alapból 480px magas – ez a kis űrlap a tartalmához igazodik */
-.terv-ablak-kartya {
-    height: auto;
-    gap: 16px;
+.terv-torles:hover {
+    color: var(--hiba-color);
+    background: color-mix(in srgb, var(--hiba-color) 12%, transparent);
 }
 
-.terv-ablak-kartya .floating-group {
-    margin: 8px 0 0;
+.terv-torles:focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+    color: var(--hiba-color);
+}
+
+/* kész terv: áthúzva, halványan, a lista alján */
+.terv-item.completed .terv-szoveg {
+    color: var(--text-secondary);
+    text-decoration: line-through;
+}
+
+.terv-item.completed .meta-szoveg {
+    opacity: 0.7;
 }

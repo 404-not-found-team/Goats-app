@@ -110,6 +110,8 @@ async function felvetel(e) {
         return;
     }
     e.target.reset();
+    goatsAblak.lenyiloFrissit(valaszto);
+    ujJavaslatMezo();
     document.getElementById('hn-datum').value = maiDatum();
     modValtas(false);
     // jóváhagyásra küldött javaslatnál nyitva marad, hogy látszódjon az üzenet
@@ -231,7 +233,10 @@ async function indit() {
         datum.max = maiDatum();
     }
     document.getElementById('hn-uj')?.addEventListener('submit', felvetel);
-    document.getElementById('hn-sablon')?.addEventListener('change', ujJavaslatMezo);
+    // a "Mit?" választó a közös lenyíló sor (js/segedek/ablakok.js); a select az érték helye marad
+    const sablon = document.getElementById('hn-sablon');
+    sablon?.addEventListener('change', ujJavaslatMezo);
+    if (sablon) goatsAblak.lenyilo(sablon);
     ujModalBekotese();
     modBekotese();
     modValtas(false);
