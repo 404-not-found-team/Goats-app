@@ -114,14 +114,16 @@ async function kepekMegjelenitese(parok) {
     });
 }
 
-function eloKep() {
+// Következő kép: a jobb oldali kép kerül középre (jobb nyíl, balra húzás, automatikus váltás)
+function kovetkezoKep() {
     if (kepekLista.length === 0) return;
     currentIndex = (currentIndex + 1) % kepekLista.length;
     frissitGaleria();
     automataUtemezes(); // kézi lapozás után újra a teljes idő, mielőtt magától továbblép
 }
 
-function kovKep() {
+// Előző kép: a bal oldali kép kerül középre (bal nyíl, jobbra húzás)
+function elozoKep() {
     if (kepekLista.length === 0) return;
     currentIndex = (currentIndex - 1 + kepekLista.length) % kepekLista.length;
     frissitGaleria();
@@ -142,7 +144,7 @@ function automataUtemezes() {
     if (kepekLista.length < 2 || kevesebbMozgas?.matches) return;
     automataIdozito = setTimeout(() => {
         if (automataSzunetel || document.hidden) automataUtemezes();
-        else eloKep();
+        else kovetkezoKep();
     }, VALTAS_MS);
 }
 
@@ -164,7 +166,7 @@ function automataBekotese() {
         const dy = e.changedTouches[0].clientY - kezdet.y;
         kezdet = null;
         if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-        if (dx < 0) eloKep(); else kovKep(); // balra húzva a jobb oldali kép kerül középre
+        if (dx < 0) kovetkezoKep(); else elozoKep(); // balra húzva a jobb oldali kép kerül középre
     }, { passive: true });
 }
 
