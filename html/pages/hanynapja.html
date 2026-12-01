@@ -46,10 +46,12 @@
             <!-- gépen a háttér "display: contents", így az űrlap a fejlécben marad; telefonon ez a modal háttere -->
             <div id="hn-uj-hatter" class="hn-uj-hatter">
             <form id="hn-uj" class="hn-uj" novalidate>
-                <div class="hn-uj-fej">
-                    <h2 id="hn-uj-cim" data-i18n="hn_new_counter">Új számláló</h2>
-                    <button type="button" id="hn-uj-bezar" class="hn-uj-bezar" aria-label="Bezárás"
-                        data-i18n-attr="aria-label:close">&times;</button>
+                <!-- telefonon a közös ablak fejléce (× · cím · Hozzáadás, css/elemek/ablak.css); gépen rejtett -->
+                <div class="hn-uj-fej ablak-fej">
+                    <button type="button" id="hn-uj-bezar" class="ablak-bezar" aria-label="Bezárás"
+                        data-i18n-attr="aria-label:close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+                    <h2 id="hn-uj-cim" class="ablak-cim" data-i18n="hn_new_counter">Új számláló</h2>
+                    <button type="submit" class="ablak-fo" data-i18n="add">Hozzáadás</button>
                 </div>
                 <select id="hn-sablon" class="hn-mezo hn-mezo-nev" aria-label="Mit számoljon?"
                     data-i18n-attr="aria-label:hn_what" required>
@@ -71,6 +73,7 @@
                     <span data-i18n="hn_since_quit">Mikor szoktál le?</span>
                     <input type="date" id="hn-datum" class="hn-mezo">
                 </label>
+                <!-- gépen ez a Hozzáadás gomb látszik, telefonon a fejlécé -->
                 <button type="submit" class="hn-gomb hn-gomb-fo" data-i18n="add">Hozzáadás</button>
                 <p id="hn-allapot" class="hn-allapot" role="status" aria-live="polite"></p>
             </form>
