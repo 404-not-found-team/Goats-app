@@ -8,6 +8,10 @@ export function initAuthModal() {
     title: get('auth-title'),
     stepLogin: get('auth-step-login'),
     stepGroup: get('auth-step-group'),
+    stepKesz: get('auth-step-kesz'),
+    keszKod: get('auth-kesz-kod'),
+    masolBtn: get('auth-kod-masol-btn'),
+    tovabbBtn: get('auth-tovabb-btn'),
     userLine: get('auth-user-line'),
     status: get('auth-status'),
     googleBtn: get('google-login-btn'),
@@ -21,15 +25,18 @@ export function initAuthModal() {
   const setStatus = (msg, kind) => {
     if (!el.status) return;
     el.status.textContent = msg || '';
-    el.status.className = STATUS_OSZTALY[kind] || '';
+    el.status.className = `auth-allapot ${STATUS_OSZTALY[kind] || ''}`;
   };
   const setBusy = (btn, on) => { if (btn) btn.disabled = on; };
 
   // A felület a valós állapotot tükrözi: nincs session -> belépés, van session -> csoport lépés
+  // A "kész" lépés (új csoport kódja) addig marad, amíg a felhasználó a Tovább gombbal be nem zárja
+  let keszKod = null;
   function renderStep() {
     const { user } = getState();
     if (el.stepLogin) el.stepLogin.hidden = !!user;
-    if (el.stepGroup) el.stepGroup.hidden = !user;
+    if (el.stepGroup) el.stepGroup.hidden = !user || !!keszKod;
+    if (el.stepKesz) el.stepKesz.hidden = !keszKod;
     if (el.title) el.title.textContent = user ? tr('group', 'Csoport') : tr('login', 'Belépés');
     if (el.userLine) el.userLine.textContent = user ? tr('logged_in_as', 'Bejelentkezve: {email}', { email: user.email }) : '';
     // Globálisan kikapcsolt csatlakozás / csoportlétrehozás (FELADAT15); a szerver is elutasítaná
@@ -88,9 +95,11 @@ export function initAuthModal() {
     setStatus(tr('creating_group', 'Új csoport létrehozása...'), 'info');
     try {
       const data = await createGroup(name);
-      try { await navigator.clipboard?.writeText(data.join_code); } catch { /* nem kritikus */ }
-      setStatus(tr('group_created', 'Csoport létrehozva. A csoportkód: {code} (a vágólapra másoltuk, később a Csoport adatoknál is megtalálod)', { code: data.join_code }), 'ok');
-      setTimeout(() => location.reload(), 3500);
+      keszKod = data.join_code;
+      if (el.keszKod) el.keszKod.textContent = keszKod;
+      setStatus('', '');
+      renderStep();
+      el.tovabbBtn?.focus();
     } catch (err) {
       setStatus(err.message || tr('err_group_create', 'Nem sikerült létrehozni a csoportot. Próbáld újra.'), 'error');
       setBusy(el.createBtn, false);
@@ -98,5 +107,18 @@ export function initAuthModal() {
     }
   }
   el.createBtn?.addEventListener('click', doCreate);
+
+  // ---- 4. Kész: kód másolása, majd tovább az appba ----
+  el.masolBtn?.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(keszKod);
+      setStatus(tr('copied', 'Másolva'), 'ok');
+    } catch {
+      setStatus(tr('copy_failed', 'Nem sikerült másolni, írd le a kódot.'), 'error');
+    }
+  });
+  el.tovabbBtn?.addEventListener('click', () => location.reload());
+  // ha a kész lépésnél az X-szel zárja be, akkor is újratöltünk (a fejléc, menü az új csoportot mutassa)
+  get('close-auth-btn')?.addEventListener('click', () => { if (keszKod) location.reload(); });
   el.nameInput?.addEventListener('keydown', (e) => { if (e.key === 'Enter') doCreate(); });
 }

@@ -6,6 +6,7 @@ import { client } from './supabase-client.js';
 import { jeloles } from './segedek/teljesitmeny.js';
 import { uritKepGyorsitotar } from './segedek/kep-gyorsitotar.js';
 import { oldalKulcsbol } from './segedek/oldalak.js';
+import { ut } from './segedek/utvonal.js';
 
 export const TOS_VERSION = '2026-11';
 const KEEP_KEYS = new Set(['goats_theme', 'goats_tos_pending']);
@@ -360,7 +361,7 @@ client.auth.onAuthStateChange((event) => {
     clearCache();
     const urites = uritKepGyorsitotar(); // a galériaképek helyi tára (FELADAT12); nem Supabase-hívás
     emit();
-    if (hadUser) urites.finally(() => setTimeout(() => location.reload(), 0)); // másik fülön kijelentkeztek
+    if (hadUser) urites.finally(() => setTimeout(() => location.replace(ut('index.html')), 0)); // másik fülön kijelentkeztek: a kezdőlapra
   }
 });
 

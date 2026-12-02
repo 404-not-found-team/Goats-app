@@ -988,3 +988,144 @@ a.google-menu-btn{
         box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
     }
 }
+
+/* ==========================================================================
+   Belépés / csoport ablak (#auth-modal): a közös ablak és a beall- mezők alapján.
+   Lépések: belépés → csoport (csatlakozás vagy új) → kész (az új csoport kódja).
+   ========================================================================== */
+.auth-leiras,
+.auth-user-line {
+    margin: 0 0 18px;
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+}
+
+.auth-jogi {
+    margin: 14px 0 0;
+    color: var(--text-secondary);
+    line-height: 1.5;
+}
+
+/* a kód betűközét csak a beírt kódra, a "Csoportkód" helykitöltőre ne */
+#auth-group-code-input:placeholder-shown {
+    letter-spacing: normal;
+}
+
+/* a beall-leiras (súgó) és a gomb közti távolság */
+#auth-step-group .beall-leiras {
+    margin-bottom: 12px;
+}
+
+.auth-gomb {
+    width: 100%;
+    min-height: 46px;
+    padding: 0 16px;
+    border: 1px solid var(--accent-color);
+    border-radius: 12px;
+    background: transparent;
+    color: var(--accent-text);
+    font: inherit;
+    font-size: var(--fs-base);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.auth-gomb-fo {
+    border-color: transparent;
+    background: var(--accent-color);
+    color: var(--on-accent);
+}
+
+.auth-gomb:hover {
+    background: color-mix(in srgb, var(--accent-color) 12%, transparent);
+}
+
+.auth-gomb-fo:hover {
+    background: var(--accent-hover);
+}
+
+.auth-gomb:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.auth-gomb:focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+}
+
+/* "vagy" elválasztó: vonal – szöveg – vonal */
+.auth-vagy {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 24px 0 18px;
+    color: var(--text-secondary);
+    font-size: var(--fs-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.auth-vagy::before,
+.auth-vagy::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border-color);
+}
+
+/* Kész: az új csoport kódja nagyban, középen */
+.auth-kesz {
+    text-align: center;
+}
+
+.auth-kesz-ikon {
+    display: inline-grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    margin: 8px 0 12px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--ok-color) 18%, transparent);
+    color: var(--ok-color);
+}
+
+.auth-kesz-ikon svg {
+    width: 26px;
+    height: 26px;
+}
+
+.auth-kesz-cim {
+    margin: 0;
+    font-size: var(--fs-xl);
+    font-weight: 700;
+}
+
+.auth-kesz-kod {
+    margin: 18px 0;
+    padding: 16px;
+    border: 1px dashed var(--border-color);
+    border-radius: 12px;
+    background: var(--inner-bg);
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    overflow-wrap: anywhere;
+    user-select: all;
+}
+
+.auth-gombsor {
+    display: flex;
+    gap: 10px;
+}
+
+.auth-allapot {
+    margin: 14px 0 0;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    text-align: center;
+}
+
+.auth-allapot:empty {
+    display: none;
+}

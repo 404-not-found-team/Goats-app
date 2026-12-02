@@ -1066,5 +1066,18 @@
     "page_testers": "Tesztelőknek",
     "tst_t7_t": "Indíts egy Hány napja számlálót",
     "tst_t7_d": "a Főoldal „Hány napja” részéből: válassz egy sablont, és nézd, hogyan nő napról napra a sorozatod.",
-    "tst_group_code_note": "<b>Nincs még csoportod?</b> Belépés után csatlakozhatsz a közös tesztelői csoporthoz ezzel a kóddal: <b>2FAFB791F8</b>. Az itt felvitt adatokat a többi tesztelő is látja, ezért csak tesztadatot írj be."
+    "tst_group_code_note": "<b>Nincs még csoportod?</b> Belépés után csatlakozhatsz a közös tesztelői csoporthoz ezzel a kóddal: <b>2FAFB791F8</b>. Az itt felvitt adatokat a többi tesztelő is látja, ezért csak tesztadatot írj be.",
+    "join_group_title": "Csatlakozás egy csoporthoz",
+    "group_code_placeholder": "Csoportkód",
+    "join_group_hint": "Kérd el valakitől a csoportból. Nála a Profil → Csoport adatok alatt van.",
+    "join_btn": "Csatlakozás",
+    "or": "vagy",
+    "new_group_title": "Új csoport",
+    "group_name_placeholder": "Csoport neve, pl. Buli Csapat",
+    "new_group_hint": "Te leszel a csoport adminja. Utána kapsz egy kódot, amivel a többiek csatlakozhatnak.",
+    "create_btn": "Csoport létrehozása",
+    "group_ready_title": "Kész a csoport",
+    "group_ready_text": "Ezzel a kóddal tudnak csatlakozni a többiek. Később a Csoport adatoknál is megtalálod.",
+    "continue": "Tovább",
+    "copy_failed": "Nem sikerült másolni, írd le a kódot."
 }

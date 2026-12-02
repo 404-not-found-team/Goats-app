@@ -1081,5 +1081,18 @@
     "page_testers": "Für Tester",
     "tst_t7_t": "„Tage seit“-Zähler starten",
     "tst_t7_d": "im Bereich „Tage seit“ auf der Startseite: wähle eine Vorlage und sieh zu, wie deine Serie Tag für Tag wächst.",
-    "tst_group_code_note": "<b>Noch keine Gruppe?</b> Nach der Anmeldung kannst du mit diesem Code der gemeinsamen Testergruppe beitreten: <b>2FAFB791F8</b>. Alles, was du dort einträgst, sehen auch die anderen Tester, also bitte nur Testdaten verwenden."
+    "tst_group_code_note": "<b>Noch keine Gruppe?</b> Nach der Anmeldung kannst du mit diesem Code der gemeinsamen Testergruppe beitreten: <b>2FAFB791F8</b>. Alles, was du dort einträgst, sehen auch die anderen Tester, also bitte nur Testdaten verwenden.",
+    "join_group_title": "Einer Gruppe beitreten",
+    "group_code_placeholder": "Gruppencode",
+    "join_group_hint": "Frag jemanden aus der Gruppe danach. Er findet ihn unter Profil → Gruppendaten.",
+    "join_btn": "Beitreten",
+    "or": "oder",
+    "new_group_title": "Neue Gruppe",
+    "group_name_placeholder": "Gruppenname, z. B. Party-Crew",
+    "new_group_hint": "Du wirst Admin der Gruppe. Danach bekommst du einen Code, mit dem die anderen beitreten können.",
+    "create_btn": "Gruppe erstellen",
+    "group_ready_title": "Die Gruppe ist fertig",
+    "group_ready_text": "Mit diesem Code können die anderen beitreten. Du findest ihn später auch unter Gruppendaten.",
+    "continue": "Weiter",
+    "copy_failed": "Kopieren fehlgeschlagen. Schreib dir den Code auf."
 }

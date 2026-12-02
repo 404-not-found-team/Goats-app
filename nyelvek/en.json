@@ -1081,5 +1081,18 @@
     "page_testers": "For testers",
     "tst_t7_t": "Start a “Days since” counter",
     "tst_t7_d": "from the “Days since” section on the home page: pick a template and watch your streak grow day by day.",
-    "tst_group_code_note": "<b>No group yet?</b> After signing in you can join the shared tester group with this code: <b>2FAFB791F8</b>. Everything you add there is visible to the other testers, so please use test data only."
+    "tst_group_code_note": "<b>No group yet?</b> After signing in you can join the shared tester group with this code: <b>2FAFB791F8</b>. Everything you add there is visible to the other testers, so please use test data only.",
+    "join_group_title": "Join a group",
+    "group_code_placeholder": "Group code",
+    "join_group_hint": "Ask someone in the group for it. They can find it under Profile → Group details.",
+    "join_btn": "Join",
+    "or": "or",
+    "new_group_title": "New group",
+    "group_name_placeholder": "Group name, e.g. Party Crew",
+    "new_group_hint": "You'll be the group admin. Then you get a code the others can use to join.",
+    "create_btn": "Create group",
+    "group_ready_title": "Your group is ready",
+    "group_ready_text": "Others can join with this code. You can also find it later under Group details.",
+    "continue": "Continue",
+    "copy_failed": "Couldn't copy. Write the code down."
 }

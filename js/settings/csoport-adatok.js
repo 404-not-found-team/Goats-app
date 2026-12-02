@@ -5,6 +5,14 @@ import {
 } from '../admin-muveletek.js';
 import { debounce } from '../segedek/keslelteto.js';
 import { IKON } from './beallitasok-sablonok.js';
+import { ut } from '../segedek/utvonal.js';
+
+// Csoport nélkül (kilépés, törlés után) a Főoldalra megyünk, ahol a beallitasok-modal.js azonnal
+// megnyitja a csatlakozás / új csoport ablakot (a "már megkínáltuk" jelzőt ezért töröljük)
+function csatlakozasraUgras() {
+  try { sessionStorage.removeItem('goats_auth_prompted'); } catch { /* nem kritikus */ }
+  location.replace(ut('html/pages/app.html'));
+}
 
 export function initGroupDetails() {
   const get = id => document.getElementById(id);
@@ -293,7 +301,7 @@ export function initGroupDetails() {
     if (!megerositve) return;
     await csoportKepeinekTorlese(group);
     const ok = await deleteCurrentGroup(group.id);
-    if (ok) location.reload();
+    if (ok) csatlakozasraUgras();
   });
 
   // Kilépés (mindenkinek, nem csak adminnak)
@@ -303,7 +311,7 @@ export function initGroupDetails() {
       const { group, members } = getState();
       if (members.length === 1) await csoportKepeinekTorlese(group);
       await leaveGroup();
-      location.reload();
+      csatlakozasraUgras();
     } catch (err) {
       setStatus(err.message, '#ef4444');
     }

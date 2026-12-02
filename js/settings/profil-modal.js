@@ -4,6 +4,7 @@ import { updateMyDisplayName } from '../admin-muveletek.js';
 import { debounce } from '../segedek/keslelteto.js';
 import { fokuszAllit } from '../segedek/modal-fokusz.js';
 import { leiratkozas } from './ertesitesek.js';
+import { ut } from '../segedek/utvonal.js';
 
 // A profil menü a profilgomb alatt nyílik le (gépen az oldalsáv profilkártyája, telefonon a jobb felső
 // kör): a helyét a gomb képernyőn lévő helyéből számoljuk (CSS változók, lásd modals.css .profil-lenyilo).
@@ -97,7 +98,7 @@ export function initProfileModal() {
     // az eszköz ne kapja tovább ennek a fióknak az értesítéseit (ha nem sikerül, a kijelentkezés akkor is megy)
     await leiratkozas().catch(err => console.error('Leiratkozási hiba:', err));
     await signOut();
-    location.reload();
+    location.replace(ut('index.html')); // kijelentkezve a kezdőlapra
   });
 
   // Saját megjelenített név: automatikus mentés gépelés közben, nincs külön "Mentés" gomb.
@@ -168,7 +169,7 @@ export function initProfileModal() {
       await deleteMyAccount();
       goatsAblak.toast(tr('account_deleted', 'A fiókod törölve lett.'), 'ok');
       // a toast még látsszon az újratöltés előtt
-      setTimeout(() => location.reload(), 1500);
+      setTimeout(() => location.replace(ut('index.html')), 1500);
     } catch (err) {
       setStatus(err.message || tr('err_account_delete', 'A fiók törlése nem sikerült.'), '#ef4444');
     }

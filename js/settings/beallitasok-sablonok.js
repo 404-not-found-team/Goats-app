@@ -25,55 +25,62 @@ const visszaFejlec = (cim, cimId, bezarId) => `
       </div>`;
 
 const BELEPES_MODAL = `
-  <!-- BELÉPÉS / CSOPORT MODAL -->
-  <div id="auth-modal" class="sm-overlay" role="dialog" aria-modal="true" aria-labelledby="auth-title" hidden>
-    <div class="sm-card auth-kartya">
-      <div class="sm-header sm-fejlec-sor">
-        <h3 id="auth-title">${tr('login', 'Belépés')}</h3>
-        <button type="button" aria-label="${tr('close', 'Bezárás')}" id="close-auth-btn" class="sm-close-btn">&times;</button>
-      </div>
+  <!-- BELÉPÉS / CSOPORT (a közös ablak alapján: telefonon teljes képernyő, gépen középső kártya).
+       Három lépés, egyszerre egy látszik (belepes-modal.js): belépés, csoport (csatlakozás vagy új), kész (az új kód). -->
+  <div id="auth-modal" class="sm-overlay ablak-hatter beall-ablak" hidden>
+    <div class="ablak" role="dialog" aria-modal="true" aria-labelledby="auth-title">${visszaFejlec(tr('login', 'Belépés'), 'auth-title', 'close-auth-btn')}
+      <div class="ablak-torzs beall-torzs">
 
-      <!-- 1. lépés: Google bejelentkezés (ha nincs session) -->
-      <div id="auth-step-login">
-        <p class="auth-leiras">
-          ${tr('login_intro', 'Jelentkezz be Google-fiókkal, utána csatlakozhatsz egy csoporthoz vagy létrehozhatsz egy újat.')}
-        </p>
-        <button id="google-login-btn" class="gomb-uj-ital gomb-google">
-          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google logo" class="ikon-20">
-          ${tr('login_google', 'Bejelentkezés Google-fiókkal')}
-        </button>
-        <p class="mt-15 szoveg-kicsi">
-          ${tr('login_agreement_prefix', 'A bejelentkezéssel elfogadod a')}
-          <a href="${ut('html/jogi/felhasznalasi-feltetelek.html')}" target="_blank" rel="noopener" class="link-akcent">${tr('the_terms_link', 'Felhasználási feltételeket')}</a>
-          ${tr('login_agreement_middle', 'és az')}
-          <a href="${ut('html/jogi/privacy.html')}" target="_blank" rel="noopener" class="link-akcent">${tr('the_privacy_link', 'Adatvédelmi tájékoztatót')}</a>${tr('login_agreement_suffix', ', és kijelented, hogy elmúltál 18 éves.')}
-        </p>
-      </div>
-
-      <!-- 2. lépés: csoport (ha van session, de nincs csoport) -->
-      <div id="auth-step-group" hidden>
-        <p id="auth-user-line" class="auth-user-line"></p>
-
-        <div id="sign-in-code-section" class="mb-20">
-          <div class="floating-group mb-8">
-            <input type="text" id="auth-group-code-input" class="floating-input" placeholder=" " autocomplete="off" />
-            <label class="floating-label">${tr('existing_group_code', 'Meglévő csoportkód')}</label>
-          </div>
-          <button id="auth-submit-btn" class="gomb-uj-ital gomb-teljes">${tr('join_group_btn', 'Csatlakozás a csoporthoz')}</button>
+        <!-- 1. lépés: Google bejelentkezés (ha nincs session) -->
+        <div id="auth-step-login">
+          <p class="auth-leiras">${tr('login_intro', 'Jelentkezz be Google-fiókkal, utána csatlakozhatsz egy csoporthoz vagy létrehozhatsz egy újat.')}</p>
+          <button id="google-login-btn" type="button" class="gomb-google">
+            <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="" class="ikon-20">
+            ${tr('login_google', 'Bejelentkezés Google-fiókkal')}
+          </button>
+          <p class="szoveg-kicsi auth-jogi">
+            ${tr('login_agreement_prefix', 'A bejelentkezéssel elfogadod a')}
+            <a href="${ut('html/jogi/felhasznalasi-feltetelek.html')}" target="_blank" rel="noopener" class="link-akcent">${tr('the_terms_link', 'Felhasználási feltételeket')}</a>
+            ${tr('login_agreement_middle', 'és az')}
+            <a href="${ut('html/jogi/privacy.html')}" target="_blank" rel="noopener" class="link-akcent">${tr('the_privacy_link', 'Adatvédelmi tájékoztatót')}</a>${tr('login_agreement_suffix', ', és kijelented, hogy elmúltál 18 éves.')}
+          </p>
         </div>
 
-        <div class="elvalaszto-szoveg">${tr('or_create_new', 'vagy hozz létre egy újat:')}</div>
+        <!-- 2. lépés: csoport (ha van session, de nincs csoport) -->
+        <div id="auth-step-group" hidden>
+          <p id="auth-user-line" class="auth-user-line"></p>
 
-        <div id="create-group-section">
-          <div class="floating-group mb-8">
-            <input type="text" id="new-group-name-input" class="floating-input" placeholder=" " maxlength="40" autocomplete="off" />
-            <label class="floating-label">${tr('new_group_name', 'Új csoport neve (pl. "Buli Csapat")')}</label>
+          <label class="sm-label" for="auth-group-code-input">${tr('join_group_title', 'Csatlakozás egy csoporthoz')}</label>
+          <div class="beall-doboz beall-mezo-sor">
+            <input type="text" id="auth-group-code-input" class="beall-input beall-kod" placeholder="${tr('group_code_placeholder', 'Csoportkód')}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="auth-kod-sugo" />
           </div>
-          <button id="create-group-btn" class="gomb-uj-ital gomb-siker">${tr('create_group_btn', 'Új csoport létrehozása')}</button>
-        </div>
-      </div>
+          <p id="auth-kod-sugo" class="szoveg-kicsi beall-leiras">${tr('join_group_hint', 'Kérd el valakitől a csoportból. Nála a Profil → Csoport adatok alatt van.')}</p>
+          <button id="auth-submit-btn" type="button" class="auth-gomb auth-gomb-fo">${tr('join_btn', 'Csatlakozás')}</button>
 
-      <div id="auth-status" class="status-blokk"></div>
+          <p class="auth-vagy"><span>${tr('or', 'vagy')}</span></p>
+
+          <label class="sm-label" for="new-group-name-input">${tr('new_group_title', 'Új csoport')}</label>
+          <div class="beall-doboz beall-mezo-sor">
+            <input type="text" id="new-group-name-input" class="beall-input" placeholder="${tr('group_name_placeholder', 'Csoport neve, pl. Buli Csapat')}" maxlength="40" autocomplete="off" aria-describedby="auth-uj-sugo" />
+          </div>
+          <p id="auth-uj-sugo" class="szoveg-kicsi beall-leiras">${tr('new_group_hint', 'Te leszel a csoport adminja. Utána kapsz egy kódot, amivel a többiek csatlakozhatnak.')}</p>
+          <button id="create-group-btn" type="button" class="auth-gomb">${tr('create_btn', 'Csoport létrehozása')}</button>
+        </div>
+
+        <!-- 3. lépés: kész az új csoport, a kód megosztása -->
+        <div id="auth-step-kesz" class="auth-kesz" hidden>
+          <span class="auth-kesz-ikon" aria-hidden="true">${IKON.pipa}</span>
+          <p class="auth-kesz-cim">${tr('group_ready_title', 'Kész a csoport')}</p>
+          <p class="szoveg-kicsi beall-leiras">${tr('group_ready_text', 'Ezzel a kóddal tudnak csatlakozni a többiek. Később a Csoport adatoknál is megtalálod.')}</p>
+          <p id="auth-kesz-kod" class="auth-kesz-kod"></p>
+          <div class="auth-gombsor">
+            <button id="auth-kod-masol-btn" type="button" class="auth-gomb">${tr('copy_code', 'Kód másolása')}</button>
+            <button id="auth-tovabb-btn" type="button" class="auth-gomb auth-gomb-fo">${tr('continue', 'Tovább')}</button>
+          </div>
+        </div>
+
+        <p id="auth-status" class="auth-allapot" role="status" aria-live="polite"></p>
+      </div>
     </div>
   </div>
 `;
