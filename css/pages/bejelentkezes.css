@@ -84,9 +84,9 @@
     position: absolute;
     top: 50%;
     z-index: 5;
-    width: 44px;
-    height: 44px;
-    margin-top: -22px;
+    width: 34px;
+    height: 34px;
+    margin-top: -17px;
     padding: 0;
     display: flex;
     align-items: center;
@@ -112,7 +112,24 @@
     display: none;
 }
 
-.nyil:hover,
+.nyil svg {
+    width: 18px;
+    height: 18px;
+}
+
+/* Telefonon a :hover koppintás után "beragad", ezért csak egeres eszközön színezünk;
+   érintésnél csak a lenyomás pillanatában sötétedik */
+@media (hover: hover) {
+    .nyil:hover {
+        background: var(--accent-color);
+        color: var(--on-accent);
+    }
+}
+
+.nyil:active {
+    background: rgba(0, 0, 0, 0.75);
+}
+
 .nyil:focus-visible {
     background: var(--accent-color);
     color: var(--on-accent);
