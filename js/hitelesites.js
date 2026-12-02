@@ -143,10 +143,34 @@ async function kapcsolokBetoltese() {
   return Object.fromEntries((data || []).map(k => [k.kulcs, k.ertek]));
 }
 
+// Offline indítás: ha a belépési token lejárt (kb. 1 óra után), a getSession megpróbálja megújítani,
+// ami hálózat nélkül nem sikerül, és session nélkül tér vissza. Ez NEM kijelentkezés: a Supabase a tárolt
+// sessiont ilyenkor meghagyja, mi pedig a felhasználójával és a pillanatképpel dolgozunk tovább, a helyi
+// adatokat nem töröljük. Ha visszajön a net, a refresh() megújítja a tokent (lásd 'online' figyelő lent).
+function halozatiHiba(err) {
+  return navigator.onLine === false || err?.name === 'AuthRetryableFetchError' || err?.status === 0;
+}
+
+function taroltSession() {
+  try {
+    const s = JSON.parse(localStorage.getItem(client.auth.storageKey) || 'null');
+    return s?.user?.id ? s : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function refresh() {
   const { data, error: sessionErr } = await client.auth.getSession();
   if (sessionErr) console.error('Session hiba:', sessionErr);
   const session = data?.session;
+
+  if (!session?.user && halozatiHiba(sessionErr) && taroltSession()) {
+    // Nincs net: az eddigi (pillanatképből betöltött) állapot marad, semmit nem törlünk
+    state.allapotHiba = true;
+    emit();
+    return state;
+  }
 
   if (!session?.user) {
     Object.assign(state, blank());
@@ -281,11 +305,14 @@ export async function deleteMyAccount() {
 // Pillanatkép nélkül (első belépés) és függőben lévő ToS-elfogadásnál teljes frissítés.
 async function indit() {
   jeloles('auth-start');
-  const { data } = await client.auth.getSession();
-  const user = data?.session?.user;
+  const { data, error } = await client.auth.getSession();
+  // Offline, lejárt tokennel a getSession üres: a tárolt session felhasználójával indulunk (lásd halozatiHiba)
+  const tarolt = !data?.session && halozatiHiba(error) ? taroltSession() : null;
+  const session = data?.session || tarolt;
+  const user = session?.user;
   const kor = user && !localStorage.getItem('goats_tos_pending') ? loadSnapshot(user.id) : null;
   if (kor !== null) {
-    state.session = data.session;
+    state.session = session;
     state.user = user;
     jeloles('auth-pillanatkep');
     hatterFrissites(kor < SNAPSHOT_FRISS_MS);
@@ -314,6 +341,11 @@ async function hatterFrissites(csakKapcsolok) {
     console.error('Háttérfrissítési hiba:', err);
   }
 }
+
+// Ha offline indult az app, a net visszatérésekor frissítünk (token megújítása, friss csoportállapot)
+window.addEventListener('online', () => {
+  if (state.user) refresh().catch(err => console.error('Frissítési hiba:', err));
+});
 
 export const ready = indit().catch(err => {
   console.error('Auth init hiba:', err);
