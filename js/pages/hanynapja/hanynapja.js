@@ -29,7 +29,7 @@ async function betoltes() {
     if (!group) {
         document.getElementById('hn-uj')?.setAttribute('hidden', '');
         document.getElementById('hn-uj-nyito')?.setAttribute('hidden', '');
-        uzenet(sajatDoboz, tr('err_join_group_first', 'Előbb csatlakozz egy csoporthoz!'));
+        uzenet(sajatDoboz, tr('err_join_group_first', 'Előbb lépj be egy csoportba.'));
         return;
     }
 
@@ -86,7 +86,7 @@ async function felvetel(e) {
             if (error) {
                 allapot(error.code === '23505'
                     ? tr('hn_err_suggested', 'Ezt már valaki javasolta, jóváhagyás után választhatod.')
-                    : tr('err_saving', 'Hiba történt a mentéskor!'), true);
+                    : tr('err_saving', 'Nem sikerült menteni. Próbáld újra.'), true);
                 return;
             }
 
@@ -106,7 +106,7 @@ async function felvetel(e) {
     if (hiba) {
         allapot(hiba.code === '23505'
             ? tr('hn_err_exists', 'Már van ilyen számlálód.')
-            : tr('err_saving', 'Hiba történt a mentéskor!'), true);
+            : tr('err_saving', 'Nem sikerült menteni. Próbáld újra.'), true);
         return;
     }
     e.target.reset();
@@ -117,7 +117,7 @@ async function felvetel(e) {
     // jóváhagyásra küldött javaslatnál nyitva marad, hogy látszódjon az üzenet
     if (sablon.jovahagyva) ujModalZar();
     allapot(!sablon.jovahagyva
-        ? tr('hn_suggestion_sent', 'Elküldve jóváhagyásra. A számlálód már megy!')
+        ? tr('hn_suggestion_sent', 'Elküldve jóváhagyásra. A számlálód közben már megy.')
         : '');
     await betoltes();
 }
@@ -144,7 +144,7 @@ async function ujrakezdes(h, datum) {
     const gombSzoveg = h.soha ? tr('hn_did_now', 'Most csináltam') : tr('hn_btn_restart', 'Újrakezdés');
     if (!await goatsAblak.megerosites(kerdes, { gomb: gombSzoveg })) return;
     if (!await szamlaloUjrakezdese(h.id, datum, Math.max(h.rekord, napok))) {
-        allapot(tr('err_saving', 'Hiba történt a mentéskor!'), true);
+        allapot(tr('err_saving', 'Nem sikerült menteni. Próbáld újra.'), true);
         return;
     }
     allapot('');
@@ -154,7 +154,7 @@ async function ujrakezdes(h, datum) {
 async function torles(h) {
     if (!await goatsAblak.megerosites(tr('hn_confirm_delete', 'Biztosan törlöd a(z) „{name}” számlálót?', { name: szamlaloNev(h, sablonok) }), { gomb: tr('delete', 'Törlés'), veszely: true })) return;
     if (!await szamlaloTorlese(h.id)) {
-        allapot(tr('err_deleting', 'Hiba történt a törlés során!'), true);
+        allapot(tr('err_deleting', 'Nem sikerült törölni. Próbáld újra.'), true);
         return;
     }
     await betoltes();

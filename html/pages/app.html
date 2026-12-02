@@ -47,7 +47,7 @@
             <a href="kepek.html" id="osszesKepLink" class="galeria-osszes-link" hidden data-i18n="all_picture">Összes kép</a>
             <!-- asztali nézetben az aktuális kép elmosott, kinagyított változata a képsáv háttere (a galeria.js tölti) -->
             <img id="kepek-hatterkep" class="kepek-hatterkep" alt="" aria-hidden="true" decoding="async">
-            <i class="fa-solid fa-caret-left nyil" data-katt="elozoKep"></i>
+            <button type="button" class="nyil nyil-bal" data-katt="elozoKep" aria-label="Előző kép" data-i18n-attr="aria-label:prev_picture"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button>
 
             <img id="kepBal" class="galeria-kep hatrebb" alt="Előző kép" width="120" height="120" loading="lazy"
                 decoding="async">
@@ -56,9 +56,9 @@
             <img id="kepJobb" class="galeria-kep hatrebb" alt="Következő kép" width="120" height="120" loading="lazy"
                 decoding="async">
 
-            <i class="fa-solid fa-caret-right nyil" data-katt="kovetkezoKep"></i>
+            <button type="button" class="nyil nyil-jobb" data-katt="kovetkezoKep" aria-label="Következő kép" data-i18n-attr="aria-label:next_picture"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></button>
 
-            <div id="galeria-placeholder" class="galeria-ures" hidden></div>
+            <div id="galeria-placeholder" class="galeria-ures ures-allapot beagyazott" hidden></div>
         </div>
 
         <section id="fo-hn" class="fo-hn" aria-labelledby="fo-hn-cim" hidden>
@@ -69,73 +69,17 @@
             <div id="fo-hn-lista" class="fo-hn-lista"></div>
         </section>
 
-        <div class="naptar-kontener">
-            <!-- telefonon a naptár összecsukható sáv; asztalin rejtett, ott mindig látszik a hónap -->
-            <button type="button" id="naptar-nyito" class="naptar-nyito" aria-expanded="false"
-                aria-controls="naptar-tartalom">
-                <i class="fa-solid fa-calendar-days" aria-hidden="true"></i>
-                <span data-i18n="calendar">Naptár</span>
-                <i class="fa-solid fa-chevron-right naptar-nyito-nyil" aria-hidden="true"></i>
-            </button>
-
-            <div id="naptar-tartalom" class="naptar-tartalom">
-                <!-- cím (telefonon a nyitó sáv a cím) + Lista/Hónap váltó; a választást a böngésző megjegyzi -->
-                <div class="naptar-nezet-sor">
-                    <h2 class="naptar-cim" data-i18n="calendar">Naptár</h2>
-                    <div class="naptar-nezetvalto" role="group" aria-label="Nézet" data-i18n-attr="aria-label:calendar_view">
-                        <button type="button" data-nezet="lista" aria-pressed="false" data-i18n="view_list">Lista</button>
-                        <button type="button" data-nezet="honap" aria-pressed="true" data-i18n="view_month">Hónap</button>
-                    </div>
-                </div>
-
-                <!-- A két nézet egymáson: a doboz magasságát mindig a Hónap nézet adja (Lista nézetben
-                     láthatatlanul is helyet foglal), a Lista azon belül görög, így váltáskor nem ugrál az oldal -->
-                <div class="naptar-nezetek">
-                <!-- Hónap nézet: a napok rácsa, alatta a kiválasztott nap eseményei -->
-                <div id="naptar-honap-nezet" class="naptar-honap-nezet">
-                    <div class="naptar-fejlec">
-                        <h3 id="naptar-honap-nev"></h3>
-                        <button type="button" id="naptar-ma-btn" class="naptar-ma" data-i18n="today">Ma</button>
-                        <button type="button" id="elozo-honap-btn" class="naptar-lapozo" aria-label="Előző hónap"
-                            data-i18n-attr="aria-label:prev_month"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
-                        <button type="button" id="kovetkezo-honap-btn" class="naptar-lapozo" aria-label="Következő hónap"
-                            data-i18n-attr="aria-label:next_month"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
-                    </div>
-
-                    <div class="naptar-napok-fejlec">
-                        <span data-i18n="monday">H</span><span data-i18n="tuesday">K</span><span
-                            data-i18n="wednesday">Sze</span><span data-i18n="thursday">Cs</span><span
-                            data-i18n="friday">P</span><span data-i18n="saturday">Szo</span><span data-i18n="sunday">V</span>
-                    </div>
-
-                    <div id="naptar-rács" class="naptar-racs"></div>
-
-                    <section class="naptar-nap-reszletek" aria-labelledby="naptar-nap-cim">
-                        <h4 id="naptar-nap-cim" class="naptar-nap-cim"></h4>
-                        <div id="naptar-nap-lista" class="naptar-esemeny-lista"></div>
-                        <button type="button" id="naptar-nap-uj" class="naptar-uj-gomb" data-i18n="add_event_this_day">+ Esemény erre a napra</button>
-                    </section>
-                </div>
-
-                <!-- Lista nézet: a mai és a későbbi események hónaponként -->
-                <div id="naptar-lista-nezet" class="naptar-lista-nezet" hidden>
-                    <div id="naptar-lista" class="naptar-lista"></div>
-                    <button type="button" id="naptar-lista-uj" class="naptar-uj-gomb" data-i18n="new_event_btn">+ Új esemény</button>
-                </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Közelgő események (telefonon a naptár előtt, asztalin mellette; a naptar.js tölti a naptár eseményeiből).
-             Telefonon, ha a naptár nyitva van, keskeny vízszintes sávvá szűkül. -->
+        <!-- Közelgő események: a mai és a későbbi események időrendben (a js/pages/app/naptar.js tölti) -->
         <section class="kozelgo" aria-labelledby="kozelgo-cim">
-            <h2 id="kozelgo-cim" data-i18n="upcoming_events">Közelgő események</h2>
+            <div class="kozelgo-fejlec">
+                <h2 id="kozelgo-cim" data-i18n="upcoming_events">Közelgő események</h2>
+                <button type="button" id="kozelgo-uj-gomb" class="kozelgo-gomb" aria-label="Új esemény" data-i18n-attr="aria-label:new_event"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span data-i18n="new_short">Új</span></button>
+            </div>
             <div id="kozelgo-lista" class="kozelgo-lista"></div>
-            <p id="kozelgo-ures" class="kozelgo-ures" data-i18n="no_upcoming_events">Még nincs tervezett program. Vegyetek fel egyet!</p>
-            <button type="button" id="kozelgo-uj-gomb" class="kozelgo-gomb" data-i18n="new_event_btn">+ Új esemény</button>
+            <p id="kozelgo-ures" class="kozelgo-ures" data-i18n="no_upcoming_events">Még nincs tervezett program. Vegyetek fel egyet.</p>
         </section>
 
-        <!-- Új esemény (a naptár és a Közelgő események "+ Új esemény" gombjára nyílik).
+        <!-- Új esemény (a Közelgő események "+ Új" gombjára nyílik).
              A közös ablak (css/elemek/ablak.css): telefonon teljes képernyő, gépen középső kártya. -->
         <div id="esemeny-modal" class="ablak-hatter" hidden>
             <div class="ablak" role="dialog" aria-modal="true" aria-labelledby="esemeny-modal-cim">

@@ -411,11 +411,11 @@ export async function mentUjItal() {
     const szazalek = document.getElementById('uj-ital-szazalek').value.trim();
 
     if (!nev) {
-        goatsAblak.toast(tr('err_drink_name', 'Kérlek add meg az ital nevét!'), 'hiba');
+        goatsAblak.toast(tr('err_drink_name', 'Add meg az ital nevét.'), 'hiba');
         return;
     }
     if (!fo) {
-        goatsAblak.toast(tr('err_choose_category', 'Válassz kategóriát!'), 'hiba');
+        goatsAblak.toast(tr('err_choose_category', 'Válassz kategóriát.'), 'hiba');
         return;
     }
 

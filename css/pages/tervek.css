@@ -22,14 +22,6 @@
     display: none;
 }
 
-.tervek-ures {
-    margin: 0;
-    padding: 28px 20px;
-    border-radius: 16px;
-    border: 1px dashed var(--border-color);
-    text-align: center;
-}
-
 /* egy terv: pipa · szöveg (+ ki vette fel) · törlés */
 .terv-item {
     display: flex;

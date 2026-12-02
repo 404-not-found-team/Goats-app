@@ -5,6 +5,7 @@
 // legalul a gombok. Amit csak te viszel: "Ezt csak te viszed". Amit a csoport visz, de te nem:
 // a lap alján, külön rangsor-kártyaként.
 import { UJ_JAVASLAT, sablonNev, szamlaloNev, maiDatum, napokOta, kulcs } from './hanynapja-seged.js';
+import { uresAllapot } from '../../segedek/ures-allapot.js';
 
 // Statikus (megbízható) korona ikon a „Soha" jelzéshez
 const KORONA = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 7l3.6 2.4L12 3l5.4 6.4L21 7l-1.6 11H4.6L3 7z"></path></svg>';
@@ -305,10 +306,14 @@ export function egyesitettKirajzolasa(doboz, osszes, sajatId, sablonok, members,
         sajatKartyak.forEach(({ enyem, group }) =>
             elemek.push(egyesitettKartya(enyem, group, sablonok, sajatId, nev, muveletek)));
     } else {
-        const p = document.createElement('p');
-        p.className = 'hn-ures';
-        p.textContent = tr('hn_none_yet', 'Még nincs számlálód. Vegyél fel egyet fent!');
-        elemek.push(p);
+        // nincs saját számláló: közös üres állapot, a gombja a fejléc "+" gombjával azonos ablakot nyitja
+        elemek.push(uresAllapot({
+            ikon: 'ora',
+            cim: tr('hn_empty_title', 'Még nincs számlálód'),
+            szoveg: tr('hn_empty_text', 'Számold, mióta nem volt valami: sörözés, energiaital, edzés. Később a többiekkel is összevetheted.'),
+            gomb: tr('hn_add_counter', 'Számláló hozzáadása'),
+            katt: () => document.getElementById('hn-uj-nyito')?.click(),
+        }));
     }
     if (csoportCsak.length) {
         const cimke = document.createElement('p');

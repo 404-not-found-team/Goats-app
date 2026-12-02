@@ -251,7 +251,10 @@ function tagAvatar(member, index) {
     avatar.className = 'tag-avatar';
     if (index !== -1) avatar.classList.add(szinOsztaly(getMemberColor(index)));
     avatar.setAttribute('aria-hidden', 'true');
-    avatar.textContent = (member?.display_name || '?').trim().slice(0, 2);
+    // monogram: az első két szó kezdőbetűje ("Kiss Ákos" → "KÁ"), egy szónál az első betű
+    // (a régi "első két karakter" a "404 not found"-ból "40"-et csinált)
+    const szavak = (member?.display_name || '?').trim().split(/\s+/).filter(Boolean);
+    avatar.textContent = szavak.slice(0, 2).map(sz => [...sz][0]).join('').toUpperCase() || '?';
     return avatar;
 }
 
@@ -576,7 +579,7 @@ async function deleteTartozas(id) {
         { gomb: tr('delete', 'Törlés'), veszely: true });
     if (!biztos) return;
     if (!await tartozasTorlese(id, aktualisGroupCode())) {
-        goatsAblak.toast(tr('err_deleting', 'Hiba történt a törlés során!'), 'hiba');
+        goatsAblak.toast(tr('err_deleting', 'Nem sikerült törölni. Próbáld újra.'), 'hiba');
         return;
     }
 
@@ -737,7 +740,7 @@ function tartozasHiba(error) {
     if (/foreign key|violates/i.test(uzenet)) {
         return tr('err_member_not_in_group', 'A kiválasztott tag nem tagja ennek a csoportnak.');
     }
-    return tr('err_saving', 'Hiba történt a mentéskor!');
+    return tr('err_saving', 'Nem sikerült menteni. Próbáld újra.');
 }
 
 // ---------- Új tartozás ablak (a fejléc "Új tartozás" gombjára nyílik) ----------
@@ -793,13 +796,13 @@ async function addTartozas() {
     const osszeg = osszegErtek();
 
     if (!miert || !osszeg || !kinek || resztvevok.length === 0) {
-        goatsAblak.toast(tr('err_fill_all_debt', 'Kérlek töltsd ki az összes mezőt és válassz ki legalább egy résztvevőt!'), 'hiba');
+        goatsAblak.toast(tr('err_fill_all_debt', 'Tölts ki minden mezőt, és válassz legalább egy résztvevőt.'), 'hiba');
         return;
     }
 
     const felvevoId = window.goatsAuth?.getState()?.user?.id;
     if (!felvevoId) {
-        goatsAblak.toast(tr('err_login_for_debt', 'A tartozás felvételéhez be kell jelentkezned!'), 'hiba');
+        goatsAblak.toast(tr('err_login_for_debt', 'Tartozás felvételéhez jelentkezz be.'), 'hiba');
         return;
     }
 

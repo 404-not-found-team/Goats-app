@@ -159,7 +159,7 @@ function rajzol() {
         moreLi.className = 'mobile-more-btn';
         moreLi.innerHTML = `
             <a href="#">
-                <span class="rovid-szoveg">☰</span>
+                <span class="rovid-szoveg"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span>
                 <span class="teljes-szoveg">${tr('more', 'Több')}</span>
             </a>
         `;
@@ -263,4 +263,4 @@ let lapozasFolyamatban = false;
 window.addEventListener('pageswap', (e) => {
     if (!lapozasFolyamatban) e.viewTransition?.skipTransition();
     lapozasFolyamatban = false;
-});
+});

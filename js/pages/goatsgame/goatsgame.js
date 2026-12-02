@@ -126,7 +126,7 @@ async function mentUjJatek() {
     const szin = SZIN_MINTA.test(szinInput.value) ? szinInput.value.toLowerCase() : ALAP_SZIN;
 
     if (!jatekNev) {
-        goatsAblak.toast(tr('err_game_name', 'Kérlek add meg a játék nevét!'), 'hiba');
+        goatsAblak.toast(tr('err_game_name', 'Add meg a játék nevét.'), 'hiba');
         return;
     }
 
@@ -150,7 +150,7 @@ async function mentUjJatek() {
 
 async function ujMeccsHozzaadasa(jatek, gombElem) {
     if (jatekosok.length === 0) {
-        goatsAblak.toast(tr('err_no_players', 'Nincsenek betöltve játékosok!'), 'hiba');
+        goatsAblak.toast(tr('err_no_players', 'Nem sikerült betölteni a játékosokat.'), 'hiba');
         return;
     }
 

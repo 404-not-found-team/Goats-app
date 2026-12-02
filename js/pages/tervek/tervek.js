@@ -36,7 +36,7 @@ async function add() {
 // Terv törlése Supabase-ből
 async function deleteTerv(id) {
     if (!await tervTorlese(id, aktualisGroupCode())) {
-        goatsAblak.toast(tr('err_deleting', 'Hiba történt a törlés során!'), 'hiba');
+        goatsAblak.toast(tr('err_deleting', 'Nem sikerült törölni. Próbáld újra.'), 'hiba');
         return;
     }
     loadTervek();

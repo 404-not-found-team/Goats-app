@@ -58,17 +58,17 @@ export function initAuthModal() {
   // ---- 2. Csatlakozás meglévő csoporthoz ----
   async function doJoin() {
     const code = (el.codeInput?.value || '').trim();
-    if (!code) return setStatus(tr('enter_group_code', 'Írd be a csoportkódot!'), 'error');
+    if (!code) return setStatus(tr('enter_group_code', 'Írd be a csoportkódot.'), 'error');
     if (!funkcioEngedelyezett('funkcio_csoportcsatlakozas')) return setStatus(TILTVA_SZOVEG, 'error');
 
     setBusy(el.joinBtn, true);
     setStatus(tr('joining', 'Csatlakozás...'), 'info');
     try {
       await joinGroup(code);
-      setStatus(tr('joined_ok', 'Sikeresen csatlakoztál!'), 'ok');
+      setStatus(tr('joined_ok', 'Csatlakoztál a csoporthoz.'), 'ok');
       setTimeout(() => location.reload(), 600);
     } catch (err) {
-      setStatus(err.message || tr('err_invalid_code', 'Érvénytelen csoportkód!'), 'error');
+      setStatus(err.message || tr('err_invalid_code', 'Érvénytelen csoportkód.'), 'error');
       setBusy(el.joinBtn, false);
       funkcioGombTiltas(el.joinBtn, 'funkcio_csoportcsatlakozas');
     }
@@ -80,7 +80,7 @@ export function initAuthModal() {
   async function doCreate() {
     const name = (el.nameInput?.value || '').trim();
     if (name.length < 2 || name.length > 40) {
-      return setStatus(tr('err_group_name_2_40', 'A csoport neve 2–40 karakter legyen!'), 'error');
+      return setStatus(tr('err_group_name_2_40', 'A csoport neve 2–40 karakter lehet.'), 'error');
     }
     if (!funkcioEngedelyezett('funkcio_uj_csoport')) return setStatus(TILTVA_SZOVEG, 'error');
 
@@ -89,14 +89,14 @@ export function initAuthModal() {
     try {
       const data = await createGroup(name);
       try { await navigator.clipboard?.writeText(data.join_code); } catch { /* nem kritikus */ }
-      setStatus(tr('group_created', 'Csoport létrehozva! Csoportkódod: {code} (a vágólapra másoltuk, később a Csoport adatoknál is megtalálod)', { code: data.join_code }), 'ok');
+      setStatus(tr('group_created', 'Csoport létrehozva. A csoportkód: {code} (a vágólapra másoltuk, később a Csoport adatoknál is megtalálod)', { code: data.join_code }), 'ok');
       setTimeout(() => location.reload(), 3500);
     } catch (err) {
-      setStatus(err.message || tr('err_group_create', 'Hiba a csoport létrehozásakor!'), 'error');
+      setStatus(err.message || tr('err_group_create', 'Nem sikerült létrehozni a csoportot. Próbáld újra.'), 'error');
       setBusy(el.createBtn, false);
       funkcioGombTiltas(el.createBtn, 'funkcio_uj_csoport');
     }
   }
   el.createBtn?.addEventListener('click', doCreate);
   el.nameInput?.addEventListener('keydown', (e) => { if (e.key === 'Enter') doCreate(); });
-}
+}

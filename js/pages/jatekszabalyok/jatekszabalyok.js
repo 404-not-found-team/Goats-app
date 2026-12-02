@@ -603,7 +603,7 @@ async function jatekMentese() {
             csoportNev: sajatGroup.group_name,
         });
         if (error) {
-            allapot.textContent = tr('err_saving', 'Hiba történt a mentéskor!');
+            allapot.textContent = tr('err_saving', 'Nem sikerült menteni. Próbáld újra.');
             return;
         }
 
@@ -615,7 +615,7 @@ async function jatekMentese() {
         else ugras(`jatek=${encodeURIComponent(jatekId)}`, true);
     } catch (err) {
         console.error('Hiba a játék mentése után:', err);
-        allapot.textContent = tr('err_saving', 'Hiba történt a mentéskor!');
+        allapot.textContent = tr('err_saving', 'Nem sikerült menteni. Próbáld újra.');
     } finally {
         mentesFolyamatban = false;
     }
@@ -627,7 +627,7 @@ async function jatekTorlese() {
     if (!await goatsAblak.megerosites(tr('confirm_delete_game_x', 'Biztosan törlöd a "{name}" játékot? Ez nem vonható vissza.', { name: jatek.cim }), { gomb: tr('delete', 'Törlés'), veszely: true })) return;
 
     if (!await adat.jatekTorlese(jatek.id)) {
-        goatsAblak.toast(tr('err_deleting', 'Hiba történt a törlés során!'), 'hiba');
+        goatsAblak.toast(tr('err_deleting', 'Nem sikerült törölni. Próbáld újra.'), 'hiba');
         return;
     }
 

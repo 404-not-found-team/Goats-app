@@ -56,21 +56,28 @@ async function betoltKepek() {
     }
 }
 
+// Üres galéria: a közös üres állapot (css/base/segedosztalyok.css, .ures-allapot) a képsáv kártyáján belül;
+// a gomb a Képek oldalra visz, ahol fel lehet tölteni
 function uresAllapot(lathato) {
     const placeholder = document.getElementById('galeria-placeholder');
     if (!placeholder) return;
     placeholder.hidden = !lathato;
     if (lathato && !placeholder.hasChildNodes()) {
         const ikon = document.createElement('span');
-        ikon.className = 'ures-ikon';
-        ikon.textContent = '🖼️';
+        ikon.className = 'ures-allapot-ikon';
+        // statikus, saját SVG (nem felhasználói adat)
+        ikon.innerHTML = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="8.5" cy="9.5" r="1.5"></circle><path d="M21 16l-5-5-9 9"></path></svg>';
         const cim = document.createElement('p');
-        cim.className = 'ures-cim';
+        cim.className = 'ures-allapot-cim';
         cim.textContent = tr('no_pictures_yet', 'Még nincsenek képek');
-        const leiras = document.createElement('span');
-        leiras.className = 'ures-leiras';
-        leiras.textContent = tr('upload_on_pictures_page', 'Képet a Képek oldalon tölthetsz fel.');
-        placeholder.append(ikon, cim, leiras);
+        const leiras = document.createElement('p');
+        leiras.className = 'ures-allapot-szoveg';
+        leiras.textContent = tr('home_pictures_empty_text', 'A legfrissebb közös fotó itt jelenik meg.');
+        const gomb = document.createElement('a');
+        gomb.className = 'ures-allapot-gomb';
+        gomb.href = 'kepek.html';
+        gomb.textContent = tr('upload_picture', 'Kép feltöltése');
+        placeholder.append(ikon, cim, leiras, gomb);
     }
 }
 

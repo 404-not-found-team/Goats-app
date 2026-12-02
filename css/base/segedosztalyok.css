@@ -64,27 +64,13 @@
     cursor: pointer;
 }
 
-/* Üres állapot (galéria) – rögzített sötét háttéren */
+/* Főoldal: az üres galéria a képsáv kártyáján belül kitölti a helyet (a kinézet a lenti .ures-allapot) */
 .galeria-ures {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
     width: 100%;
-    height: 100%;
     min-height: 200px;
-    color: #a1a1aa;
-    text-align: center;
-    font-family: sans-serif;
-    background: #18181b;
-    border-radius: 16px;
-    border: 1px solid #27272a;
-    box-sizing: border-box;
-    padding: 20px;
+    justify-content: center;
 }
-.ures-ikon { font-size: 32px; margin-bottom: 8px; }
-.ures-cim { margin: 0; font-weight: bold; color: #f4f4f5; font-size: var(--fs-base); }
-.ures-leiras { font-size: var(--fs-xs); margin-top: 4px; color: #a1a1aa; }
+
 /* További segédosztályok a JS-ben korábban inline módon beállított értékek helyett */
 .nyujt-2 { flex: 2; }
 .status-hiba { color: var(--hiba-color); }
@@ -168,4 +154,84 @@
     font-size: 1.2rem;
     line-height: 1;
     cursor: pointer;
+}
+
+/* Közös üres állapot (js/segedek/ures-allapot.js, ill. a Tervek oldal HTML-je): ikon, cím, egy mondat
+   és egy gomb, ami rögtön oda visz, ahol el lehet kezdeni. Önállóan kártya; egy másik kártyán belül
+   (.beagyazott) keret és háttér nélkül, hogy ne legyen doboz a dobozban. */
+.ures-allapot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 28px 20px;
+    border-radius: 16px;
+    border: 1px solid var(--border-color);
+    background: var(--card-bg);
+    text-align: center;
+    box-sizing: border-box;
+}
+
+.ures-allapot[hidden] {
+    display: none;
+}
+
+.ures-allapot.beagyazott {
+    padding: 16px 8px 8px;
+    border: 0;
+    background: transparent;
+}
+
+.ures-allapot-ikon {
+    width: 56px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--accent-color) 16%, transparent);
+    color: var(--accent-text);
+}
+
+.ures-allapot-cim {
+    margin: 4px 0 0;
+    font-size: var(--fs-lg);
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.ures-allapot-szoveg {
+    margin: 0;
+    max-width: 320px;
+    font-size: var(--fs-sm);
+    line-height: 1.45;
+    color: var(--text-secondary);
+}
+
+.ures-allapot-gomb {
+    margin-top: 8px;
+    text-decoration: none;
+    height: 44px;
+    padding: 0 18px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--accent-color);
+    color: var(--on-accent);
+    font: inherit;
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.ures-allapot-gomb:hover {
+    background: var(--accent-hover);
+}
+
+.ures-allapot-gomb:focus-visible {
+    outline: 3px solid var(--accent-text);
+    outline-offset: 2px;
 }

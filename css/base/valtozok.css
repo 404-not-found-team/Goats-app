@@ -9,30 +9,60 @@
     --fs-xxl: 1.75rem;
 }
 
+/* Sötét: majdnem fekete, semleges háttér, kék kiemelőszín. Ugyanaz a felépítés, mint a Grafitnál:
+   tömör kártyák, a kiemelőszín csak gombokon, aktív elemeken és linkeken.
+   Kontraszt a kártyán (#161618): fő szöveg ~15:1, halvány ~7:1, kiemelő ~10:1, gombfelirat ~7:1. */
 :root,
 [data-theme="dark"] {
-    --bg-color: #121212;
-    --bg-gradient: linear-gradient(135deg, #121212 0%, #1a1a24 100%);
-    --card-bg: #1e1e1e;
-    --inner-bg: #242424;
-    --input-bg: #2a2a2a;
-    --border-color: #333333;
-    --text-primary: #e0e0e0;
-    --text-secondary: #a0a0a0;
-    --accent-color: #6366f1;
-    --accent-hover: #4f46e5;
-    --accent-text: #a5b4fc;
-    --on-accent: #000000;
+    --bg-color: #0c0c0d;
+    --bg-gradient: linear-gradient(180deg, #101011 0%, #09090a 100%);
+    --card-bg: #161618;
+    --inner-bg: #1d1d20;
+    --input-bg: #1d1d20;
+    --border-color: #2a2a2e;
+    --text-primary: #ececec;
+    --text-secondary: #a3a3a3;
+    --accent-color: #7aa2f7;
+    --accent-hover: #5b8af0;
+    --accent-text: #a9c1fa;
+    --on-accent: #0b1530;
     --hiba-color: #f87171;
     --ok-color: #34d399;
     color-scheme: dark;
 
-    --install-card-bg: linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(30, 30, 30, 0.95) 100%);
-    --install-card-border: rgba(99, 102, 241, 0.4);
+    --install-card-bg: linear-gradient(135deg, rgba(122, 162, 247, 0.12) 0%, rgba(22, 22, 24, 0.95) 100%);
+    --install-card-border: rgba(122, 162, 247, 0.35);
 
     /* Gomb árnyékok */
-    --install-btn-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
-    --install-btn-shadow-hover: 0 6px 16px rgba(99, 102, 241, 0.5);
+    --install-btn-shadow: 0 4px 12px rgba(122, 162, 247, 0.25);
+    --install-btn-shadow-hover: 0 6px 16px rgba(122, 162, 247, 0.4);
+}
+
+/* Grafit (alap téma): semleges, sötét szürke háttér, a lila csak kiemelőszín (gombok, aktív elemek, linkek).
+   Kontraszt a kártyán (#1c1c20): fő szöveg ~14:1, halvány szöveg ~7:1, kiemelő szöveg ~9:1. */
+[data-theme="graphite"] {
+    --bg-color: #111113;
+    --bg-gradient: linear-gradient(180deg, #151518 0%, #0e0e10 100%);
+    --card-bg: #1c1c20;
+    --inner-bg: #232328;
+    --input-bg: #232328;
+    --border-color: #2e2e35;
+    --text-primary: #ededf0;
+    --text-secondary: #a8a8b0;
+    --accent-color: #a78bfa;
+    --accent-hover: #8b5cf6;
+    --accent-text: #c4b5fd;
+    --on-accent: #1a1033;
+    --hiba-color: #f87171;
+    --ok-color: #34d399;
+    color-scheme: dark;
+
+    --install-card-bg: linear-gradient(135deg, rgba(167, 139, 250, 0.12) 0%, rgba(28, 28, 32, 0.95) 100%);
+    --install-card-border: rgba(167, 139, 250, 0.35);
+
+    /* Gomb árnyékok */
+    --install-btn-shadow: 0 4px 12px rgba(167, 139, 250, 0.25);
+    --install-btn-shadow-hover: 0 6px 16px rgba(167, 139, 250, 0.4);
 }
 
 [data-theme="brown"] {
@@ -111,51 +141,56 @@
     --install-btn-shadow-hover: 0 6px 16px rgba(255, 0, 85, 0.6);
 }
 
+/* Világos: a Grafit világos párja, semleges szürke háttér fehér kártyákkal, lila kiemelőszín.
+   Kontraszt a kártyán (#ffffff): fő szöveg ~18:1, halvány ~6:1, kiemelő ~7:1, gombfelirat ~6:1. */
 [data-theme="light"] {
-    --bg-color: #f4f4f5;
-    --bg-gradient: linear-gradient(135deg, #e4e4e7 0%, #ffffff 100%);
+    --bg-color: #f4f4f6;
+    --bg-gradient: linear-gradient(180deg, #f7f7f9 0%, #efeff2 100%);
     --card-bg: #ffffff;
-    --inner-bg: #f0f0f2;
-    --input-bg: #ffffff;
-    --border-color: #e4e4e7;
+    --inner-bg: #f1f1f4;
+    --input-bg: #f1f1f4;
+    --border-color: #e2e2e8;
     --text-primary: #18181b;
-    --text-secondary: #71717a;
-    --accent-color: #4f46e5;
-    --accent-hover: #4338ca;
-    --accent-text: #4f46e5;
+    --text-secondary: #5f5f6b;
+    --accent-color: #7c3aed;
+    --accent-hover: #6d28d9;
+    --accent-text: #6d28d9;
     --on-accent: #ffffff;
     --hiba-color: #b91c1c;
     --ok-color: #047857;
     color-scheme: light;
 
-    --install-card-bg: linear-gradient(135deg, rgba(79, 70, 229, 0.08) 0%, rgba(255, 255, 255, 0.95) 100%);
-    --install-card-border: rgba(79, 70, 229, 0.3);
+    --install-card-bg: linear-gradient(135deg, rgba(124, 58, 237, 0.07) 0%, rgba(255, 255, 255, 0.95) 100%);
+    --install-card-border: rgba(124, 58, 237, 0.25);
 
     /* Gomb árnyékok */
-    --install-btn-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
-    --install-btn-shadow-hover: 0 6px 16px rgba(79, 70, 229, 0.45);
+    --install-btn-shadow: 0 4px 12px rgba(124, 58, 237, 0.2);
+    --install-btn-shadow-hover: 0 6px 16px rgba(124, 58, 237, 0.32);
 }
 
+/* Naplemente: tömör éjkék kártyák, narancs kiemelőszín sötét gombfelirattal.
+   Kontraszt a kártyán (#1b2138): fő szöveg ~13:1, halvány ~7:1, kiemelő ~9:1, gombfelirat ~7:1. */
 [data-theme="sunset"] {
-    --bg-color: #141a30;
-    --bg-gradient: linear-gradient(135deg, #1b2340 0%, #0f1324 100%);
-    --card-bg: rgba(33, 42, 68, 0.85);
-    --inner-bg: #121729;
-    --input-bg: #121729;
-    --border-color: #38466b;
+    --bg-color: #12162a;
+    --bg-gradient: linear-gradient(180deg, #161b31 0%, #0f1224 100%);
+    --card-bg: #1b2138;
+    --inner-bg: #222943;
+    --input-bg: #222943;
+    --border-color: #2e3654;
     --text-primary: #eee6db;
-    --text-secondary: #94a2c4;
-    --accent-color: #c8683b;
-    --accent-hover: #ad5630;
-    --accent-text: #e8a56e;
-    --on-accent: #ffffff;
+    --text-secondary: #a3aecb;
+    --accent-color: #e0875a;
+    --accent-hover: #c8683b;
+    --accent-text: #f0b48a;
+    --on-accent: #2a1206;
     --hiba-color: #f87171;
     --ok-color: #34d399;
     color-scheme: dark;
 
-    --install-card-bg: linear-gradient(135deg, rgba(200, 104, 59, 0.18) 0%, rgba(20, 26, 48, 0.95) 100%);
-    --install-card-border: rgba(200, 104, 59, 0.4);
+    --install-card-bg: linear-gradient(135deg, rgba(224, 135, 90, 0.12) 0%, rgba(27, 33, 56, 0.95) 100%);
+    --install-card-border: rgba(224, 135, 90, 0.35);
 
-    --install-btn-shadow: 0 4px 12px rgba(200, 104, 59, 0.35);
-    --install-btn-shadow-hover: 0 6px 16px rgba(200, 104, 59, 0.5);
+    /* Gomb árnyékok */
+    --install-btn-shadow: 0 4px 12px rgba(224, 135, 90, 0.25);
+    --install-btn-shadow-hover: 0 6px 16px rgba(224, 135, 90, 0.4);
 }

@@ -7,7 +7,7 @@ import { ut } from '../../segedek/utvonal.js';
 import { napokOta, sablonNev } from './hanynapja-seged.js';
 import { sajatSzamlalokLekerese } from './hanynapja-adat.js';
 
-// Egy számláló csempéje: név, nagy szám, "napja"; rákattintva a Hány napja oldalra visz
+// Egy számláló: felül a neve, alatta a nagy szám és mellette kisebben a "nap"; rákattintva a Hány napja oldalra visz
 function csempe(h) {
     const a = document.createElement('a');
     a.className = 'fo-hn-csempe';
@@ -23,9 +23,13 @@ function csempe(h) {
 
     const egyseg = document.createElement('span');
     egyseg.className = 'fo-hn-egyseg';
-    egyseg.textContent = tr('hn_days_unit', 'napja');
+    egyseg.textContent = tr('hn_days_short', 'nap');
 
-    a.append(nev, szam, egyseg);
+    const ertek = document.createElement('span');
+    ertek.className = 'fo-hn-ertek';
+    ertek.append(szam, egyseg);
+
+    a.append(nev, ertek);
     return a;
 }
 
@@ -40,7 +44,7 @@ function kirajzol(sorok) {
         const ures = document.createElement('a');
         ures.className = 'fo-hn-ures';
         ures.href = ut('html/pages/hanynapja.html');
-        ures.textContent = tr('hn_home_empty', 'Még nincs számlálód. Vegyél fel egyet!');
+        ures.textContent = tr('hn_home_empty', 'Még nincs számlálód. Vegyél fel egyet.');
         lista.replaceChildren(ures);
     }
     szakasz.hidden = false;
@@ -55,4 +59,4 @@ async function indit() {
     await betolt('fooldal_hanynapja', () => sajatSzamlalokLekerese(group.id, user.id), kirajzol);
 }
 
-indit();
+indit();

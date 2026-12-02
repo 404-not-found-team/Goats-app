@@ -1,16 +1,17 @@
 // Témaválasztó a beállításokban: minden téma egy kártya, ami a saját színeivel mutatja a témát
 // (a kártya data-theme attribútumot kap, a színeket a css/base/valtozok.css adja; css/elemek/valaszto-kartyak.css).
-// A téma helyben (localStorage: goats_theme) tárolódik; az alapértelmezett a js/segedek/tema.js-ben van.
+// A téma helyben (localStorage: goats_theme) tárolódik; az alapértelmezett (grafit) a js/segedek/tema.js-ben is szerepel.
 
-const ALAP_TEMA = 'deep-purple';
+const ALAP_TEMA = 'graphite';
 
 const temak = () => [
-  { id: 'deep-purple', name: tr('theme_purple', 'Mélylila') },
+  { id: 'graphite', name: tr('theme_graphite', 'Grafit') },
   { id: 'sunset', name: tr('theme_sunset', 'Naplemente') },
   { id: 'dark', name: tr('theme_dark', 'Sötét') },
   { id: 'light', name: tr('theme_light', 'Világos') },
-  { id: 'brown', name: tr('theme_brown', 'Barna') },
-  { id: 'neon', name: tr('theme_neon', 'Neon') },
+  //{ id: 'deep-purple', name: tr('theme_purple', 'Mélylila') },
+  //{ id: 'brown', name: tr('theme_brown', 'Barna') },
+  //{ id: 'neon', name: tr('theme_neon', 'Neon') },
 ];
 
 function aktualisTema() {

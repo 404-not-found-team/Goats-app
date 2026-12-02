@@ -56,6 +56,12 @@
     background: var(--kep-logo) center / contain no-repeat;
 }
 
+/* A ranglista kis csempéin nincs logó (20–50 italon ugyanaz a pötty csak zaj lenne);
+   az adatlap nagy képén és az új ital előnézetében megmarad */
+.ital-kartya .reteg-logo {
+    display: none;
+}
+
 @media (max-width: 768px) {
     .ital-szinezett {
         height: 90px;

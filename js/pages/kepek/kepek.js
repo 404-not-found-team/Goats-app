@@ -58,7 +58,7 @@ async function torolKep(kep) {
 
     const hiba = await kepTorlese(kep.path);
     if (hiba) {
-        goatsAblak.toast(tr('err_delete_msg', 'Sikertelen törlés! Hiba: {msg}', { msg: hiba.message }), 'hiba');
+        goatsAblak.toast(tr('err_delete_msg', 'Nem sikerült törölni: {msg}', { msg: hiba.message }), 'hiba');
         return;
     }
 
@@ -110,7 +110,7 @@ async function feltoltKepek(event) {
     event.target.value = '';
     if (fajlok.length === 0) return;
     if (!csoport) {
-        goatsAblak.toast(tr('err_join_group_settings', 'Előbb lépj be egy csoportba a beállításoknál!'), 'hiba');
+        goatsAblak.toast(tr('err_join_group_settings', 'Előbb lépj be egy csoportba a Beállításokban.'), 'hiba');
         return;
     }
 
@@ -217,10 +217,13 @@ const $ = (id) => document.getElementById(id);
 await ready;
 funkcioGombTiltas($('kepFeltoltesGomb'), 'funkcio_kepfeltoltes');
 funkcioGombTiltas($('kepFeltoltesGombRovid'), 'funkcio_kepfeltoltes');
+funkcioGombTiltas($('kepFeltoltesGombUres'), 'funkcio_kepfeltoltes');
 betoltKepek(true);
 
 $('kepFeltoltesGomb').addEventListener('click', () => $('kepFeltoltesInput').click());
 $('kepFeltoltesGombRovid').addEventListener('click', () => $('kepFeltoltesInput').click());
+// az üres állapot gombja (ha még nincs kép) ugyanazt csinálja
+$('kepFeltoltesGombUres')?.addEventListener('click', () => $('kepFeltoltesInput').click());
 $('kepFeltoltesInput').addEventListener('change', feltoltKepek);
 $('jelentesUrlap').addEventListener('submit', jelentesKuldes);
 $('jelentesMegse').addEventListener('click', jelentesAblakZarasa);

@@ -2,7 +2,7 @@
   "id": "hu.goatsapp.app",
   "name": "ATG – All-Time Greats",
   "short_name": "ATG",
-  "description": "Közös elszámolások, ranglisták és feladatok egy helyen a haveri társaságnak.",
+  "description": "Baráti társaságoknak: tartozások, ital ranglista, tervek és közös képek egy helyen.",
   "lang": "hu",
   "start_url": "/Goats-app/",
   "scope": "/Goats-app/",
@@ -39,4 +39,4 @@
       "purpose": "maskable"
     }
   ]
-}
+}

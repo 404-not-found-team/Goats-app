@@ -6,15 +6,15 @@
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; script-src 'self'; worker-src 'self' blob:; style-src 'self'; style-src-attr 'none'; img-src 'self' data: blob: https:; font-src 'self'; connect-src 'self' https://bvositlxbeqztnhdembx.supabase.co wss://bvositlxbeqztnhdembx.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self';">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>ATG – közös elszámolás, ranglisták és tervek a baráti társaságnak</title>
-    <meta name="description" content="Az ATG a baráti társaság appja: tartozások, ital ranglista, közös tervek, naptár és képek egy helyen. Telepíthető Androidra, iPhone-ra és gépre.">
+    <title>All-Time Greats – a baráti társaságod appja</title>
+    <meta name="description" content="Baráti társaságoknak: ki kinek tartozik, melyik ital a jobb, mikor megyünk legközelebb, és a közös képek, egy helyen. Androidra és iPhone-ra is telepíthető.">
     <link rel="canonical" href="https://404-not-found-team.github.io/Goats-app/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="ATG">
     <meta property="og:locale" content="hu_HU">
     <meta property="og:url" content="https://404-not-found-team.github.io/Goats-app/">
-    <meta property="og:title" content="ATG – közös elszámolás, ranglisták és tervek a baráti társaságnak">
-    <meta property="og:description" content="Az ATG a baráti társaság appja: tartozások, ital ranglista, közös tervek, naptár és képek egy helyen. Telepíthető Androidra, iPhone-ra és gépre.">
+    <meta property="og:title" content="All-Time Greats – a baráti társaságod appja">
+    <meta property="og:description" content="Baráti társaságoknak: ki kinek tartozik, melyik ital a jobb, mikor megyünk legközelebb, és a közös képek, egy helyen. Androidra és iPhone-ra is telepíthető.">
     <meta property="og:image" content="https://404-not-found-team.github.io/Goats-app/img/og-kep.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -40,16 +40,22 @@
 
 <body>
     <div id="kijelentkezett-nezet" class="index-container">
-        <header class="hero-section">
-            <h1 data-i18n="welcome_title">Üdvözöl az ATG-ben!</h1>
-            <p class="hero-subtitle" data-i18n="hero-subtitle">
-                A legegyszerűbb alkalmazás közös tartozások, tervek és ital ranglisták kezelésére baráti
-                társaságoknak.
-            </p>
+        <!-- Nyitó rész: az app neve, egy saját hangú mondat, valódi képek az appból (img/bemutato, kitalált adatokkal),
+             alatta a belépés. Emoji nincs: a funkciók ikonjai ugyanazok a rajzolt ikonok, mint a menüben (img/nav). -->
+        <header class="nyito">
+            <p class="nyito-marka"><img src="img/icon-192.png" alt="" width="36" height="36"><span>All-Time Greats</span></p>
+            <h1 data-i18n="landing_title">A baráti társaságunk appja.</h1>
+            <p class="nyito-szoveg" data-i18n="landing_subtitle">Ki kinek tartozik, mit iszunk a legszívesebben, és mikor megyünk legközelebb. Magunknak csináltuk, most a ti társaságotok is kipróbálhatja.</p>
         </header>
 
-        <section class="login-guide-card">
-            <h2 data-i18n="lets_start">Kezdjük!</h2>
+        <div class="nyito-kepek" role="group" aria-label="Képek az appból" data-i18n-attr="aria-label:landing_shots">
+            <img src="img/bemutato/tartozasok.webp" width="440" height="952" alt="Tartozások: a saját egyenleg és a csoport tartozásai" data-i18n-attr="alt:landing_shot_debts">
+            <img src="img/bemutato/ranglista.webp" width="440" height="952" alt="Ital ranglista S-től D-ig" data-i18n-attr="alt:landing_shot_tierlist" loading="lazy">
+            <img src="img/bemutato/tervek.webp" width="440" height="952" alt="Közös tervek listája" data-i18n-attr="alt:landing_shot_plans" loading="lazy">
+        </div>
+
+        <section class="belepes-kartya" aria-labelledby="belepes-cim">
+            <h2 id="belepes-cim" data-i18n="landing_login_title">Belépés</h2>
             <button id="google-login-btn" class="gomb-uj-ital gomb-google">
                 <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google logo"
                     class="ikon-20">
@@ -67,19 +73,43 @@
             <p id="login-status" class="sm-status sm-status-small"></p>
         </section>
 
+        <section class="nyito-funkciok" aria-label="Mit tud?" data-i18n-attr="aria-label:landing_features">
+            <div class="nyito-funkcio">
+                <span class="nyito-ikon"><span class="nav-ikon nyito-ikon-tartozas" aria-hidden="true"></span></span>
+                <div>
+                    <h3 data-i18n="debts">Tartozások</h3>
+                    <p data-i18n="landing_debts_text">Felírod, ki mit fizetett, az app kiszámolja, ki kinek tartozik. A visszafizetés egy koppintás.</p>
+                </div>
+            </div>
+            <div class="nyito-funkcio">
+                <span class="nyito-ikon"><span class="nav-ikon nyito-ikon-ital" aria-hidden="true"></span></span>
+                <div>
+                    <h3 data-i18n="drink_tierlist">Ital ranglista</h3>
+                    <p data-i18n="landing_tierlist_text">Közösen rangsoroljátok, mit isztok, S-től D-ig, saját rajzolt üvegekkel és dobozokkal.</p>
+                </div>
+            </div>
+            <div class="nyito-funkcio">
+                <span class="nyito-ikon"><span class="nav-ikon nyito-ikon-terv" aria-hidden="true"></span></span>
+                <div>
+                    <h3 data-i18n="landing_more_title">Tervek, képek, Hány napja</h3>
+                    <p data-i18n="landing_more_text">A közös ötletek, a buli fotói, és hogy hány napja nem volt közös sörözés.</p>
+                </div>
+            </div>
+        </section>
+
         <section id="pwa-install-card" class="telepito-kartya">
             <div class="telepito-fej">
                 <div>
                     <span class="tl-cimke ures" id="telepito-cimke"><i id="telepito-cimke-ikon" class="fa-solid fa-mobile-screen"></i> <span id="telepito-cimke-szoveg"></span></span>
-                    <h2 data-i18n="download_app">Telepítsd az ATG-t!</h2>
-                    <p data-i18n="inst_subtitle">Egy perc, és úgy indul, mint bármelyik app a telefonodon vagy a gépeden.</p>
+                    <h2 data-i18n="download_app">Telepítsd az ATG-t</h2>
+                    <p data-i18n="inst_subtitle">Egy perc, és úgy indul, mint bármelyik app a telefonodon.</p>
                 </div>
                 <button type="button" id="pwa-install-btn" class="tl-fo-gomb" hidden><i class="fa-solid fa-download"></i> <span data-i18n="inst_one_tap">Telepítés egy koppintással</span></button>
             </div>
             <div class="telepito-fulek" role="tablist" aria-label="Eszköz" data-i18n-attr="aria-label:inst_platform">
                     <button type="button" role="tab" id="telepito-ful-android" data-platform="android" aria-controls="telepito-panel-android" aria-selected="true"><i class="fa-solid fa-mobile-screen"></i> <span data-i18n="inst_tab_android">Android</span></button>
                     <button type="button" role="tab" id="telepito-ful-ios" data-platform="ios" aria-controls="telepito-panel-ios" aria-selected="false"><i class="fa-solid fa-mobile-screen-button"></i> <span data-i18n="inst_tab_ios">iPhone</span></button>
-                    <button type="button" role="tab" id="telepito-ful-gep" data-platform="gep" aria-controls="telepito-panel-gep" aria-selected="false"><i class="fa-solid fa-desktop"></i> <span data-i18n="inst_tab_pc">Számítógép</span></button>
+                    <!--<button type="button" role="tab" id="telepito-ful-gep" data-platform="gep" aria-controls="telepito-panel-gep" aria-selected="false"><i class="fa-solid fa-desktop"></i> <span data-i18n="inst_tab_pc">Számítógép</span></button>-->
             </div>
                 <div class="tl-lepesek" id="telepito-panel-android" role="tabpanel" aria-labelledby="telepito-ful-android">
                     <div class="tl-lepes">
@@ -101,7 +131,7 @@
                     <div class="tl-lepes">
                         <div class="tl-telefon" aria-hidden="true"><div class="tl-kepernyo"><div class="tl-racs"><span></span><span></span><span></span><span></span><span class="tl-app tl-kiemel"><img class="tl-ikon-kep" src="img/favicon-192.png" alt=""><small>ATG</small></span><span></span><span></span><span></span><span></span></div></div></div>
                         <div class="tl-lepes-szoveg"><span class="tl-szam">3</span>
-                            <div><b data-i18n="inst_done_t">Kész!</b>
+                            <div><b data-i18n="inst_done_t">Kész</b>
                                 <p data-i18n="inst_and_3_d">Az ATG ikonja megjelenik a kezdőképernyőn, és úgy indul, mint egy app.</p>
                             </div>
                         </div>
@@ -127,7 +157,7 @@
                     <div class="tl-lepes">
                         <div class="tl-telefon" aria-hidden="true"><div class="tl-kepernyo"><div class="tl-racs"><span></span><span></span><span></span><span></span><span class="tl-app tl-kiemel"><img class="tl-ikon-kep" src="img/favicon-192.png" alt=""><small>ATG</small></span><span></span><span></span><span></span><span></span></div></div></div>
                         <div class="tl-lepes-szoveg"><span class="tl-szam">3</span>
-                            <div><b data-i18n="inst_done_t">Kész!</b>
+                            <div><b data-i18n="inst_done_t">Kész</b>
                                 <p data-i18n="inst_ios_3_d">Indítsd az ikonról. Az értesítések iPhone-on csak így, telepítve működnek.</p>
                             </div>
                         </div>
@@ -153,7 +183,7 @@
                     <div class="tl-lepes">
                         <div class="tl-bongeszo" aria-hidden="true"><div class="tl-bong-sav"><span class="tl-pontok"><i></i><i></i><i></i></span><span class="tl-bong-url">ATG</span></div><div class="tl-bong-tartalom"><div class="tl-ablak"><img class="tl-ikon-kep" src="img/favicon-192.png" alt=""><b>ATG</b></div></div></div>
                         <div class="tl-lepes-szoveg"><span class="tl-szam">3</span>
-                            <div><b data-i18n="inst_done_t">Kész!</b>
+                            <div><b data-i18n="inst_done_t">Kész</b>
                                 <p data-i18n="inst_pc_3_d">Saját ablakban nyílik, és a Start menüből vagy a Dockból is indítható.</p>
                             </div>
                         </div>
@@ -164,34 +194,6 @@
                     <span data-i18n="inst_play_soon"><b>Hamarosan a Play Áruházban is!</b> Addig a böngészős telepítés ugyanazt az appot adja.</span>
                 </div>
                 <a class="tl-masod-gomb" href="html/pages/tesztelok.html"><i class="fa-solid fa-flask"></i> <span data-i18n="inst_become_tester">Jelentkezz tesztelőnek</span></a>
-            </div>
-        </section>
-
-        <section class="features-grid">
-            <div class="feature-card">
-                <div class="feature-icon">💸</div>
-                <h3 data-i18n="debts">Tartozások</h3>
-                <p data-i18n="debts_description">Vezessétek átláthatóan, hogy ki kinek és mennyivel tartozik a társaságban.</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon">📋</div>
-                <h3 data-i18n="plans_ideas">Tervek & Ötletek</h3>
-                <p data-i18n="plans_ideas_description">Gyűjtsétek egy helyen a közös programötleteket, bulikat és utazásokat.</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon">🍹</div>
-                <h3 data-i18n="drink_tierlist">Ital ranglista</h3>
-                <p data-i18n="drink_tierlist_description">Állítsátok össze a közös tier listátokat és rangsoroljátok a kedvenc italaitokat.</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon">🎨</div>
-                <h3 data-i18n="unique_themes">Egyedi témák</h3>
-                <p data-i18n="unique_themes_description">Szabd személyre az app megjelenését a saját stílusodhoz illő témákkal.</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon">✨</div>
-                <h3 data-i18n="and_much_more">És sok minden más...</h3>
-                <p data-i18n="and_much_more_description">Közös naptár, galéria és folyamatosan érkező új funkciók!</p>
             </div>
         </section>
 
