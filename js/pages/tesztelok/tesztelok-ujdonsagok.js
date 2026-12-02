@@ -4,27 +4,61 @@
 // Ugyanezt a listát mutatja a nyilvános Újdonságok oldal is (ujdonsagok.html, js/pages/tesztelok/ujdonsagok.js).
 export const UJDONSAGOK = [
     {
+        datum: '2026-12-02',
+        hu: [
+            'Új kinézet: letisztultabb oldalak, gépen is egy oszlopban, alul feliratos menüvel, a profilod a fejléc jobb oldalán',
+            'Új alaptéma: Grafit. A Sötét, a Naplemente és a Világos téma is megújult, jobban olvasható színekkel',
+            'Főoldal: a naptár helyett a közelgő események listája, „+ Új” gombbal; a képsáv nyilai kisebbek, és telefonon nem maradnak kijelölve',
+            'Üres oldalaknál rövid magyarázat és egy gomb segít elindulni',
+            'Ranglista: a kis csempéken nincs logó, így jobban látszik az ital; a számláló mutatja, hány ital van még hátra',
+            'Új csatlakozás / új csoport ablak: létrehozás után nagyban látod a csoportkódot, és egy gombbal másolhatod',
+            'Ha kilépsz a csoportból, egyből a csatlakozás ablak jön fel; kijelentkezés után a kezdőlapra kerülsz',
+            'Új kezdőlap a még be nem jelentkezetteknek, képekkel az appból',
+            'Javítva: internet nélkül is látszanak az utoljára betöltött adatok akkor is, ha régóta nem nyitottad meg az appot',
+        ],
+        en: [
+            'New look: cleaner pages, a single column on computers too, a labelled menu at the bottom, and your profile on the right of the header',
+            'New default theme: Graphite. The Dark, Sunset and Light themes were also refreshed with easier-to-read colours',
+            'Home: a list of upcoming events with a “+ New” button instead of the calendar; the picture arrows are smaller and no longer stay highlighted on phones',
+            'Empty pages now show a short explanation and a button to get started',
+            'Tier list: the small tiles no longer show the logo, so the drink is easier to see; the counter shows how many drinks are left',
+            'New join / new group window: after creating a group you see the group code in large letters and can copy it with one tap',
+            'If you leave your group, the join window opens right away; after logging out you land on the start page',
+            'New start page for people who aren’t logged in yet, with screenshots of the app',
+            'Fixed: without internet, your last loaded data now shows even if you haven’t opened the app for a while',
+        ],
+        de: [
+            'Neues Aussehen: aufgeräumtere Seiten, auch am Computer in einer Spalte, unten ein Menü mit Beschriftungen und dein Profil rechts in der Kopfzeile',
+            'Neues Standarddesign: Graphit. Auch die Designs Dunkel, Sonnenuntergang und Hell wurden mit besser lesbaren Farben erneuert',
+            'Startseite: statt des Kalenders eine Liste der anstehenden Termine mit „+ Neu“-Knopf; die Bildpfeile sind kleiner und bleiben auf dem Handy nicht mehr markiert',
+            'Leere Seiten zeigen jetzt eine kurze Erklärung und einen Knopf zum Loslegen',
+            'Rangliste: Auf den kleinen Kacheln ist kein Logo mehr, so sieht man das Getränk besser; der Zähler zeigt, wie viele Getränke noch übrig sind',
+            'Neues Fenster zum Beitreten / Gruppe erstellen: nach dem Erstellen siehst du den Gruppencode groß und kannst ihn mit einem Tippen kopieren',
+            'Wenn du die Gruppe verlässt, öffnet sich sofort das Beitrittsfenster; nach dem Abmelden landest du auf der Startseite',
+            'Neue Startseite für alle, die noch nicht angemeldet sind, mit Bildern aus der App',
+            'Behoben: Ohne Internet werden deine zuletzt geladenen Daten jetzt auch angezeigt, wenn du die App länger nicht geöffnet hast',
+        ],
+    },
+    {
         datum: '2026-12-01',
         hu: [
-            'Egységes ablakok: telefonon teljes képernyőn nyílnak (fent × · cím · fő gomb), gépen középen — így nyílik az új esemény, a Hány napja új számlálója, a képek igazítása és jelentése, a Csoport adatok és a Beállítások',
+            'Egységes ablakok: telefonon teljes képernyőn nyílnak, gépen középen — így nyílik az új esemény, a Hány napja új számlálója, a képek igazítása és jelentése, a Csoport adatok és a Beállítások',
             'A „Több” menü alulról felcsúszó lapként nyílik',
             'Ranglista: új ital-adatlap — nagy kép, ki tette ide, lenyitható előzmények, alul a „Hova kerüljön?” sáv a mostani hellyel',
             'Ranglista: a szűrőt mindenki magának állítja, alapból minden ital látszik (nincs külön csoportszűrő)',
-            'Javítva: a ranglistán az ital szerkesztése (superadminoknak) újra működik',
         ],
         en: [
-            'Unified windows: on phones they open full screen (× · title · main button at the top), on computers in the centre — this is how new events, new Days since counters, image cropping and reporting, Group details and Settings now open',
+            'Unified windows: on phones they open full screen, on computers in the centre — this is how new events, new Days since counters, image cropping and reporting, Group details and Settings now open',
             'The “More” menu opens as a sheet sliding up from the bottom',
             'Tier list: new drink page — big picture, who placed it, expandable history, and a “Where should it go?” bar at the bottom showing its current place',
             'Tier list: everyone sets their own filter, and every drink is shown by default (there’s no separate group filter)',
-            'Fixed: editing a drink on the tier list (for superadmins) works again',
         ],
         de: [
-            'Einheitliche Fenster: Auf dem Handy öffnen sie im Vollbild (oben × · Titel · Hauptknopf), am Computer in der Mitte — so öffnen sich neue Termine, neue Tage-seit-Zähler, das Zuschneiden und Melden von Bildern, die Gruppendaten und die Einstellungen',
+            'Einheitliche Fenster: Auf dem Handy öffnen sie im Vollbild, am Computer in der Mitte — so öffnen sich neue Termine, neue Tage-seit-Zähler, das Zuschneiden und Melden von Bildern, die Gruppendaten und die Einstellungen',
             'Das „Mehr“-Menü öffnet sich als Blatt, das von unten hochgleitet',
             'Rangliste: neues Getränkeblatt — großes Bild, wer es hierher gesetzt hat, aufklappbarer Verlauf und unten die Leiste „Wohin soll es?“ mit dem aktuellen Platz',
             'Rangliste: Jeder stellt seinen Filter selbst ein, standardmäßig sind alle Getränke sichtbar (es gibt keinen eigenen Gruppenfilter mehr)',
-            'Behoben: Das Bearbeiten eines Getränks in der Rangliste (für Superadmins) funktioniert wieder',
+
         ],
     },
     {
