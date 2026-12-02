@@ -8,7 +8,6 @@
 
 .jatek-oldal {
     width: 100%;
-    max-width: 1350px;
     margin: 0 auto;
     padding-bottom: 40px;
     box-sizing: border-box;
@@ -49,51 +48,9 @@
     display: none;
 }
 
-@media (min-width: 1000px) {
-    [data-nezet="lista"] .jatek-oldal,
-    [data-nezet="jatek"] .jatek-oldal {
-        grid-template-columns: 360px minmax(0, 1fr);
-    }
-
-    [data-nezet="lista"] .jsz-jatek,
-    [data-nezet="jatek"] .jsz-lista-oszlop {
-        display: flex;
-    }
-
-    /* gépen a lista oszlop görgetéskor is a helyén marad */
-    .jsz-lista-oszlop {
-        position: sticky;
-        top: 20px;
-    }
-
-    .jsz-eszkozsor,
-    .jatek-oldal .jsz-csak-tel,
-    .jsz-jatekmod .jsz-csak-tel {
-        display: none;
-    }
-
-    .jatek-oldal .jsz-csak-gep {
-        display: inline-flex;
-    }
-
-    .jsz-szerk {
-        grid-template-columns: 380px minmax(0, 1fr);
-    }
-
-    .jsz-szerk-also {
-        grid-column: 1 / -1;
-    }
-
-    .jsz-szerk-also .jsz-fo-gomb {
-        display: none;
-    }
-}
-
 /* telefonon a játék nézetben nincs oldalfejléc: a ← gomb visz vissza a listához */
-@media (max-width: 600px) {
-    [data-nezet="jatek"] .jsz-fejlec {
-        display: none;
-    }
+[data-nezet="jatek"] .jsz-fejlec {
+    display: none;
 }
 
 /* ==========================================================================
@@ -332,18 +289,6 @@
     font-size: 1.4rem;
 }
 
-/* gépen a lista mellett kiválasztott játék */
-@media (min-width: 1000px) {
-    .jsz-kartya[aria-current="true"] {
-        border-color: var(--accent-color);
-        background: color-mix(in srgb, var(--accent-color) 8%, var(--card-bg));
-    }
-
-    .jsz-kartya-nyil {
-        display: none;
-    }
-}
-
 /* ==========================================================================
    4. EGY JÁTÉK
    ========================================================================== */
@@ -358,15 +303,6 @@
     display: flex;
     flex-direction: column;
     gap: 14px;
-}
-
-@media (min-width: 1000px) {
-    .jsz-jatek {
-        padding: 26px 28px;
-        border-radius: 16px;
-        border: 1px solid var(--border-color);
-        background: var(--card-bg);
-    }
 }
 
 .jsz-jatek-fej {
@@ -426,12 +362,6 @@
     list-style: none;
 }
 
-@media (min-width: 1000px) {
-    .jsz-lepesek {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
 .jsz-lepes {
     display: flex;
     gap: 12px;
@@ -439,12 +369,6 @@
     border-radius: 14px;
     border: 1px solid var(--border-color);
     background: var(--card-bg);
-}
-
-@media (min-width: 1000px) {
-    .jsz-lepes {
-        background: var(--inner-bg);
-    }
 }
 
 .jsz-lepes-tartalom {
@@ -471,12 +395,6 @@
     border-radius: 10px;
     background: var(--inner-bg);
     color: var(--text-primary);
-}
-
-@media (min-width: 1000px) {
-    .jsz-lepes-tartalom .jsz-elagazas {
-        background: var(--card-bg);
-    }
 }
 
 .jsz-elagazas b {
@@ -551,12 +469,6 @@
     font-weight: 600;
     text-align: left;
     cursor: pointer;
-}
-
-@media (min-width: 1000px) {
-    .jsz-kieg-fej {
-        background: var(--inner-bg);
-    }
 }
 
 .jsz-nyil::before {
@@ -700,12 +612,6 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 10px;
-}
-
-@media (min-width: 1000px) {
-    .jsz-lathato {
-        grid-template-columns: 1fr;
-    }
 }
 
 .jsz-lathato-opcio {
@@ -897,29 +803,27 @@
 }
 
 /* telefonon két sorban: fent a feltétel (és a törlés), alatta a következmény */
-@media (max-width: 600px) {
-    .jsz-elagazas-sor {
-        grid-template-columns: minmax(0, 1fr) auto;
-    }
+.jsz-elagazas-sor {
+    grid-template-columns: minmax(0, 1fr) auto;
+}
 
-    .jsz-elagazas-sor .jatek-kimenet-feltetel-input {
-        grid-column: 1;
-        grid-row: 1;
-    }
+.jsz-elagazas-sor .jatek-kimenet-feltetel-input {
+    grid-column: 1;
+    grid-row: 1;
+}
 
-    .jsz-elagazas-sor .jsz-elagazas-torles {
-        grid-column: 2;
-        grid-row: 1;
-    }
+.jsz-elagazas-sor .jsz-elagazas-torles {
+    grid-column: 2;
+    grid-row: 1;
+}
 
-    .jsz-elagazas-sor .jatek-kimenet-kovetkezmeny-input {
-        grid-column: 1 / -1;
-        grid-row: 2;
-    }
+.jsz-elagazas-sor .jatek-kimenet-kovetkezmeny-input {
+    grid-column: 1 / -1;
+    grid-row: 2;
+}
 
-    .jsz-elagazas-nyil {
-        display: none;
-    }
+.jsz-elagazas-nyil {
+    display: none;
 }
 
 .jsz-link {
@@ -1097,16 +1001,6 @@ body.jatekmod-nyitva {
     cursor: default;
 }
 
-@media (min-width: 1000px) {
-    .jsz-jatekmod .jm-nyil.jsz-csak-gep {
-        display: grid;
-    }
-
-    .jsz-jatekmod {
-        padding: 28px 40px;
-    }
-}
-
 .jm-pontok {
     display: flex;
     justify-content: center;
@@ -1139,10 +1033,4 @@ body.jatekmod-nyitva {
     color: var(--text-secondary);
     font-size: var(--fs-xs);
     text-align: center;
-}
-
-@media (min-width: 1000px) {
-    .jsz-jatekmod .jm-tipp.jsz-csak-gep {
-        display: block;
-    }
 }

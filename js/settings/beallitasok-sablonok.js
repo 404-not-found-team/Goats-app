@@ -227,23 +227,14 @@ const MODALOK = [
   BEALLITASOK_MODAL,
 ];
 
-// Telefonon (≤600px) a profil a lap fejlécének sorába költözik: balra a cím, jobbra a gombok, a sor végén
-// a profil – így a gombokkal egy sorban és egy magasságban van (nem lebeg a sarokban). Szélesebb nézetben
-// visszakerül az oldalsávba, a menü fölé. A matchMedia figyeli az átméretezést / elforgatást is.
-function profilHelyeTelefonon(profil, oldalsav) {
+// A profil a lap fejlécének sorába kerül (telefonon és gépen is): balra a cím, jobbra a gombok, a sor
+// végén a profil – így a gombokkal egy sorban és egy magasságban van. Ha az oldalnak nincs fejléce,
+// a .jobb-kontenet-ben marad.
+function profilFejlecbe(profil) {
   const fejlec = document.querySelector('.fejlec-gombok-tarolo');
   if (!fejlec) return;
-  const telefon = window.matchMedia('(max-width: 600px)');
-  const igazit = () => {
-    if (telefon.matches) {
-      if (profil.parentElement !== fejlec) fejlec.appendChild(profil);
-    } else if (profil.parentElement !== oldalsav) {
-      oldalsav.prepend(profil);
-    }
-    profil.classList.toggle('fejlec-profil', telefon.matches);
-  };
-  igazit();
-  telefon.addEventListener('change', igazit);
+  fejlec.appendChild(profil);
+  profil.classList.add('fejlec-profil');
 }
 
 export function injectUserNavHTML(state) {
@@ -274,13 +265,13 @@ export function injectUserNavHTML(state) {
     headerContainer.querySelector('#header-group-name').textContent = state.group?.group_name || '';
   }
 
-  // Asztali nézetben a profil a navbar fölé kerül (a .jobb-kontenet oldalsávba, a menü fölé);
-  // ahol nincs oldalsáv (pl. a belépési oldal), ott a régi helyén marad, a jobb felső sarokban
+  // Ahol van menü (.jobb-kontenet), ott a profil a fejléc sorába kerül; ahol nincs (pl. a belépési oldal),
+  // ott a régi helyén marad, a jobb felső sarokban
   const oldalsav = document.querySelector('.jobb-kontenet');
   if (oldalsav) {
     headerContainer.classList.add('sav-profil');
     oldalsav.prepend(headerContainer);
-    profilHelyeTelefonon(headerContainer, oldalsav);
+    profilFejlecbe(headerContainer);
   } else {
     document.body.appendChild(headerContainer);
   }

@@ -300,15 +300,12 @@ function kirajzolListat() {
 }
 
 // Lista / Hónap váltó; a választást a böngésző megjegyzi (alapból Hónap).
-// Gépen nincs váltó: ott a "Közelgő események" kártya már listát mutat, a naptár mindig Hónap nézetben van.
 const NAPTAR_NEZET_KULCS = 'goats-naptar-nezet';
-const ASZTALI = window.matchMedia('(min-width: 1001px)');
 let valasztottNezet = 'honap';
 
 function nezetValtoBekotese() {
     try { if (localStorage.getItem(NAPTAR_NEZET_KULCS) === 'lista') valasztottNezet = 'lista'; } catch { /* privát mód */ }
     nezetFrissit();
-    ASZTALI.addEventListener('change', nezetFrissit);
     document.querySelectorAll('.naptar-nezetvalto [data-nezet]').forEach(gomb => {
         gomb.addEventListener('click', () => {
             valasztottNezet = gomb.dataset.nezet;
@@ -319,7 +316,7 @@ function nezetValtoBekotese() {
 }
 
 function nezetFrissit() {
-    nezetAllit(ASZTALI.matches ? 'honap' : valasztottNezet);
+    nezetAllit(valasztottNezet);
 }
 
 function nezetAllit(nezet) {
@@ -511,4 +508,4 @@ async function torolEsemeny(id) {
     esemenyekListaja = esemenyekListaja.filter(e => e.id !== id);
     esemenyekTarolasa();
     kirajzolNaptar();
-}
+}

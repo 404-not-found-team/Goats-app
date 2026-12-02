@@ -160,10 +160,8 @@ async function torles(h) {
     await betoltes();
 }
 
-// ---------- Telefonos modal az új számláló űrlapjához ----------
-// Gépen az űrlap a fejlécben van; telefonon csak a "Hozzáadás" gomb látszik, és az nyitja meg.
-
-const TELEFON = window.matchMedia('(max-width: 600px)');
+// ---------- Ablak az új számláló űrlapjához ----------
+// A fejlécben csak a "+" gomb látszik (telefonon és gépen is), az nyitja meg.
 
 function ujModalNyit() {
     const hatter = document.getElementById('hn-uj-hatter');
@@ -185,7 +183,7 @@ function ujModalZar() {
     hatter.removeAttribute('aria-labelledby');
     const nyito = document.getElementById('hn-uj-nyito');
     nyito.setAttribute('aria-expanded', 'false');
-    if (TELEFON.matches) nyito.focus();
+    nyito.focus();
 }
 
 function ujModalBekotese() {
@@ -195,8 +193,6 @@ function ujModalBekotese() {
     document.getElementById('hn-uj-hatter')?.addEventListener('click', (e) => {
         if (e.target === e.currentTarget) ujModalZar();
     });
-    // ha közben gépi szélességre vált az ablak, ne maradjon modal-állapotban
-    TELEFON.addEventListener('change', () => { if (!TELEFON.matches) ujModalZar(); });
 }
 
 // ---------- "Sosem csináltam" / "Leszoktam" kapcsoló ----------

@@ -4,7 +4,6 @@
 
 .container-tartozasok {
     width: 100%;
-    max-width: 1350px;
     background-color: var(--card-bg);
     padding: 30px;
     border-radius: 16px;
@@ -32,7 +31,7 @@
 /* Elrendezés: balra a saját egyenleg, jobbra a csoport-táblázat és alatta a pár-panel */
 .tartozas-elrendezes {
     display: grid;
-    grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     gap: 24px;
     align-items: start;
 }
@@ -251,29 +250,21 @@
    2. RESZPONZÍV SZABÁLYOK
    ========================================================================== */
 
-@media (max-width: 900px) {
-    .tartozas-elrendezes {
-        grid-template-columns: 1fr;
-    }
+.container-tartozasok {
+    padding: 15px;
 }
 
-@media (max-width: 600px) {
-    .container-tartozasok {
-        padding: 15px;
-    }
+.csoport-tartozasok {
+    padding: 4px 12px 12px;
+}
 
-    .csoport-tartozasok {
-        padding: 4px 12px 12px;
-    }
+.csoport-sor {
+    grid-template-columns: 1fr;
+    gap: 8px;
+}
 
-    .csoport-sor {
-        grid-template-columns: 1fr;
-        gap: 8px;
-    }
-
-    .egyenleg-netto {
-        font-size: 1.6rem;
-    }
+.egyenleg-netto {
+    font-size: 1.6rem;
 }
 
 /* ==========================================================================

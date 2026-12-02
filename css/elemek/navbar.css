@@ -55,7 +55,6 @@ ul li.active a {
 }
 
 .jobb-kontenet {
-    grid-column: 2;
     position: fixed;
     top: calc(15px + env(safe-area-inset-top));
     right: calc(20px + env(safe-area-inset-right));
@@ -67,16 +66,20 @@ ul li.active a {
     width: 200px;
 }
 
+/* Az oldal egy oszlop telefonon és gépen is: gépen legfeljebb 640px széles, középre téve
+   (a menü mindenhol az alsó sáv, lásd lent). A minmax(0, …) azért kell, hogy egy széles tartalom
+   (pl. az admin oldal fülsora) ne nyújthassa szélesebbre az oszlopot. */
 .jobb-sav {
     display: grid;
-    grid-template-columns: 1fr 200px;
+    grid-template-columns: minmax(0, 1fr);
     gap: 24px;
     /* a body flex-középre igazít: e nélkül a sáv a tartalom szélességére zsugorodna */
     width: 100%;
+    max-width: 640px;
     /* a sorok ne nyúljanak meg a 100vh kitöltéséhez (különben a fejléc-kártya is megnő) */
     align-content: start;
     min-height: 100vh;
-    margin: 0;
+    margin: 0 auto;
     box-sizing: border-box;
     position: relative;
 }
@@ -124,7 +127,7 @@ ul li.active a {
     justify-content: center;
 }
 
-/* A profilgomb neve és csoportja csak az asztali oldalsávban látszik */
+/* A profilgomb neve és csoportja nem látszik (a profil a fejléc sorában egy kör) */
 .profil-szoveg {
     display: none;
 }
@@ -135,137 +138,7 @@ ul li.active a {
     font-size: var(--fs-sm);
 }
 
-/* Asztali nézet: jobb oldali sáv, felül a profilkártya, alatta a menükártya.
-   Az egész oldal (tartalom + sáv) egy legfeljebb 1500px széles, középre tett sávban van, így nagy
-   monitoron sem szakad el a menü a tartalomtól. A sáv teteje egy vonalban van az oldalfejléccel. */
-@media (min-width: 601px) {
-    /* a sorköz (fejléc és tartalom között) ugyanannyi, mint a profil és a menü között (.jobb-kontenet gap) */
-    .jobb-sav {
-        grid-template-columns: minmax(0, 1fr) 250px;
-        gap: 12px 24px;
-        max-width: 1500px;
-        margin: 0 auto;
-    }
-
-    /* fix helyzetű (görgetéskor is látszik), ezért a jobb szélét úgy számoljuk, hogy a középre tett
-       1500px-es sáv jobb szélére essen; keskenyebb ablakban 20px-re a képernyő szélétől */
-    .jobb-kontenet {
-        top: calc(20px + env(safe-area-inset-top));
-        right: max(calc(20px + env(safe-area-inset-right)), calc((100% - 1500px) / 2));
-        width: 250px;
-        align-items: stretch;
-        gap: 12px;
-    }
-
-    /* minden tartalom a bal oszlopba kerül (különben az automatikus elhelyezés a sáv oszlopába is tehetne) */
-    .jobb-sav > *:not(.jobb-kontenet) {
-        grid-column: 1;
-    }
-
-    /* a listás oldalak tartalma ugyanolyan széles, mint a fejléc: a bal és jobb szélük egy vonalban van vele
-       (a főoldal naptára és galériája a saját méretében, középen marad) */
-    .jobb-sav > .container,
-    .jobb-sav > .container-tartozasok,
-    .jobb-sav > .goatsgame-container,
-    .jobb-sav > .ranglista-fo-tarolo,
-    .jobb-sav > .admin-oldal,
-    .jobb-sav > .kepek-oldal {
-        width: 100%;
-        max-width: none;
-        margin-left: 0;
-        margin-right: 0;
-    }
-
-    .jobb-sav > .goatsgame-container {
-        padding-left: 0;
-        padding-right: 0;
-    }
-
-    #navBar {
-        width: 100%;
-        margin: 0;
-        padding: 10px;
-        gap: 4px;
-        box-sizing: border-box;
-        border-radius: 16px;
-    }
-
-    #navBar li a {
-        display: block;
-        padding: 11px 14px;
-        border-radius: 10px;
-    }
-
-    /* a profil itt nem lebeg a sarokban, hanem a sáv első kártyája */
-    .top-user-nav.sav-profil {
-        position: static;
-    }
-
-    /* ugyanolyan magas, mint az oldalfejléc (lásd oldal-fejlec.css: min-height: 88px) */
-    .sav-profil .nav-profile-btn {
-        width: 100%;
-        min-height: 88px;
-        justify-content: flex-start;
-        gap: 14px;
-        padding: 0 18px;
-        background: var(--card-bg);
-        border: 1px solid var(--border-color);
-        border-radius: 16px;
-        box-shadow: var(--box-shadow);
-        color: var(--text-primary);
-        font-family: inherit;
-        text-align: left;
-        transition: border-color 0.2s ease, background-color 0.2s ease;
-    }
-
-    .sav-profil .nav-profile-btn:hover {
-        border-color: var(--accent-color);
-    }
-
-    .sav-profil .google-avatar-circle {
-        width: 46px;
-        height: 46px;
-        font-size: var(--fs-xl);
-        flex-shrink: 0;
-    }
-
-    .sav-profil .profil-szoveg {
-        display: flex;
-        flex-direction: column;
-        min-width: 0;
-    }
-
-    .profil-nev,
-    .profil-csoport {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
-    .profil-nev {
-        font-weight: 600;
-        font-size: var(--fs-base);
-    }
-
-    .profil-csoport {
-        font-size: var(--fs-sm);
-        color: var(--text-secondary);
-    }
-
-    .profil-csoport:empty {
-        display: none;
-    }
-
-    .sav-profil .nav-auth-btn {
-        width: 100%;
-        min-height: 88px;
-        padding: 0 20px;
-        border-radius: 16px;
-        font-size: var(--fs-base);
-    }
-}
-
-/* Alapállapot (desktop): mobilos elemek rejtve */
+/* Alapállapot: a fiók és a "Több" gomb rejtve (lent az alsó sáv szabályai bekapcsolják) */
 .mobile-more-btn {
     display: none;
 }
@@ -296,212 +169,210 @@ ul li.active a {
     transition: background-color 0.2s ease;
 }
 
-/* Mobil reszponzív navbar & felnyíló fiók (Drawer)
-   A szabályok azért győznek !important nélkül, mert a média blokk
-   a fájlban az alapszabályok UTÁN van, és a szelektorok legalább
-   ugyanolyan specifikusak (ul#navBar > ul / #navBar). */
-@media (max-width: 600px) {
-    /* mobilon a navbar alsó sáv, nem kell neki külön oszlop. A minmax(0, …) azért kell, hogy egy széles
-       tartalom (pl. az admin oldal fülsora) ne nyújthassa a képernyőnél szélesebbre az oszlopot */
-    .jobb-sav {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    .jobb-sav > * {
-        min-width: 0;
-    }
-
-    /* a Tabella tartalma is a fejléc szélességében (az oldal saját oldalsó belső margója nélkül) */
-    .jobb-sav > .goatsgame-container {
-        padding-left: 0;
-        padding-right: 0;
-    }
-
-    body {
-        padding-bottom: calc(75px + env(safe-area-inset-bottom));
-    }
-
-    .top-user-nav {
-        top: calc(12px + env(safe-area-inset-top));
-        right: calc(12px + env(safe-area-inset-right));
-    }
-
-    ul#navBar {
-        position: fixed;
-        /* a navigációs sáv fölé emelve (teljes képernyős módban az env() a sáv magassága) */
-        bottom: calc(15px + env(safe-area-inset-bottom));
-        left: 0;
-        right: 0;
-        top: auto;
-        margin: 0 auto;
-        width: 90%;
-        padding: 10px;
-        border-radius: 16px;
-        border-top: 1px solid var(--border-color);
-        background: var(--card-bg);
-        z-index: 9990;
-        display: flex;
-        justify-content: space-around;
-        box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.5);
-        backdrop-filter: blur(8px);
-        flex-direction: row;
-    }
-
-    .mobile-more-btn {
-        display: block;
-    }
-
-    .desktop-only-item {
-        display: none;
-    }
-
-    .teljes-szoveg {
-        display: none;
-    }
-
-    .rovid-szoveg {
-        display: inline-block;
-        font-size: var(--fs-xl);
-    }
-
-    /* Felnyíló fiók */
-    .nav-drawer-overlay {
-        display: block;
-        position: fixed;
-        inset: 0;
-        background: rgba(0, 0, 0, 0.6);
-        backdrop-filter: blur(4px);
-        z-index: 9995;
-        opacity: 0;
-        pointer-events: none;
-        transition: opacity 0.3s ease;
-    }
-
-    .nav-drawer-overlay.open {
-        opacity: 1;
-        pointer-events: auto;
-    }
-
-    /* "Több" menü: alsó lap a közös ablak színeivel; a menüpontok egy csoportban, soronként */
-    .nav-more-drawer {
-        display: flex;
-        flex-direction: column;
-        position: fixed;
-        bottom: -100%;
-        left: 0;
-        right: 0;
-        /* tömör háttér, mint a közös ablaknál (a --card-bg több témában félig átlátszó) */
-        background: linear-gradient(var(--card-bg), var(--card-bg)), var(--bg-color);
-        border-radius: 20px 20px 0 0;
-        border-top: 1px solid var(--border-color);
-        padding: 8px 16px calc(24px + env(safe-area-inset-bottom));
-        z-index: 9996;
-        transition: bottom 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.6);
-        max-height: 75vh;
-        overflow-y: auto;
-        overscroll-behavior: contain;
-    }
-
-    .nav-more-drawer.open {
-        bottom: 0;
-    }
-
-    /* a "húzd le" fogantyú a lap tetején (csak jelzés) */
-    .drawer-fogantyu {
-        align-self: center;
-        width: 40px;
-        height: 5px;
-        margin-bottom: 4px;
-        border-radius: 999px;
-        background: var(--border-color);
-    }
-
-    .drawer-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 8px;
-        margin-bottom: 10px;
-    }
-
-    .drawer-cim {
-        margin: 0 0 0 4px;
-        font-size: 1.05rem;
-        font-weight: 700;
-        color: var(--text-primary);
-    }
-
-    .drawer-close {
-        margin-right: -6px;
-    }
-
-    /* A .drawer-list egy <ul>, ezért az osztály (0,1,0) simán felülírja az általános ul szabályt (0,0,1) */
-    .drawer-list {
-        display: flex;
-        flex-direction: column;
-        gap: 0;
-        padding: 0;
-        margin: 0;
-        overflow: hidden;
-        border-radius: 16px;
-        border: 1px solid var(--border-color);
-        background: color-mix(in srgb, var(--text-primary) 5%, transparent);
-        box-shadow: none;
-    }
-
-    .drawer-list li {
-        width: 100%;
-        border-bottom: 1px solid var(--border-color);
-    }
-
-    .drawer-list li:last-child {
-        border-bottom: 0;
-    }
-
-    /* (0,1,2) > ul li a (0,0,3) */
-    .drawer-list li a {
-        display: flex;
-        align-items: center;
-        justify-content: flex-start;
-        gap: 12px;
-        min-height: 52px;
-        padding: 0 16px;
-        box-sizing: border-box;
-        border-radius: 0;
-        background: transparent;
-        color: var(--text-primary);
-        font-size: var(--fs-base);
-        font-weight: 600;
-        text-decoration: none;
-    }
-
-    /* (0,2,2) > ul li.active a (0,1,3): az aktív oldal sora accent színű szöveggel és ikonnal */
-    .drawer-list li.active a {
-        background: color-mix(in srgb, var(--accent-color) 14%, transparent);
-        color: var(--accent-text);
-    }
-
-    /* alsó sáv: nincs háttér-gomb, az aktív fület a kitöltött, accent színű ikon jelzi
-       (1,1,3) > ul li.active a / ul li a:hover (0,1,3) */
-    ul#navBar li a,
-    ul#navBar li a:hover,
-    ul#navBar li.active a {
-        background: transparent;
-    }
-
-    ul#navBar li.active a {
-        color: var(--accent-text);
-    }
-
-    /* (0,2,0) > .rovid-szoveg / .teljes-szoveg (0,1,0) */
-    .drawer-list .rovid-szoveg {
-        width: 28px;
-        text-align: center;
-    }
-
-    .drawer-list .teljes-szoveg {
-        display: inline-block;
-        font-size: var(--fs-base);
-    }
+/* Alsó menüsáv és felnyíló fiók ("Több" menü) – telefonon és gépen is ez a menü.
+   A szabályok azért győznek !important nélkül, mert a fájlban az alapszabályok UTÁN vannak,
+   és a szelektorok legalább ugyanolyan specifikusak (ul#navBar > ul / #navBar). */
+.jobb-sav > * {
+    min-width: 0;
 }
+
+/* a Tabella tartalma is a fejléc szélességében (az oldal saját oldalsó belső margója nélkül) */
+.jobb-sav > .goatsgame-container {
+    padding-left: 0;
+    padding-right: 0;
+}
+
+body {
+    padding-bottom: calc(75px + env(safe-area-inset-bottom));
+}
+
+.top-user-nav {
+    top: calc(12px + env(safe-area-inset-top));
+    right: calc(12px + env(safe-area-inset-right));
+}
+
+ul#navBar {
+    position: fixed;
+    /* a navigációs sáv fölé emelve (teljes képernyős módban az env() a sáv magassága) */
+    bottom: calc(15px + env(safe-area-inset-bottom));
+    left: 0;
+    right: 0;
+    top: auto;
+    margin: 0 auto;
+    width: 90%;
+    /* gépen se legyen szélesebb a tartalom oszlopánál */
+    max-width: 600px;
+    box-sizing: border-box;
+    padding: 10px;
+    border-radius: 16px;
+    border-top: 1px solid var(--border-color);
+    background: var(--card-bg);
+    z-index: 9990;
+    display: flex;
+    justify-content: space-around;
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(8px);
+    flex-direction: row;
+}
+
+.mobile-more-btn {
+    display: block;
+}
+
+.desktop-only-item {
+    display: none;
+}
+
+.teljes-szoveg {
+    display: none;
+}
+
+.rovid-szoveg {
+    display: inline-block;
+    font-size: var(--fs-xl);
+}
+
+/* Felnyíló fiók */
+.nav-drawer-overlay {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(4px);
+    z-index: 9995;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+.nav-drawer-overlay.open {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* "Több" menü: alsó lap a közös ablak színeivel; a menüpontok egy csoportban, soronként */
+.nav-more-drawer {
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    bottom: -100%;
+    left: 0;
+    right: 0;
+    /* gépen a tartalom oszlopának szélességében, középen */
+    max-width: 640px;
+    margin: 0 auto;
+    box-sizing: border-box;
+    /* tömör háttér, mint a közös ablaknál (a --card-bg több témában félig átlátszó) */
+    background: linear-gradient(var(--card-bg), var(--card-bg)), var(--bg-color);
+    border-radius: 20px 20px 0 0;
+    border-top: 1px solid var(--border-color);
+    padding: 8px 16px calc(24px + env(safe-area-inset-bottom));
+    z-index: 9996;
+    transition: bottom 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.6);
+    max-height: 75vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.nav-more-drawer.open {
+    bottom: 0;
+}
+
+/* a "húzd le" fogantyú a lap tetején (csak jelzés) */
+.drawer-fogantyu {
+    align-self: center;
+    width: 40px;
+    height: 5px;
+    margin-bottom: 4px;
+    border-radius: 999px;
+    background: var(--border-color);
+}
+
+.drawer-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.drawer-cim {
+    margin: 0 0 0 4px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.drawer-close {
+    margin-right: -6px;
+}
+
+/* A .drawer-list egy <ul>, ezért az osztály (0,1,0) simán felülírja az általános ul szabályt (0,0,1) */
+.drawer-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+    margin: 0;
+    overflow: hidden;
+    border-radius: 16px;
+    border: 1px solid var(--border-color);
+    background: color-mix(in srgb, var(--text-primary) 5%, transparent);
+    box-shadow: none;
+}
+
+.drawer-list li {
+    width: 100%;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.drawer-list li:last-child {
+    border-bottom: 0;
+}
+
+/* (0,1,2) > ul li a (0,0,3) */
+.drawer-list li a {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    min-height: 52px;
+    padding: 0 16px;
+    box-sizing: border-box;
+    border-radius: 0;
+    background: transparent;
+    color: var(--text-primary);
+    font-size: var(--fs-base);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+/* (0,2,2) > ul li.active a (0,1,3): az aktív oldal sora accent színű szöveggel és ikonnal */
+.drawer-list li.active a {
+    background: color-mix(in srgb, var(--accent-color) 14%, transparent);
+    color: var(--accent-text);
+}
+
+/* alsó sáv: nincs háttér-gomb, az aktív fület a kitöltött, accent színű ikon jelzi
+   (1,1,3) > ul li.active a / ul li a:hover (0,1,3) */
+ul#navBar li a,
+ul#navBar li a:hover,
+ul#navBar li.active a {
+    background: transparent;
+}
+
+ul#navBar li.active a {
+    color: var(--accent-text);
+}
+
+/* (0,2,0) > .rovid-szoveg / .teljes-szoveg (0,1,0) */
+.drawer-list .rovid-szoveg {
+    width: 28px;
+    text-align: center;
+}
+
+.drawer-list .teljes-szoveg {
+    display: inline-block;
+    font-size: var(--fs-base);
+}

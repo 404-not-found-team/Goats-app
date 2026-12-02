@@ -237,10 +237,8 @@
     mask: url('../../img/ikonok/egyeb.svg') center / contain no-repeat;
 }
 
-@media (max-width: 768px) {
-    .ital-ikon {
-        height: 90px;
-    }
+.ital-ikon {
+    height: 90px;
 }
 
 /* billentyűzetes fókusz (Tab): jól látható keret, egérrel kattintva nem jelenik meg */
@@ -687,15 +685,13 @@
     border-radius: 8px;
 }
 
-@media screen and (max-width: 600px) {
-    .gomb-szuro,
-    .gomb-uj-ital {
-        flex: 1;
-        font-size: var(--fs-sm);
-        padding: 10px 8px;
-        text-align: center;
-        justify-content: center;
-    }
+.gomb-szuro,
+.gomb-uj-ital {
+    flex: 1;
+    font-size: var(--fs-sm);
+    padding: 10px 8px;
+    text-align: center;
+    justify-content: center;
 }
 
 @media (max-width: 360px) {
@@ -966,73 +962,71 @@
 }
 
 
-@media (max-width: 768px) {
-    .rl-uj-kinezet .kategoria-kontener .cimke {
-        width: 44px;
-        flex-basis: 44px;
-        font-size: var(--fs-xl);
-    }
+.rl-uj-kinezet .kategoria-kontener .cimke {
+    width: 44px;
+    flex-basis: 44px;
+    font-size: var(--fs-xl);
+}
 
-    .rl-uj-kinezet .ranglista-dropzone,
-    .rl-uj-kinezet .ital-lista {
-        padding: 8px;
-        gap: 6px;
-        min-height: 0;
-    }
+.rl-uj-kinezet .ranglista-dropzone,
+.rl-uj-kinezet .ital-lista {
+    padding: 8px;
+    gap: 6px;
+    min-height: 0;
+}
 
-    /* a forrásdobozok márka szerinti alcsoportjaiban is ugyanakkora rés, különben csak 3 fér egy sorba */
-    .rl-uj-kinezet .ital-alcsoport-lista {
-        gap: 6px;
-        align-items: flex-start;
-    }
+/* a forrásdobozok márka szerinti alcsoportjaiban is ugyanakkora rés, különben csak 3 fér egy sorba */
+.rl-uj-kinezet .ital-alcsoport-lista {
+    gap: 6px;
+    align-items: flex-start;
+}
 
-    .rl-uj-kinezet .kategoria-kontener .ranglista-dropzone {
-        min-height: 74px;
-    }
+.rl-uj-kinezet .kategoria-kontener .ranglista-dropzone {
+    min-height: 74px;
+}
 
-    /* soronként 4 kártya: (100% - 3 × 6px rés) / 4 */
-    .rl-uj-kinezet .ital-kartya {
-        min-width: 0;
-        max-width: none;
-        flex: 0 0 calc(25% - 4.5px);
-        box-sizing: border-box;
-        padding: 2px;
-    }
+/* soronként 4 kártya: (100% - 3 × 6px rés) / 4 */
+.rl-uj-kinezet .ital-kartya {
+    min-width: 0;
+    max-width: none;
+    flex: 0 0 calc(25% - 4.5px);
+    box-sizing: border-box;
+    padding: 2px;
+}
 
-    .rl-uj-kinezet .ital-kartya img,
-    .rl-uj-kinezet .ital-szinezett {
-        height: 56px;
-        max-height: 56px;
-    }
+.rl-uj-kinezet .ital-kartya img,
+.rl-uj-kinezet .ital-szinezett {
+    height: 56px;
+    max-height: 56px;
+}
 
-    .rl-uj-kinezet .ital-ikon {
-        height: 56px;
-    }
+.rl-uj-kinezet .ital-ikon {
+    height: 56px;
+}
 
-    /* a betűméret a képernyő szélességéhez igazodik, hogy egy hosszabb szó (pl. „Blackcurrant”) is kiférjen */
-    .rl-uj-kinezet .ital-felirat {
-        font-size: clamp(8.5px, 2.55vw, 10.5px);
-        margin-top: 2px;
-        height: auto;
-        min-height: 0;
-    }
+/* a betűméret a képernyő szélességéhez igazodik, hogy egy hosszabb szó (pl. „Blackcurrant”) is kiférjen */
+.rl-uj-kinezet .ital-felirat {
+    font-size: clamp(8.5px, 2.55vw, 10.5px);
+    margin-top: 2px;
+    height: auto;
+    min-height: 0;
+}
 
-    /* a szavakat nem törjük félbe: egy szó mindig egy sorban marad, csak szóközöknél tör */
-    .rl-uj-kinezet .ital-nev {
-        overflow-wrap: normal;
-        word-break: normal;
-        letter-spacing: -0.01em;
-    }
+/* a szavakat nem törjük félbe: egy szó mindig egy sorban marad, csak szóközöknél tör */
+.rl-uj-kinezet .ital-nev {
+    overflow-wrap: normal;
+    word-break: normal;
+    letter-spacing: -0.01em;
+}
 
-    .rl-uj-kinezet .ital-marka {
-        font-size: 9px;
-        line-height: 1.1;
-        opacity: 0.85;
-    }
+.rl-uj-kinezet .ital-marka {
+    font-size: 9px;
+    line-height: 1.1;
+    opacity: 0.85;
+}
 
-    .rl-uj-kinezet #kategoriak-kontener {
-        gap: 8px;
-    }
+.rl-uj-kinezet #kategoriak-kontener {
+    gap: 8px;
 }
 
 /* ==========================================================================

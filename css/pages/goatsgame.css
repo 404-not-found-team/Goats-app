@@ -356,53 +356,51 @@
     transform: scale(1.02);
 }
 
-@media screen and (max-width: 600px) {
-    .tabella {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 15px;
-        padding: 15px;
-    }
-
-    .bal-oldal {
-        display: contents;
-    }
-
-    .tablazat {
-        height: auto;
-        min-height: fit-content;
-    }
-
-    .tablazat.nevek {
-        width: 100%;
-        min-width: 100%;
-    }
-
-    .tablazat-pontok {
-        width: 100%;
-        max-width: 100%;
-        overflow-x: auto;
-        display: flex;
-        flex-direction: row;
-        gap: 10px;
-        height: auto;
-        align-items: flex-start;
-    }
-
-    .tablazat.ossz {
-        width: 100%;
-        min-width: 100%;
-    }
-
-    .jatekok {
-        padding: 15px;
-    }
-
-    .jatek-elem {
-        max-width: 100%;
-    }
-
+.tabella {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 15px;
+    padding: 15px;
 }
+
+.bal-oldal {
+    display: contents;
+}
+
+.tablazat {
+    height: auto;
+    min-height: fit-content;
+}
+
+.tablazat.nevek {
+    width: 100%;
+    min-width: 100%;
+}
+
+.tablazat-pontok {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    height: auto;
+    align-items: flex-start;
+}
+
+.tablazat.ossz {
+    width: 100%;
+    min-width: 100%;
+}
+
+.jatekok {
+    padding: 15px;
+}
+
+.jatek-elem {
+    max-width: 100%;
+}
+
 
 .nev-sor {
     padding: 6px 10px;
