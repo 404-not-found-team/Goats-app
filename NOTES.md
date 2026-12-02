@@ -45,6 +45,18 @@
 3. Még régi kinézetű ablak: Belépés / csoport-csatlakozás (auth-modal). A régi .goatsgame-modal-overlay és sm-overlay CSS-maradványok átnézés után törölhetők.
 4. Lehetőségek: galéria nyilai <i> helyett <button> (billentyűzettel is elérhető); koktél hozzávaló-sorok új stílusa; Tervek gépen két oszlop; a Tartozások / Goats Game saját nyit/zár kódja goatsAblak.nyit/zar-ra.
 
+# Tesztelői visszajelzések (2026-12-02) – teendők
+- UI / dizájn:
+  - Kontraszt: a sötét alapon lila–arany nehezen olvasható → magasabb kontrasztarány.
+  - Üres állapotok: több képernyő túl üres (csak a felső sáv látszik) → ikonok, illusztrációk, apró animációk.
+  - Egységes dizájnrendszer, hogy ne hasson sablonosnak/félkésznek (javaslat: neobrutalista stílus vagy a nextlevelbuilder/ui-ux-pro-max-skill).
+- Adatvédelem, jogi, kommunikáció:
+  - Az adatvédelmi tájékoztatóba a „404 not found studio” mellé a tényleges adatkezelő(k) neve és elérhetősége (nyilvános kiadás előtt kötelező: bejelentkezés, feltöltött képek).
+  - E-mail-cím elírás: „the.offical…” → „official” (ha ez a valós fiók, maradhat, de nyilvánosan érdemes javítani).
+  - tesztelok.html „3 Visszajelzés”: „Kétféleképpen jelezhetsz:”, de csak egy opció (Play Áruház) van → második csatorna (e-mail/Discord) vagy szöveg átírása.
+- Célcsoport: 18–24 évesek (egyetemista/középiskolás baráti társaságok); a funkciókat és a kommunikációt erre szabni.
+- Play Áruház zárt teszt: a 14 napos időszak alatt 1–2 kisebb frissítés (pl. kontraszt, szövegjavítások) a zárt sávra, hogy az élesítési kérdőívben visszajelzés-alapú fejlesztésekkel lehessen igazolni az aktivitást.
+
 # Döntések és szabályok
 - Supabase-műveletek előtt kérdezni, a pontos SQL-lel együtt; csak kifejezett jóváhagyás után.
 - 30 percnél hosszabb szünet után kérdezni: helyi mappa (ő commitol) vagy GitHub main; GitHubra tétel előtt mindig kérdezni.
