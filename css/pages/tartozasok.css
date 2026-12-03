@@ -312,3 +312,72 @@
     -webkit-appearance: none;
     margin: 0;
 }
+
+/* ==========================================================================
+   LEGUTÓBBI TÉTELEK (#legutobbi): monogram · leírás és ki/mikor · összeg
+   ========================================================================== */
+
+.legutobbi-sorok {
+    border-top: 1px solid var(--border-color);
+}
+
+.legutobbi-sor {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 12px;
+    align-items: center;
+    padding: 10px 0;
+}
+
+.legutobbi-sor + .legutobbi-sor {
+    border-top: 1px solid var(--border-color);
+}
+
+.legutobbi-szoveg {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.legutobbi-cim {
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.legutobbi-al {
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+}
+
+.legutobbi-osszeg {
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* a kifizetés és a beszámítás csökkenti a tartozást: zöld */
+.legutobbi-sor.kifizetes .legutobbi-osszeg,
+.legutobbi-sor.beszamitas .legutobbi-osszeg {
+    color: var(--ok-color);
+}
+
+.legutobbi-tobb {
+    width: 100%;
+    min-height: 44px;
+    margin-bottom: 6px;
+    border: 0;
+    border-top: 1px solid var(--border-color);
+    background: none;
+    color: var(--accent-text);
+    font: inherit;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.legutobbi-tobb:focus-visible {
+    outline: 3px solid var(--accent-color);
+    outline-offset: 2px;
+    border-radius: 8px;
+}

@@ -1145,5 +1145,13 @@
     "sw_own_view_desc": "When on, the Group | Mine switch appears at the top of the tier list, so everyone can also see the list based on their own votes. When off, everyone sees only the group's tier list.",
     "home_balance": "Balance",
     "home_balance_ok": "You're all square, you don't owe anyone.",
-    "home_balance_more": "and {n} more"
+    "home_balance_more": "and {n} more",
+    "today_lower": "today",
+    "yesterday": "yesterday",
+    "paid_by": "paid by {name}",
+    "n_people": "{n} people",
+    "recent_paid": "Payment",
+    "recent_offset": "Offset",
+    "show_more": "Show more",
+    "recent_items": "Recent items"
 }

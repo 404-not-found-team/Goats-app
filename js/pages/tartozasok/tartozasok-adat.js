@@ -5,9 +5,11 @@ import { client } from '../../supabase-client.js';
 import { hibaVan } from '../../supabase_hibakezeles.js';
 
 // Az összesítés (ki kinek mennyivel tartozik, RPC) és a régi, azonosító nélküli tételek:
-// { osszesites, legacy }; ha az összesítés nem jött le, undefined
-export async function tartozasokLekerese(groupCode) {
-    const [osszesitesRes, legacyRes] = await Promise.all([
+// és a Legutóbbi tételek nyers sorai (az utolsó felvett tartozás-sorok és egyenlítések):
+// { osszesites, legacy, legutobbi: { tetelek, egyenlitesek } }; ha az összesítés nem jött le, undefined
+const LEGUTOBBI_SOROK = 40; // egy közös költség több sor (fejenként egy), ezért több kell, mint amennyi látszik
+export async function tartozasokLekerese(groupCode, groupId) {
+    const [osszesitesRes, legacyRes, tetelRes, egyenlitesRes] = await Promise.all([
         client.rpc('tartozas_osszesites', { p_group: null }),
         client
             .from('tartozasok')
@@ -15,10 +17,32 @@ export async function tartozasokLekerese(groupCode) {
             .eq('group_code', groupCode)
             .or('ados_id.is.null,hitelezo_id.is.null')
             .order('id', { ascending: false }),
+        client
+            .from('tartozasok')
+            .select('id, miert, mennyiert, hitelezo_id, ados_id, felvette_id, felvetel_ideje')
+            .eq('group_code', groupCode)
+            .not('hitelezo_id', 'is', null)
+            .order('felvetel_ideje', { ascending: false })
+            .limit(LEGUTOBBI_SOROK),
+        groupId
+            ? client
+                .from('tartozas_egyenlitesek')
+                .select('id, fel_a, fel_b, osszeg, tipus, letrehozta, letrehozva')
+                .eq('group_id', groupId)
+                .not('visszavonva', 'is', true)
+                .order('letrehozva', { ascending: false })
+                .limit(15)
+            : Promise.resolve({ data: [], error: null }),
     ]);
     if (hibaVan(osszesitesRes.error, 'az összesítés betöltésekor')) return undefined;
     hibaVan(legacyRes.error, 'a régi tartozások betöltésekor');
-    return { osszesites: osszesitesRes.data || [], legacy: legacyRes.data || [] };
+    hibaVan(tetelRes.error, 'a legutóbbi tételek betöltésekor');
+    hibaVan(egyenlitesRes.error, 'az egyenlítések betöltésekor');
+    return {
+        osszesites: osszesitesRes.data || [],
+        legacy: legacyRes.data || [],
+        legutobbi: { tetelek: tetelRes.data || [], egyenlitesek: egyenlitesRes.data || [] },
+    };
 }
 
 // Csak az összesítés (ki kinek mennyivel tartozik) a főoldal egyenleg-kártyájának; hibánál undefined

@@ -62,6 +62,15 @@
                 <div id="csoport-sorok" class="csoport-sorok"></div>
                 <div id="regi-tetelek" class="regi-tetelek" hidden></div>
             </section>
+
+            <!-- Legutóbbi tételek: az utolsó tartozások és egyenlítések időrendben (tartozasok.js, rajzolLegutobbit) -->
+            <section id="legutobbi" class="csoport-tartozasok legutobbi" aria-labelledby="legutobbi-cim" hidden>
+                <div class="csoport-osszegzo">
+                    <h2 id="legutobbi-cim" class="csoport-osszegzo-cim" data-i18n="recent_items">Legutóbbi tételek</h2>
+                </div>
+                <div id="legutobbi-sorok" class="legutobbi-sorok"></div>
+                <button type="button" id="legutobbi-tobb" class="legutobbi-tobb" aria-controls="legutobbi-sorok" hidden></button>
+            </section>
         </div>
     </div>
 

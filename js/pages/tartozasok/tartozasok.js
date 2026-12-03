@@ -226,7 +226,8 @@ function nyitottOsszeg(adosId, hitelezoId) {
 async function loadTartozasok(elsoBetoltes = false) {
     const groupCode = aktualisGroupCode();
 
-    await betolt('tartozasok', () => tartozasokLekerese(groupCode), megjelenitTartozasok, { taroltElobb: elsoBetoltes === true });
+    const groupId = window.goatsAuth?.getState()?.group?.id || null;
+    await betolt('tartozasok', () => tartozasokLekerese(groupCode, groupId), megjelenitTartozasok, { taroltElobb: elsoBetoltes === true });
 }
 
 const getTolTol = tolTol;
@@ -256,6 +257,7 @@ function megjelenitTartozasok(adat) {
     rajzolCsoportot(members);
     rajzolRegiTeteleket(members, adat.legacy || []);
     frissitSajatEgyenleget(members);
+    rajzolLegutobbit(members, adat.legutobbi);
 
     // A nyitott panel a friss számokat mutassa (kifizetés, törlés, egyenlítés után)
     if (nyitottPar) nyisdPart(nyitottPar.ados, nyitottPar.hitelezo, { frissites: true });
@@ -368,6 +370,105 @@ function rajzolRegiTeteleket(members, legacy) {
     }));
     kontener.replaceChildren(cim, csoport);
     kontener.hidden = false;
+}
+
+// ---------- Legutóbbi tételek ----------
+// Az utolsó felvett tartozások és egyenlítések időrendben. Egy közös költség fejenként egy sor az adatbázisban:
+// itt egybevonjuk (ugyanaz a felvevő, fizető, leírás és időpont), az összeg a részek összege.
+const LEGUTOBBI_LATSZIK = 5;
+const LEGUTOBBI_MAX = 15;
+let legutobbiMind = false; // a "Továbbiak" gomb állapota
+
+// "ma", "tegnap", különben rövid dátum ("dec. 1.", más évben évszámmal)
+function relativDatum(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    const nap = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+    const kulonbseg = Math.round((nap(new Date()) - nap(d)) / 86400000);
+    if (kulonbseg === 0) return tr('today_lower', 'ma');
+    if (kulonbseg === 1) return tr('yesterday', 'tegnap');
+    const opciok = { month: 'short', day: 'numeric' };
+    if (d.getFullYear() !== new Date().getFullYear()) opciok.year = 'numeric';
+    return d.toLocaleDateString(goatsNyelv.locale(), opciok);
+}
+
+function legutobbiElemek(legutobbi) {
+    const csoportok = new Map();
+    (legutobbi.tetelek || []).forEach(t => {
+        // másodpercre kerekítve: egy mentés sorai egyszerre kerülnek be
+        const kulcs = [t.felvette_id, t.hitelezo_id, t.miert, String(t.felvetel_ideje || '').slice(0, 19)].join('|');
+        const cs = csoportok.get(kulcs);
+        if (cs) {
+            cs.osszeg += Number(t.mennyiert) || 0;
+            cs.fo += 1;
+        } else {
+            csoportok.set(kulcs, {
+                tipus: 'tetel', ido: t.felvetel_ideje, szemely: t.hitelezo_id, fo: 1,
+                cim: String(t.miert || '').replace(/\s*\([^)]*\)\s*$/, ''), // a "(3 660 Ft / 2 fő)" záradék az összegnél látszik
+                osszeg: Number(t.mennyiert) || 0,
+            });
+        }
+    });
+    const egyenlitesek = (legutobbi.egyenlitesek || []).map(e => ({
+        tipus: e.tipus === 'kifizetes' ? 'kifizetes' : 'beszamitas', ido: e.letrehozva, szemely: e.letrehozta,
+        osszeg: Number(e.osszeg) || 0,
+    }));
+    return [...csoportok.values(), ...egyenlitesek]
+        .sort((a, b) => new Date(b.ido) - new Date(a.ido))
+        .slice(0, LEGUTOBBI_MAX);
+}
+
+function legutobbiSor(e, members) {
+    const sor = document.createElement('div');
+    sor.className = `legutobbi-sor ${e.tipus}`;
+    const index = members.findIndex(m => m.user_id === e.szemely);
+
+    const szoveg = document.createElement('span');
+    szoveg.className = 'legutobbi-szoveg';
+    const cim = document.createElement('span');
+    cim.className = 'legutobbi-cim';
+    const al = document.createElement('span');
+    al.className = 'legutobbi-al';
+    const ki = tagNev(e.szemely);
+    if (e.tipus === 'tetel') {
+        cim.textContent = e.cim;
+        al.textContent = [
+            tr('paid_by', '{name} fizette', { name: ki }),
+            e.fo > 1 ? tr('n_people', '{n} fő', { n: e.fo }) : '',
+            relativDatum(e.ido),
+        ].filter(Boolean).join(' · ');
+    } else {
+        cim.textContent = e.tipus === 'kifizetes' ? tr('recent_paid', 'Kifizetés') : tr('recent_offset', 'Beszámítás');
+        al.textContent = [ki, relativDatum(e.ido)].filter(Boolean).join(' · ');
+    }
+    szoveg.append(cim, al);
+
+    const osszeg = document.createElement('span');
+    osszeg.className = 'legutobbi-osszeg';
+    osszeg.textContent = formatFt(e.osszeg);
+
+    sor.append(tagAvatar(members[index], index), szoveg, osszeg);
+    return sor;
+}
+
+function rajzolLegutobbit(members, legutobbi) {
+    const szakasz = document.getElementById('legutobbi');
+    if (!szakasz) return;
+    const elemek = legutobbi ? legutobbiElemek(legutobbi) : [];
+    szakasz.hidden = elemek.length === 0;
+    if (!elemek.length) return;
+
+    const latszik = legutobbiMind ? elemek : elemek.slice(0, LEGUTOBBI_LATSZIK);
+    document.getElementById('legutobbi-sorok').replaceChildren(...latszik.map(e => legutobbiSor(e, members)));
+
+    const gomb = document.getElementById('legutobbi-tobb');
+    gomb.hidden = elemek.length <= LEGUTOBBI_LATSZIK;
+    gomb.textContent = legutobbiMind ? tr('show_less', 'Kevesebb') : tr('show_more', 'Továbbiak');
+    gomb.setAttribute('aria-expanded', String(legutobbiMind));
+    gomb.onclick = () => {
+        legutobbiMind = !legutobbiMind;
+        rajzolLegutobbit(members, legutobbi);
+    };
 }
 
 // "Az én egyenlegem": nettó egyenleg (+ jár, − tartozol), alatta kinek tartozom és ki tartozik nekem

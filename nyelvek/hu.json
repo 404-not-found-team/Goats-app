@@ -1130,5 +1130,13 @@
     "sw_own_view_desc": "Bekapcsolva a ranglista tetején megjelenik a Csoport | Saját kapcsoló, és mindenki a saját szavazatai szerinti listát is megnézheti. Kikapcsolva mindenki csak a csoport ranglistáját látja.",
     "home_balance": "Egyenleg",
     "home_balance_ok": "Rendben vagy, senkinek nem tartozol.",
-    "home_balance_more": "és még {n}"
+    "home_balance_more": "és még {n}",
+    "today_lower": "ma",
+    "yesterday": "tegnap",
+    "paid_by": "{name} fizette",
+    "n_people": "{n} fő",
+    "recent_paid": "Kifizetés",
+    "recent_offset": "Beszámítás",
+    "show_more": "Továbbiak",
+    "recent_items": "Legutóbbi tételek"
 }
