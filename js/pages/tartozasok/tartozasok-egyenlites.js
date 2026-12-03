@@ -14,7 +14,7 @@ function nev(id) {
 }
 
 // Ikonok a sorok végén
-const KUKA = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"></path><path d="M10 11v6M14 11v6"></path><path d="M6 7l1 13h10l1-13"></path><path d="M9 7V4h6v3"></path></svg>';
+const KUKA = '<span class="rajz-ikon rajz-kuka" aria-hidden="true"></span>' // a haver rajza (img/nav/bin.webp), css/base/segedosztalyok.css;
 const NYIL = '<svg class="par-nyil" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>';
 
 function elem(tag, osztaly, szoveg) {

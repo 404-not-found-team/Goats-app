@@ -16,7 +16,7 @@ const megjelol = () => { try { localStorage.setItem(TAROLO, '1'); } catch { /* n
 const SABLON = () => `
   <div id="ertesites-ajanlo" class="sm-overlay app-ablak-hatter" hidden>
     <div class="app-ablak app-ablak-kerdes" role="alertdialog" aria-modal="true" aria-labelledby="ertesites-ajanlo-cim">
-      <div class="app-ablak-ikon" aria-hidden="true">🔔</div>
+      <div class="app-ablak-ikon" aria-hidden="true"><span class="rajz-ikon rajz-csengo"></span></div>
       <h3 id="ertesites-ajanlo-cim" class="app-ablak-cim">${tr('push_offer_title', 'Kérsz értesítéseket?')}</h3>
       <p class="app-ablak-szoveg">${tr('push_offer_text', 'Szólunk, ha valaki tartozást ír fel neked, vagy új esemény kerül a naptárba. Bármikor kikapcsolhatod a beállításokban.')}</p>
       <p id="ertesites-ajanlo-allapot" class="sm-status sm-status-small" role="status" aria-live="polite"></p>

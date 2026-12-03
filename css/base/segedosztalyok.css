@@ -212,3 +212,39 @@
     font-weight: 800;
     overflow-wrap: anywhere;
 }
+
+/* A haver rajzolt ikonjai (img/nav/*.webp) maszkként, a szöveg színében (currentColor), mint a menüikonok.
+   Használat: <span class="rajz-ikon rajz-kuka" aria-hidden="true"></span>; méret: a szülő font-size-ától
+   független, alapból 20 px (a .ures-allapot-ikon és az .app-ablak-ikon nagyobbra veszi). */
+.rajz-ikon {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    background-color: currentColor;
+    vertical-align: middle;
+    -webkit-mask: var(--ikon) center / contain no-repeat;
+    mask: var(--ikon) center / contain no-repeat;
+}
+
+.rajz-kuka {
+    --ikon: url("../../img/nav/bin.webp");
+}
+
+.rajz-csengo {
+    --ikon: url("../../img/nav/bell.webp");
+}
+
+.rajz-ora {
+    --ikon: url("../../img/nav/clock.webp");
+}
+
+.rajz-kep {
+    --ikon: url("../../img/nav/picture.webp");
+}
+
+.ures-allapot-ikon .rajz-ikon,
+.app-ablak-ikon .rajz-ikon {
+    width: 30px;
+    height: 30px;
+}

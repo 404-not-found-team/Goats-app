@@ -375,7 +375,7 @@ function szabalySorHozzaadasa(cim = '', szoveg = '', nyitva = true) {
             <button type="button" class="jsz-fogo" aria-label="${tr('drag_rule', 'Áthelyezés (húzd, vagy a fel/le nyíllal)')}">⋮⋮</button>
             <span class="jsz-szam" aria-hidden="true"></span>
             <button type="button" class="jsz-szk-cim" aria-expanded="false"></button>
-            <button type="button" class="jsz-szk-torles" aria-label="${tr('rule_delete', 'Szabály törlése')}">🗑️</button>
+            <button type="button" class="jsz-szk-torles" aria-label="${tr('rule_delete', 'Szabály törlése')}"><span class="rajz-ikon rajz-kuka" aria-hidden="true"></span></button>
         </div>
         <div class="jsz-szk-test" hidden>
             <input type="text" class="jsz-mezo jatek-lepes-cim-input" maxlength="80" placeholder="${tr('rule_title_ph', 'Szabály címe (pl. Ász – vízesés)')}" aria-label="${tr('rule_title', 'Szabály címe')}">

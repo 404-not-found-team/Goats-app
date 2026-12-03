@@ -65,8 +65,10 @@ function uresAllapot(lathato) {
     if (lathato && !placeholder.hasChildNodes()) {
         const ikon = document.createElement('span');
         ikon.className = 'ures-allapot-ikon';
-        // statikus, saját SVG (nem felhasználói adat)
-        ikon.innerHTML = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="8.5" cy="9.5" r="1.5"></circle><path d="M21 16l-5-5-9 9"></path></svg>';
+        const rajz = document.createElement('span'); // a haver rajza (img/nav/picture.webp)
+        rajz.className = 'rajz-ikon rajz-kep';
+        rajz.setAttribute('aria-hidden', 'true');
+        ikon.appendChild(rajz);
         const cim = document.createElement('p');
         cim.className = 'ures-allapot-cim';
         cim.textContent = tr('no_pictures_yet', 'Még nincsenek képek');

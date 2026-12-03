@@ -312,7 +312,11 @@ function keszitTorlesGomb() {
     const gomb = document.createElement('button');
     gomb.type = 'button';
     gomb.className = 'hozzavalo-torles-btn';
-    gomb.textContent = '🗑️';
+    gomb.setAttribute('aria-label', tr('delete', 'Törlés'));
+    const ikon = document.createElement('span');
+    ikon.className = 'rajz-ikon rajz-kuka';
+    ikon.setAttribute('aria-hidden', 'true');
+    gomb.appendChild(ikon);
     gomb.addEventListener('click', () => torolSor(gomb));
     return gomb;
 }
