@@ -1,8 +1,8 @@
 // Első megnyitáskor (bejelentkezve) egy kis ablak felajánlja az értesítések bekapcsolását.
 // Az engedélykérő rendszerablakot csak az "Igen" gomb nyomására hívjuk meg: a böngészők (Safari, Firefox)
 // csak felhasználói mozdulatra engedik, a Chrome pedig a kérés nélkül felugró ablakokat elnémítja.
-// Eszközönként egyszer jelenik meg (localStorage: goats_ertesites_felajanlva); utána a beállításokban kapcsolható.
-import { tamogatott, bekapcsol } from './ertesitesek.js';
+// Csak telefonon (gépre nem küldünk értesítést). Eszközönként egyszer jelenik meg (localStorage: goats_ertesites_felajanlva); utána a beállításokban kapcsolható.
+import { tamogatott, bekapcsol, telefonon } from './ertesitesek.js';
 import { fokuszAllit } from '../segedek/modal-fokusz.js';
 
 const TAROLO = 'goats_ertesites_felajanlva';
@@ -30,7 +30,7 @@ const SABLON = () => `
 
 export function ertesitesFelajanlas(state) {
     if (!state?.user || olvas()) return;
-    if (!tamogatott() || Notification.permission !== 'default') return;
+    if (!tamogatott() || !telefonon() || Notification.permission !== 'default') return; // csak telefonon
 
     document.body.insertAdjacentHTML('beforeend', SABLON());
     const ablak = document.getElementById('ertesites-ajanlo');

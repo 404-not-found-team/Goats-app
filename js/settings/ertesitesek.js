@@ -13,6 +13,14 @@ const kliens = () => window._supabase || null;
 export const tamogatott = () =>
     'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 
+// Értesítést csak telefonra (és tabletre) küldünk, gépre nem: ott a kapcsoló és a felajánló ablak sem
+// jelenik meg, a korábbi gépes feliratkozást pedig megszüntetjük (initErtesitesek).
+// Az iPadOS asztali Safarinak mondja magát, ezért az érintőpontok számát is nézzük.
+export const telefonon = () =>
+    navigator.userAgentData?.mobile === true
+    || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
+    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
 // iPhone/iPad: a push csak a kezdőképernyőre tett (telepített) appban érhető el
 const iosBongeszoben = () =>
     /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.matchMedia('(display-mode: standalone)').matches;
@@ -69,9 +77,14 @@ export function initErtesitesek(state) {
     const allapot = document.getElementById('ertesites-allapot');
     if (!szakasz || !gomb) return;
 
-    // csak bejelentkezve van értelme (a feliratkozás a felhasználóhoz tartozik)
-    szakasz.hidden = !state?.user;
+    // csak bejelentkezve van értelme (a feliratkozás a felhasználóhoz tartozik), és csak telefonon
+    szakasz.hidden = !state?.user || !telefonon();
     if (!state?.user) return;
+    if (!telefonon()) {
+        // gépen nem küldünk: ha korábban itt bekapcsolta, csendben leiratkozunk
+        leiratkozas().catch(() => { /* nem kritikus */ });
+        return;
+    }
 
     const uzenet = (szoveg = '', hiba = false) => {
         allapot.textContent = szoveg;
