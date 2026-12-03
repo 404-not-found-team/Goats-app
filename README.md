@@ -54,7 +54,7 @@ Utána: http://localhost:8099/index.html
 
 ### Ellenőrzések
 Minden push után a GitHub lefuttatja ([`.github/workflows/ellenorzes.yml`](.github/workflows/ellenorzes.yml)):
-ESLint a JS-re, Stylelint a CSS-re (nincs `!important`, nincs beégetett szín a `valtozok.css`-en kívül), és az
+ESLint a JS-re (köztük egy saját XSS-szabály: `innerHTML`-be csak `esc()`-elt vagy saját, statikus tartalom kerülhet, lásd `eszkozok/eslint/`), Stylelint a CSS-re (nincs `!important`, nincs beégetett szín a `valtozok.css`-en kívül), és az
 [`eszkozok/ellenorzes.mjs`](eszkozok/ellenorzes.mjs) (a három nyelvi fájl kulcsai egyeznek, nincs inline stílus
 vagy `onclick`, a `sw.js` listáiban minden fájl létezik, és a `CACHE_NEV` megemelkedett). Hibánál piros X a commit mellett.
 

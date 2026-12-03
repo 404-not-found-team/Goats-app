@@ -498,3 +498,27 @@ ul#navBar li a:focus-visible .rovid-szoveg {
     display: inline-block;
     font-size: var(--fs-base);
 }
+
+/* "Nincs internet" sáv (js/segedek/offline-jelzo.js): az oldal tetején, a fejléc fölött */
+.offline-sav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 8px 4px 0;
+    padding: 8px 12px;
+    border: 1px solid color-mix(in srgb, var(--figyel-color) 40%, transparent);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--figyel-color) 12%, var(--card-bg));
+    color: var(--text-primary);
+    font-size: var(--fs-sm);
+    line-height: 1.4;
+}
+
+.offline-sav::before {
+    content: "";
+    flex-shrink: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--figyel-color);
+}

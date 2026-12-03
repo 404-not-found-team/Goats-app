@@ -27,6 +27,7 @@ const blank = () => ({
   members: [],       // [{ user_id, display_name, group_role }]
   beallitasok: {},   // globális kapcsolók (public.app_kapcsolok): { kulcs: boolean }, FELADAT15
   allapotHiba: false, // igaz, ha a profil/csoport lekérdezése hibázott: a group=null ekkor NEM jelenti biztosan, hogy nincs csoportja
+  offline: false,     // igaz, ha a legutóbbi frissítés hálózati hiba miatt nem sikerült (az utoljára látott adatok látszanak)
 });
 
 const state = blank();
@@ -149,7 +150,8 @@ async function kapcsolokBetoltese() {
 // sessiont ilyenkor meghagyja, mi pedig a felhasználójával és a pillanatképpel dolgozunk tovább, a helyi
 // adatokat nem töröljük. Ha visszajön a net, a refresh() megújítja a tokent (lásd 'online' figyelő lent).
 function halozatiHiba(err) {
-  return navigator.onLine === false || err?.name === 'AuthRetryableFetchError' || err?.status === 0;
+  return navigator.onLine === false || err?.name === 'AuthRetryableFetchError' || err?.status === 0
+    || /Failed to fetch|NetworkError|Load failed|network/i.test(String(err?.message || ''));
 }
 
 function taroltSession() {
@@ -169,6 +171,7 @@ export async function refresh() {
   if (!session?.user && halozatiHiba(sessionErr) && taroltSession()) {
     // Nincs net: az eddigi (pillanatképből betöltött) állapot marad, semmit nem törlünk
     state.allapotHiba = true;
+    state.offline = true;
     emit();
     return state;
   }
@@ -206,11 +209,13 @@ export async function refresh() {
     state.session = session;
     state.user = session.user;
     state.allapotHiba = true;
+    state.offline = halozatiHiba(profileRes.error || memberRes.error);
     emit();
     return state;
   }
 
   state.allapotHiba = false;
+  state.offline = false;
 
   const profile = profileRes.data ?? null;
   const membership = memberRes.data ?? null;
@@ -315,6 +320,7 @@ async function indit() {
   if (kor !== null) {
     state.session = session;
     state.user = user;
+    state.offline = !!tarolt || navigator.onLine === false;
     jeloles('auth-pillanatkep');
     hatterFrissites(kor < SNAPSHOT_FRISS_MS);
     return state;
@@ -369,4 +375,4 @@ client.auth.onAuthStateChange((event) => {
 window.goatsAuth = {
   ready, refresh, getState, onChange, signOut, joinGroup, createGroup, leaveGroup, callRpc,
   isSuperadmin, oldalEngedelyezett, funkcioEngedelyezett,
-};
+};

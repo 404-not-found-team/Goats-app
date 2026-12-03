@@ -9,5 +9,6 @@ import './segedek/kep-gyorsitotar.js';
 import './segedek/funkcio-kapcsolo.js';
 import './segedek/oldal-orzo.js';
 import './segedek/adat-gyorsitotar.js';
+import './segedek/offline-jelzo.js';
 import './admin-muveletek.js';
 import './supabase_hibakezeles.js';

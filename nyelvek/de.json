@@ -1097,5 +1097,6 @@
     "copy_failed": "Kopieren fehlgeschlagen. Schreib dir den Code auf.",
     "group_debts_others": "Weitere Schulden der Gruppe",
     "n_open": "{n} offen",
-    "all_settled": "alles beglichen"
+    "all_settled": "alles beglichen",
+    "offline_banner": "Kein Internet. Du siehst die zuletzt geladenen Daten; Änderungen werden gerade nicht gespeichert."
 }

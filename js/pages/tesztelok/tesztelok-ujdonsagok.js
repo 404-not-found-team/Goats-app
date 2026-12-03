@@ -9,16 +9,19 @@ export const UJDONSAGOK = [
             'Ranglista: tompítottabb, egymáshoz illő színek az S–D szinteken',
             'Tartozások: a csoport többi tartozása összecsukható, a saját sorod csak fent, Az én egyenlegem kártyán van',
             'A Sötét téma is lila kiemelőszínt kapott, mint az app többi része',
+            'Ha nincs internet, egy sáv jelzi az oldal tetején, hogy az utoljára látott adatokat látod',
         ],
         en: [
             'Tier list: softer colours for the S–D tiers that go well together',
             'Debts: the rest of the group’s debts can be collapsed, and your own row is only shown at the top, on the My balance card',
             'The Dark theme now uses the purple accent too, like the rest of the app',
+            'Without internet, a bar at the top of the page tells you that you are seeing the last loaded data',
         ],
         de: [
             'Rangliste: gedämpftere, aufeinander abgestimmte Farben für die Stufen S–D',
             'Schulden: die übrigen Schulden der Gruppe lassen sich einklappen, deine eigene Zeile steht nur oben auf der Karte „Mein Saldo“',
             'Auch das Design Dunkel hat jetzt die lila Akzentfarbe wie der Rest der App',
+            'Ohne Internet zeigt oben auf der Seite ein Hinweis, dass du die zuletzt geladenen Daten siehst',
         ],
     },
     {

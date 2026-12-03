@@ -24,10 +24,11 @@ function elem(tag, osztaly, szoveg) {
   return e;
 }
 
-function ikonGomb(osztaly, ikon, cimke) {
+// ikonSvg: csak saját, statikus SVG (pl. KUKA), soha nem felhasználói adat
+function ikonGomb(osztaly, ikonSvg, cimke) {
   const g = elem('button', osztaly);
   g.type = 'button';
-  g.innerHTML = ikon;
+  g.innerHTML = ikonSvg;
   g.setAttribute('aria-label', cimke);
   g.title = cimke;
   return g;

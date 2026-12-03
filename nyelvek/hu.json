@@ -1082,5 +1082,6 @@
     "copy_failed": "Nem sikerült másolni, írd le a kódot.",
     "group_debts_others": "A csoport többi tartozása",
     "n_open": "{n} nyitott",
-    "all_settled": "mind rendezve"
+    "all_settled": "mind rendezve",
+    "offline_banner": "Nincs internet. Az utoljára látott adatokat látod, a módosítások most nem mentődnek."
 }

@@ -1097,5 +1097,6 @@
     "copy_failed": "Couldn't copy. Write the code down.",
     "group_debts_others": "Other debts in the group",
     "n_open": "{n} open",
-    "all_settled": "all settled"
+    "all_settled": "all settled",
+    "offline_banner": "No internet. You're seeing the last loaded data; changes can't be saved right now."
 }
