@@ -1186,5 +1186,7 @@
     "remove_from_group": "Aus der Gruppe entfernen",
     "member_removed": "{name} entfernt.",
     "n_members_you_admin": "{n} Mitglieder · du bist Admin",
-    "n_members": "{n} Mitglieder"
+    "n_members": "{n} Mitglieder",
+    "push_desc_short": "Bei Schulden und neuen Terminen. Pro Gerät einstellen.",
+    "gcal_desc_short": "In einem eigenen „ATG“-Kalender, mit deiner E-Mail geteilt."
 }

@@ -1186,5 +1186,7 @@
     "remove_from_group": "Remove from group",
     "member_removed": "{name} removed.",
     "n_members_you_admin": "{n} members · you're the admin",
-    "n_members": "{n} members"
+    "n_members": "{n} members",
+    "push_desc_short": "For new debts and events. Set on each device.",
+    "gcal_desc_short": "In a separate “ATG” calendar, shared with your email."
 }

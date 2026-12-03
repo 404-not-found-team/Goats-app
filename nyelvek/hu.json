@@ -1171,5 +1171,7 @@
     "remove_from_group": "Eltávolítás a csoportból",
     "member_removed": "{name} eltávolítva.",
     "n_members_you_admin": "{n} tag · te vagy az admin",
-    "n_members": "{n} tag"
+    "n_members": "{n} tag",
+    "push_desc_short": "Tartozás vagy új esemény esetén. Eszközönként külön.",
+    "gcal_desc_short": "Külön „ATG” naptárban, az e-mail címeddel megosztva."
 }

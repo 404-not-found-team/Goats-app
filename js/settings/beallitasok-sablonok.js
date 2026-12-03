@@ -214,7 +214,7 @@ const BEALLITASOK_MODAL = `
             <div id="ertesites-szakasz" class="beall-kapcsolo-sor" hidden>
               <span class="beall-kapcsolo-szoveg">
                 <span id="ertesites-cimke" class="beall-sor-cim">${tr('push_title', 'Push értesítések')}</span>
-                <span id="ertesites-leiras" class="szoveg-kicsi">${tr('push_desc', 'Értesítést kapsz, ha valaki tartozást ír fel neked, vagy új eseményt vesz fel a naptárba. Eszközönként külön kell bekapcsolni.')}</span>
+                <span id="ertesites-leiras" class="szoveg-kicsi">${tr('push_desc_short', 'Tartozás vagy új esemény esetén. Eszközönként külön.')}</span>
                 <span id="ertesites-allapot" class="sm-status sm-status-small" role="status" aria-live="polite"></span>
               </span>
               <button id="ertesites-kapcsolo" type="button" class="ertesites-kapcsolo" role="switch" aria-checked="false" aria-labelledby="ertesites-cimke" aria-describedby="ertesites-leiras">
@@ -225,7 +225,7 @@ const BEALLITASOK_MODAL = `
             <div id="gnaptar-szakasz" class="beall-kapcsolo-sor" hidden>
               <span class="beall-kapcsolo-szoveg">
                 <span id="gnaptar-cimke" class="beall-sor-cim">${tr('gcal_name', 'Google Naptár')}</span>
-                <span id="gnaptar-leiras" class="szoveg-kicsi">${tr('gcal_desc', 'A csoport eseményei megjelennek a Google Naptáradban, egy külön „ATG” naptárban. Ehhez a naptárt megosztjuk az e-mail címeddel.')}</span>
+                <span id="gnaptar-leiras" class="szoveg-kicsi">${tr('gcal_desc_short', 'Külön „ATG” naptárban, az e-mail címeddel megosztva.')}</span>
                 <span id="gnaptar-allapot" class="sm-status sm-status-small" role="status" aria-live="polite"></span>
               </span>
               <button id="gnaptar-kapcsolo" type="button" class="ertesites-kapcsolo" role="switch" aria-checked="false" aria-labelledby="gnaptar-cimke" aria-describedby="gnaptar-leiras">
