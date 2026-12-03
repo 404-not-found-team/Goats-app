@@ -117,19 +117,22 @@
     --install-btn-shadow-hover: 0 6px 16px rgba(217, 119, 6, 0.5);
 }
 
+/* Mélylila: a régi lila téma megújítva. Tömör (nem áttetsző) kártyák lilás sötét háttéren, élénkebb lila
+   kiemelőszín sötét gombfelirattal, a többi témához igazított változókkal.
+   Kontraszt a kártyán (#1e1932): fő szöveg ~14:1, halvány ~7:1, kiemelő ~9:1, gombfelirat ~7:1. */
 [data-theme="deep-purple"] {
-    --bg-color: #181528;
-    --bg-gradient: linear-gradient(135deg, #2d1f47 0%, #0f0c1b 100%);
-    --card-bg: rgba(35, 31, 58, 0.85);
-    --inner-bg: #121020;
-    --input-bg: #121020;
-    --border-color: #3e3363;
-    --text-primary: #ebdfff;
-    --text-secondary: #998eb8;
-    --accent-color: #8b5cf6;
-    --accent-hover: #7c3aed;
-    --accent-text: #c4b5fd;
-    --on-accent: #000000;
+    --bg-color: #14111f;
+    --bg-gradient: linear-gradient(180deg, #19152a 0%, #100d1a 100%);
+    --card-bg: #1e1932;
+    --inner-bg: #262040;
+    --input-bg: #262040;
+    --border-color: #362d57;
+    --text-primary: #efebfa;
+    --text-secondary: #ada5c9;
+    --accent-color: #b394ff;
+    --accent-hover: #9672f5;
+    --accent-text: #d0bcff;
+    --on-accent: #1a0f36;
     --hiba-color: #f87171;
     --ok-color: #34d399;
     --on-hiba: #1f0707;
@@ -137,12 +140,12 @@
     --figyel-color: #fbbf24;
     color-scheme: dark;
 
-    --install-card-bg: linear-gradient(135deg, rgba(139, 92, 246, 0.18) 0%, rgba(24, 21, 40, 0.95) 100%);
-    --install-card-border: rgba(139, 92, 246, 0.4);
+    --install-card-bg: linear-gradient(135deg, rgba(179, 148, 255, 0.14) 0%, rgba(30, 25, 50, 0.95) 100%);
+    --install-card-border: rgba(179, 148, 255, 0.38);
 
     /* Gomb árnyékok */
-    --install-btn-shadow: 0 4px 12px rgba(139, 92, 246, 0.35);
-    --install-btn-shadow-hover: 0 6px 16px rgba(139, 92, 246, 0.5);
+    --install-btn-shadow: 0 4px 12px rgba(179, 148, 255, 0.28);
+    --install-btn-shadow-hover: 0 6px 16px rgba(179, 148, 255, 0.42);
 }
 
 [data-theme="neon"] {
