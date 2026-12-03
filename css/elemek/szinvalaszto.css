@@ -7,7 +7,7 @@
 .szv-hatter {
     position: fixed;
     inset: 0;
-    z-index: 2000;
+    z-index: 10060; /* az ablakok (ablak.css 10000, megerősítő 10050) fölött, mert azokból nyílik; a toast (10040) alatt nem baj */
     display: flex;
     align-items: flex-end;
     justify-content: center;
