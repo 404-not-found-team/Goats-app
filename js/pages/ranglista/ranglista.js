@@ -2,6 +2,7 @@
 // Modul: az adatréteg (ranglista-adat.js) végzi a Supabase-hívásokat; ez a fájl a felület és a vezérlés.
 
 import { helyezesMentese, ranglistaLekerese } from './ranglista-adat.js';
+import { kezdoLepesKesz } from '../../segedek/kezdo-lepesek.js';
 import { betolt } from '../../segedek/adat-gyorsitotar.js';
 import { allapot, osszetevokItalonkent } from './ranglista-allapot.js';
 import { alkalmazSzurot, betoltSajatSzuro, nyisdSzuroModal, zardSzuroModal } from './ranglista-szuro.js';
@@ -100,7 +101,7 @@ async function kategoriatValaszt(tier) {
         rendezKartyakatContainerben(celZona);
 
         if (groupCode) {
-            await helyezesMentese(allapot.aktivElemId, tier, groupCode);
+            if (await helyezesMentese(allapot.aktivElemId, tier, groupCode)) kezdoLepesKesz('ital');
         }
     }
 

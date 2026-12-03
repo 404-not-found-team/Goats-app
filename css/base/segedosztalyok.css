@@ -183,3 +183,32 @@
     outline: 3px solid var(--accent-text);
     outline-offset: 2px;
 }
+
+/* Meghívó: a csoport kezdőbetűje körben, alatta a név (nyitó oldal és a belépés ablak) */
+.meghivo-betu {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    margin-bottom: 6px;
+    border: 2px solid var(--accent-color);
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--accent-color) 22%, var(--card-bg));
+    color: var(--accent-text);
+    font-size: 1.75rem;
+    font-weight: 800;
+}
+
+.meghivo-kicsi {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+}
+
+.meghivo-nev {
+    margin: 0;
+    color: var(--text-primary);
+    font-size: 1.6rem;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}

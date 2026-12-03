@@ -3,6 +3,10 @@
 // az app.html-en tölt be, ide nem.
 import { ready, getState, signInWithGoogle } from '../../hitelesites.js';
 import { ut } from '../../segedek/utvonal.js';
+import { meghivoLinkbol, taroltMeghivo, meghivoTorles, csoportnevKodbol } from '../../segedek/meghivo.js';
+
+// Meghívó link: a kódot elmentjük (a gyors-atiranyitas.js is megteszi), és a címből kivesszük
+meghivoLinkbol();
 
 // Gyors, hálózat nélküli előzetes ellenőrzés: a supabase-js alapból a localStorage-ban tárolja a
 // munkamenet-tokent ("sb-<projekt>-auth-token" néven). Ha ez megvan, szinte biztos, hogy a
@@ -35,6 +39,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         return;
     }
 
+    meghivoMegjelenites();
+
     // Google bejelentkezés gomb
     const btn = document.getElementById('google-login-btn');
     const statusz = document.getElementById('login-status');
@@ -55,6 +61,33 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     });
 });
+
+// Meghívó: a belépés kártya tetején "Meghívtak ide: <csoport neve>"; a nyitó cím és a képek ilyenkor elrejtve
+// (.meghivo-mod). Ha a kód már nem érvényes, egy rövid jelzés, és a sima nyitó oldal marad.
+async function meghivoMegjelenites() {
+    const meghivo = taroltMeghivo();
+    if (!meghivo) return;
+    const kontener = document.getElementById('kijelentkezett-nezet');
+    const resz = document.getElementById('meghivo-resz');
+    const nevElem = document.getElementById('meghivo-nev');
+    if (!kontener || !resz || !nevElem) return;
+
+    let nev;
+    try {
+        nev = await csoportnevKodbol(meghivo.kod);
+    } catch {
+        nev = undefined; // hálózati hiba: név nélkül mutatjuk, a csatlakozás belépés után úgyis ellenőriz
+    }
+    if (nev === null) {
+        meghivoTorles();
+        document.getElementById('meghivo-ervenytelen').hidden = false;
+        return;
+    }
+    nevElem.textContent = nev || tr('invite_a_group', 'egy csoportba');
+    document.getElementById('meghivo-betu').textContent = (nev || '+').charAt(0).toUpperCase();
+    resz.hidden = false;
+    kontener.classList.add('meghivo-mod');
+}
 
 // PWA telepítés: lapfüles útmutató (Android / iPhone / Számítógép). A felismert eszköz füle nyílik meg,
 // és ha a böngésző felkínálja (beforeinstallprompt), megjelenik az egy koppintásos telepítés gomb.

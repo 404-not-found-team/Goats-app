@@ -1,6 +1,6 @@
 // Cache verzió: minden éles kiadás után EMELD (pl. 'goats-v8'), hogy a felhasználók
 // eszközén a régi, lecserélt fájlok biztosan frissüljenek.
-const CACHE_NEV = 'goats-v165';
+const CACHE_NEV = 'goats-v166';
 
 // Az italok rétegképei (a ?v= verzióval együtt) külön, tartós tárba kerülnek: onnan azonnal jönnek,
 // nem kérjük le őket újra minden megnyitáskor, és a CACHE_NEV emelésekor sem törlődnek (az activate a
@@ -98,6 +98,9 @@ const KOZOS_JS = [
     'js/segedek/ures-allapot.js',
     'js/segedek/esc.js',
     'js/segedek/offline-jelzo.js',
+    'js/segedek/meghivo.js',
+    'js/segedek/kezdo-lepesek.js',
+    'js/pages/app/kezdo-lepesek-kartya.js',
     'js/segedek/utvonal.js',
 ];
 
