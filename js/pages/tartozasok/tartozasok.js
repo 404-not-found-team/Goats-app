@@ -295,8 +295,9 @@ function rajzolCsoportot(members) {
     // a fejlécen: hány tagnak van nyitott tartozása
     const db = document.getElementById('csoport-db');
     if (db) {
-        const nyitott = sorrend.filter(({ member }) => osszesitesAdatok.some(s => s.hitelezo_id === member.user_id || s.ados_id === member.user_id)).length;
-        db.textContent = nyitott ? tr('n_open', '{n} nyitott', { n: nyitott }) : tr('all_settled', 'mind rendezve');
+        // a listában látszó tartozások száma (mindegyik az adós sorában van)
+        const nyitott = osszesitesAdatok.filter(s => sorrend.some(({ member }) => member.user_id === s.ados_id)).length;
+        db.textContent = nyitott ? tr('n_open', '{n} tartozás', { n: nyitott }) : tr('all_settled', 'mind rendezve');
     }
 
     kontener.replaceChildren(...sorrend.map(({ member, index }) => {
@@ -318,12 +319,11 @@ function rajzolCsoportot(members) {
 
         const cimkek = document.createElement('span');
         cimkek.className = 'csoport-cimkek';
-        const jar = osszesitesAdatok.filter(s => s.hitelezo_id === member.user_id);
         const tartozik = osszesitesAdatok.filter(s => s.ados_id === member.user_id);
-        jar.forEach(s => cimkek.appendChild(cimke(s.ados_id, s.hitelezo_id, s.nyitott_osszeg, true)));
         tartozik.forEach(s => cimkek.appendChild(cimke(s.ados_id, s.hitelezo_id, s.nyitott_osszeg, false)));
-        // akinek nincs nyitott tartozása: egy sor, a neve mellett jobbra "rendezve"
-        if (!cimkek.children.length) {
+        // egy tartozás csak az adós sorában látszik; "rendezve" csak annál, akinek nem is tartoznak
+        const nekiTartoznak = osszesitesAdatok.some(s => s.hitelezo_id === member.user_id);
+        if (!cimkek.children.length && !nekiTartoznak) {
             sor.classList.add('rendezett');
             const ures = document.createElement('span');
             ures.className = 'csoport-ures';
@@ -528,7 +528,7 @@ function frissitSajatEgyenleget(members) {
     if (elemek.length === 0) {
         const ures = document.createElement('p');
         ures.className = 'egyenleg-ures';
-        ures.textContent = tr('no_open_debts', 'Nincs nyitott tartozásod, és neked sem tartozik senki.');
+        ures.textContent = tr('no_open_debts', 'Nincs tartozásod, és neked sem tartozik senki.');
         elemek.push(ures);
     }
     document.getElementById('egyenleg-sorok').replaceChildren(...elemek);
@@ -602,7 +602,7 @@ async function mindKifizetve() {
     if (tetelek.length === 0) return;
     const osszesen = tetelek.reduce((s, t) => s + t.nyitott, 0);
     const igen = await goatsAblak.megerosites(
-        tr('confirm_pay_all', 'Mind a(z) {n} nyitott tételt kifizetettnek jelölöd ({amount})? Ezt később nem lehet visszavonni.',
+        tr('confirm_pay_all', 'Mind a(z) {n} tételt kifizetettnek jelölöd ({amount})? Ezt később nem lehet visszavonni.',
             { n: tetelek.length, amount: formatFt(osszesen) }),
         { gomb: tr('mark_paid', 'Kifizetve') });
     if (!igen) return;

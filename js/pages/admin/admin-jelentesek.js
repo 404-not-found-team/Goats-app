@@ -142,7 +142,7 @@ async function betoltes() {
     if (csakNyitott) darab(lista.length);
     $('adminJelentesek').replaceChildren(...(lista.length
         ? lista.map(sor)
-        : [ujElem('li', 'admin-sor admin-ures', csakNyitott ? tr('no_open_reports', 'Nincs nyitott jelentés.') : tr('no_reports', 'Még nem érkezett jelentés.'))]));
+        : [ujElem('li', 'admin-sor admin-ures', csakNyitott ? tr('no_open_reports', 'Nincs megoldatlan jelentés.') : tr('no_reports', 'Még nem érkezett jelentés.'))]));
 }
 
 export function indit() {
