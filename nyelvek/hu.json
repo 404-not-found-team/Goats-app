@@ -494,8 +494,6 @@
     "confirm_delete_game": "Biztosan törölni szeretnéd ezt a játékot és a hozzá tartozó adatokat?",
     "err_game_delete": "Nem sikerült törölni a játékot: {msg}",
     "delete_game_title": "Játék törlése",
-    "sw_tierlist_new_look": "Új ranglista-kinézet",
-    "sw_tierlist_new_look_desc": "Bekapcsolva a tier betűje a sor bal szélén van, és soronként több, kisebb ital fér el. Mindenkinek egyszerre vált, a superadminoknak is.",
     "err_switches_load": "A kapcsolók betöltése nem sikerült. Lefutott már a FELADAT15 SQL-je?",
     "err_missing_setting": "Hiányzó beállítás a táblában: {list}",
     "saving_item": "Mentés: {name}…",
@@ -1101,5 +1099,11 @@
     "gs_debt": "Írjátok fel az első közös költséget",
     "gs_drink": "Tegyetek be egy italt a ranglistára",
     "gs_plan": "Vegyetek fel egy tervet vagy programot",
-    "n_of_m": "{n} / {m}"
+    "n_of_m": "{n} / {m}",
+    "show_all": "Mind",
+    "show_less": "Kevesebb",
+    "tier_empty": "Még üres",
+    "tier_n": "{tier} szint",
+    "n_left": "{n} hátra",
+    "not_ranked_yet": "Még nincs a listán"
 }

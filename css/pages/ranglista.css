@@ -102,13 +102,13 @@
 }
 
 .forras-fejlec {
-    display: flex;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: 1fr auto 16px;
     align-items: center;
+    gap: 8px 10px;
     width: 100%;
-    padding: 12px 15px;
+    padding: 12px 14px;
     background-color: var(--card-bg);
-    border-bottom: 1px solid var(--border-color, rgba(0, 0, 0, 0.1));
     cursor: pointer;
     user-select: none;
     transition: background-color 0.2s ease;
@@ -122,7 +122,7 @@
 .forras-fejlec h3,
 .forras-doboz h3 {
     margin: 0;
-    font-size: var(--fs-lg);
+    font-size: var(--fs-base);
     font-weight: bold;
     color: var(--text-primary);
     display: flex;
@@ -130,22 +130,62 @@
     gap: 8px;
 }
 
-.forras-fejlec .nyil-ikon {
-    font-size: var(--fs-xs);
+.forras-fejlec .ital-szamlalo {
+    font-size: var(--fs-sm);
     color: var(--text-secondary);
+}
+
+.forras-nyil {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: var(--text-secondary);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transform: rotate(90deg);
     transition: transform 0.2s ease;
 }
 
-.forras-fejlec .ital-szamlalo {
-    font-size: var(--fs-sm);
-    /* elsődleges szín: a másodlagos (--text-secondary) cyberpunk témában nem éri el a 4,5:1-et */
-    color: var(--text-primary);
-    font-weight: 600;
-    margin-left: auto;
+.forras-doboz.csukva .forras-nyil {
+    transform: none;
 }
 
-.forras-doboz.csukva .forras-fejlec .nyil-ikon {
-    transform: rotate(-90deg);
+/* mennyit tettetek már be a kategóriából (ranglista-szuro.js) */
+.forras-haladas {
+    grid-column: 1 / -1;
+    display: block;
+    width: 100%;
+    height: 4px;
+    border: 0;
+    border-radius: 4px;
+    background: var(--inner-bg);
+    overflow: hidden;
+    appearance: none;
+}
+
+.forras-haladas::-webkit-progress-bar {
+    background: var(--inner-bg);
+}
+
+.forras-haladas::-webkit-progress-value {
+    background: var(--accent-color);
+    border-radius: 4px;
+}
+
+.forras-haladas::-moz-progress-bar {
+    background: var(--accent-color);
+    border-radius: 4px;
+}
+
+/* "Még nincs a listán": a rangsorolatlan kategóriák fölötti cím */
+.rl-szakasz {
+    margin: 10px 4px -4px;
+    color: var(--text-secondary);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
 }
 
 .forras-doboz.csukva .ital-lista {
@@ -598,15 +638,6 @@
         padding: 8px;
     }
 
-    .ital-kartya {
-        flex: 1 1 calc(33% - 6px);
-        min-width: 85px;
-        max-width: 100px;
-    }
-
-    .ital-kartya img {
-        max-height: 90px;
-    }
 }
 /* Új ital / szerkesztés űrlap: Kinézet (élő előnézet, forma, színek, minta) a közös ablak stílusában */
 .kinezet-elonezet {
@@ -820,96 +851,168 @@
 }
 
 /* ==========================================================================
-   Új kinézet (admin kapcsoló: ranglista_uj_kinezet → body.rl-uj-kinezet, lásd ranglista.js)
-   A tier betűje a sor bal szélén, oszlopként; telefonon soronként 4 kisebb ital, a márka kis betűvel.
-   Kikapcsolva ezek egyike sem érvényes, a fenti megszokott kinézet marad.
+   8. SZINTEK SÁVOKBAN (S–D)
+   Szintenként egy sor: balra a színes betű, jobbra fölül a darabszám és a "Mind" gomb, alatta az italok
+   oldalra görgethető sorban. A "Mind" (.kinyitva) több sorba tördeli. Lásd ranglista-kartyak.js epitTierek.
    ========================================================================== */
+#kategoriak-kontener {
+    gap: 10px;
+}
 
-.rl-uj-kinezet .kategoria-kontener {
+.rl-sav {
     flex-direction: row;
+    align-items: stretch;
+    gap: 10px;
+    padding: 10px;
+    border-radius: 16px;
 }
 
-.rl-uj-kinezet .kategoria-kontener .cimke {
-    width: 56px;
-    flex: 0 0 56px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
+.rl-sav .cimke {
+    display: grid;
+    place-items: center;
+    flex: 0 0 44px;
     margin: 0;
-    font-size: var(--fs-xxl);
-}
-
-.rl-uj-kinezet .kategoria-kontener .ranglista-dropzone {
-    min-height: 96px;
-    border-radius: 0;
-    align-items: flex-start;
-    align-content: flex-start;
-}
-
-.rl-uj-kinezet .kategoria-kontener .cimke {
-    width: 40px;
-    flex-basis: 40px;
+    padding: 0;
+    border-radius: 12px;
     font-size: var(--fs-xl);
     font-weight: 900;
 }
 
-.rl-uj-kinezet .ranglista-dropzone,
-.rl-uj-kinezet .ital-lista {
-    padding: 8px;
+.rl-sav-test {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
     gap: 6px;
+    min-width: 0;
+}
+
+.rl-sav-fej {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 20px;
+    color: var(--text-secondary);
+    font-size: var(--fs-xs);
+}
+
+.rl-sav-mind {
+    padding: 2px 0 2px 8px;
+    border: 0;
+    background: none;
+    color: var(--accent-text);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.rl-sav-mind:focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+    border-radius: 6px;
+}
+
+.rl-sav .ranglista-dropzone {
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 4px;
+    min-height: 86px;
+    padding: 0;
+    overflow-x: auto;
+    border-radius: 0;
+    background: none;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+}
+
+.rl-sav .ranglista-dropzone::-webkit-scrollbar {
+    display: none;
+}
+
+/* üres szintnél csak a fejléc ("Még üres") és egy kis hely */
+.rl-sav.ures .ranglista-dropzone {
     min-height: 0;
 }
 
-/* a forrásdobozok márka szerinti alcsoportjaiban is ugyanakkora rés, különben csak 3 fér egy sorba */
-.rl-uj-kinezet .ital-alcsoport-lista {
-    gap: 6px;
-    align-items: flex-start;
+.rl-sav.kinyitva .ranglista-dropzone {
+    flex-wrap: wrap;
+    overflow: visible;
 }
 
-.rl-uj-kinezet .kategoria-kontener .ranglista-dropzone {
-    min-height: 74px;
-}
-
-/* soronként 4 kártya: (100% - 3 × 6px rés) / 4 */
-.rl-uj-kinezet .ital-kartya {
+.rl-sav .ital-kartya {
+    /* keskenyebb, mint ami pontosan kiférne: a következő ital széle kilóg, így látszik, hogy oldalra görgethető */
+    flex: 0 0 60px;
     min-width: 0;
     max-width: none;
-    flex: 0 0 calc(25% - 4.5px);
-    box-sizing: border-box;
-    padding: 2px;
+    padding: 4px 2px;
+    border-radius: 10px;
+    background: var(--inner-bg);
+    scroll-snap-align: start;
 }
 
-.rl-uj-kinezet .ital-kartya img,
-.rl-uj-kinezet .ital-szinezett {
+.rl-sav .ital-kartya img,
+.rl-sav .ital-szinezett,
+.rl-sav .ital-ikon {
+    height: 48px;
+    max-height: 48px;
+}
+
+/* a sávban a felirat két rövid sor: márka (halványan) és név, mindkettő egysoros, a végén "…" */
+.rl-sav .ital-felirat {
+    height: auto;
+    margin-top: 2px;
+    font-size: 10px;
+}
+
+.rl-sav .ital-marka {
+    font-size: 9px;
+}
+
+.rl-sav .ital-nev,
+.rl-sav .ital-nev.ket-sor {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* A rangsorolatlan italok (forrásdobozok): soronként 4 kisebb kártya */
+.ital-lista,
+.ital-alcsoport-lista {
+    gap: 6px;
+}
+
+.ital-lista {
+    min-height: 0;
+    padding: 8px;
+}
+
+.forras-doboz .ital-kartya {
+    flex: 0 0 calc(25% - 4.5px);
+    min-width: 0;
+    max-width: none;
+    padding: 2px;
+    box-sizing: border-box;
+}
+
+.forras-doboz .ital-kartya img,
+.forras-doboz .ital-szinezett,
+.forras-doboz .ital-ikon {
     height: 56px;
     max-height: 56px;
 }
 
-.rl-uj-kinezet .ital-ikon {
-    height: 56px;
-}
-
-/* a betűméret a képernyő szélességéhez igazodik, hogy egy hosszabb szó (pl. „Blackcurrant”) is kiférjen */
-.rl-uj-kinezet .ital-felirat {
-    font-size: clamp(8.5px, 2.55vw, 10.5px);
-    margin-top: 2px;
+.forras-doboz .ital-felirat {
     height: auto;
     min-height: 0;
+    margin-top: 2px;
+    font-size: clamp(8.5px, 2.55vw, 10.5px);
 }
 
-/* a szavakat nem törjük félbe: egy szó mindig egy sorban marad, csak szóközöknél tör */
-.rl-uj-kinezet .ital-nev {
+.forras-doboz .ital-nev {
     overflow-wrap: normal;
     word-break: normal;
-    letter-spacing: -0.01em;
 }
 
-.rl-uj-kinezet .ital-marka {
+.forras-doboz .ital-marka {
     font-size: 10px;
-    line-height: 1.15;
-}
-
-.rl-uj-kinezet #kategoriak-kontener {
-    gap: 8px;
 }

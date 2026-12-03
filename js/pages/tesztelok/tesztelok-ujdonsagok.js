@@ -7,6 +7,7 @@ export const UJDONSAGOK = [
         datum: '2026-12-03',
         hu: [
             'Ranglista: tompítottabb, egymáshoz illő színek az S–D szinteken',
+            'Ranglista új kinézet: szintenként egy oldalra görgethető sor, a „Mind” gombbal kinyitható, így az egész lista elfér egy képernyőn; a még be nem sorolt kategóriáknál egy sáv mutatja, mennyit tettetek már be',
             'Tartozások: a csoport többi tartozása összecsukható, a saját sorod csak fent, Az én egyenlegem kártyán van',
             'A Sötét téma is lila kiemelőszínt kapott, mint az app többi része',
             'Ha nincs internet, egy sáv jelzi az oldal tetején, hogy az utoljára látott adatokat látod',
@@ -15,6 +16,7 @@ export const UJDONSAGOK = [
         ],
         en: [
             'Tier list: softer colours for the S–D tiers that go well together',
+            'New tier list look: one sideways-scrolling row per tier that opens with “All”, so the whole list fits on one screen; unranked categories show a bar of how many you have ranked',
             'Debts: the rest of the group’s debts can be collapsed, and your own row is only shown at the top, on the My balance card',
             'The Dark theme now uses the purple accent too, like the rest of the app',
             'Without internet, a bar at the top of the page tells you that you are seeing the last loaded data',
@@ -23,6 +25,7 @@ export const UJDONSAGOK = [
         ],
         de: [
             'Rangliste: gedämpftere, aufeinander abgestimmte Farben für die Stufen S–D',
+            'Neues Aussehen der Rangliste: pro Stufe eine seitlich scrollbare Reihe, mit „Alle“ aufklappbar, so passt die ganze Liste auf einen Bildschirm; bei noch nicht eingestuften Kategorien zeigt ein Balken den Fortschritt',
             'Schulden: die übrigen Schulden der Gruppe lassen sich einklappen, deine eigene Zeile steht nur oben auf der Karte „Mein Saldo“',
             'Auch das Design Dunkel hat jetzt die lila Akzentfarbe wie der Rest der App',
             'Ohne Internet zeigt oben auf der Seite ein Hinweis, dass du die zuletzt geladenen Daten siehst',

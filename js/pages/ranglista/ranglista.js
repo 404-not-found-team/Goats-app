@@ -16,22 +16,10 @@ import { epitFormaValaszto, epitKategoriaValaszto, epitKiszerelesValaszto, kateg
 // public.ital_ranglista (a csoport besorolásai).
 // Szűrés: mindenki maga választja ki, mely kategóriák látszanak (ranglista-szuro.js, böngészőben tárolva).
 
-// ---------- Kinézet ----------
-
-// Az admin oldali „Új ranglista-kinézet” kapcsoló (app_kapcsolok.ranglista_uj_kinezet). Közvetlenül az
-// értéket olvassuk, nem a funkcioEngedelyezett()-et, így a superadminokra is ugyanúgy vonatkozik.
-// Kijelentkezve a kapcsolók nem olvashatók: ott a megszokott kinézet marad. A stílus: css/pages/ranglista.css.
-function kinezetBeallit() {
-    const uj = window.goatsAuth?.getState()?.beallitasok?.ranglista_uj_kinezet === true;
-    document.body.classList.toggle('rl-uj-kinezet', uj);
-}
-
 // ---------- Betöltés ----------
 
 async function inicializalas() {
     if (window.goatsAuth) await window.goatsAuth.ready;
-    kinezetBeallit();
-    window.goatsAuth?.onChange(kinezetBeallit); // menet közbeni váltáskor is átáll
     // Globálisan kikapcsolt italjavaslat (FELADAT15): a gomb letiltva, a szerver is elutasítaná
     window.goatsKapcsolok?.funkcioGombTiltas(document.getElementById('uj-ital-gomb'), 'funkcio_italjavaslat');
     window.goatsKapcsolok?.funkcioGombTiltas(document.getElementById('uj-ital-gomb-rovid'), 'funkcio_italjavaslat');

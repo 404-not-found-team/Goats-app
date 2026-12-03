@@ -3,6 +3,7 @@
 
 import { K, ujElem } from './ranglista-seged.js';
 import { allapot, ujSajatSzuro } from './ranglista-allapot.js';
+import { frissitsSavokat } from './ranglista-kartyak.js';
 
 const ZERO_ERTEKEK = ['mind', 'zero', 'nem_zero'];
 const ZERO_FELIRAT = { mind: tr('zero_all', 'Mind'), zero: tr('sugar_free_label', 'Cukormentes'), nem_zero: tr('with_sugar', 'Cukros') };
@@ -150,10 +151,16 @@ function frissitsSzamlalokat() {
             ? document.querySelectorAll(`.ital-kartya[data-kategoria="${kategoria}"]`).length
             : kartyak.length;
         const szamlalo = doboz.querySelector('.ital-szamlalo');
-        // ha még egy sincs rangsorolva: "53 ital", különben "12 / 53 hátra" (ennyi vár még rangsorolásra)
+        // ha még egy sincs rangsorolva: "53 ital", különben "43 hátra" (ennyi vár még rangsorolásra);
+        // a sáv alatta azt mutatja, mennyit tettetek már be a kategóriából
         if (szamlalo) szamlalo.textContent = lathato === osszesen
             ? tr('drinks_count', '{n} ital', { n: osszesen })
-            : tr('left_of_total', '{n} / {total} hátra', { n: lathato, total: osszesen });
+            : tr('n_left', '{n} hátra', { n: lathato });
+        const haladas = doboz.querySelector('.forras-haladas');
+        if (haladas) {
+            haladas.max = Math.max(osszesen, 1);
+            haladas.value = osszesen - lathato;
+        }
         doboz.hidden = lathato === 0;
         lista.querySelectorAll('.ital-alcsoport').forEach(cs => {
             cs.hidden = !cs.querySelector('.ital-kartya:not([hidden])');
@@ -162,4 +169,8 @@ function frissitsSzamlalokat() {
     // üres ranglistánál (új csoport) a tier-sorok fölött egy tipp, hogyan kerül ital a sorokba
     const tipp = document.getElementById('rl-ures-tipp');
     if (tipp) tipp.hidden = !!document.querySelector('#kategoriak-kontener .ital-kartya');
+    // a "Még nincs a listán" cím csak akkor, ha van még rangsorolatlan ital
+    const szakasz = document.getElementById('rl-forras-cim');
+    if (szakasz) szakasz.hidden = !document.querySelector('.forras-doboz:not([hidden])');
+    frissitsSavokat();
 }

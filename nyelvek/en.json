@@ -494,8 +494,6 @@
     "confirm_delete_game": "Are you sure you want to delete this game and all its data?",
     "err_game_delete": "Could not delete the game: {msg}",
     "delete_game_title": "Delete game",
-    "sw_tierlist_new_look": "New tier list look",
-    "sw_tierlist_new_look_desc": "When on, the tier letter sits at the left of each row and more, smaller drinks fit in a row. Switches for everyone at once, superadmins included.",
     "err_switches_load": "Could not load the switches. Has the FELADAT15 SQL been run?",
     "err_missing_setting": "Missing setting in the table: {list}",
     "saving_item": "Saving: {name}…",
@@ -1116,5 +1114,11 @@
     "gs_debt": "Add your first shared expense",
     "gs_drink": "Put a drink on the tier list",
     "gs_plan": "Add a plan or an event",
-    "n_of_m": "{n} / {m}"
+    "n_of_m": "{n} / {m}",
+    "show_all": "All",
+    "show_less": "Less",
+    "tier_empty": "Empty for now",
+    "tier_n": "Tier {tier}",
+    "n_left": "{n} left",
+    "not_ranked_yet": "Not ranked yet"
 }
