@@ -8,7 +8,7 @@
 import { allapot } from './ranglista-allapot.js';
 import { italAdat, italFajtaNev, italKepElem } from './ranglista-kartyak.js';
 import { kartyaLathato } from './ranglista-szuro.js';
-import { nemIttamHozzaad, nemIttamLista } from './ranglista-nem-ittam.js';
+import { nemIttamHozzaad, nemIttamLista, rejtettMentese } from './ranglista-nem-ittam.js';
 
 const TIER_SORREND = ['S', 'A', 'B', 'C', 'D'];
 const EREDMENY_IDO = 900; // ennyi ideig látszik a "Te: A · Csoport: B", mielőtt jön a következő
@@ -29,11 +29,18 @@ function radVarItalok() {
     const szavazott = new Set(allapot.szavazatok.filter(sz => sz.user_id === en).map(sz => `ital-${sz.ital_id}`));
     const kihagyott = new Set(nemIttamLista().map(id => `ital-${id}`));
     const lista = [];
+    const rejtett = [];
     allapot.csoportHelyek.forEach((tier, id) => {
-        if (!TIER_SORREND.includes(tier) || szavazott.has(id) || kihagyott.has(id)) return;
+        if (!TIER_SORREND.includes(tier)) return;
         const kartya = document.getElementById(id);
-        if (kartya && kartyaLathato(kartya)) lista.push({ id, tier, nev: kartya.dataset.nev || '' });
+        if (!kartya || !kartyaLathato(kartya)) {
+            rejtett.push(id); // a főoldal se számolja (ranglista-nem-ittam.js)
+            return;
+        }
+        if (szavazott.has(id) || kihagyott.has(id)) return;
+        lista.push({ id, tier, nev: kartya.dataset.nev || '' });
     });
+    rejtettMentese(rejtett.sort());
     // a csoport legjobbjai elöl, azon belül ábécé
     lista.sort((a, b) => TIER_SORREND.indexOf(a.tier) - TIER_SORREND.indexOf(b.tier)
         || a.nev.localeCompare(b.nev, 'hu', { sensitivity: 'base' }));

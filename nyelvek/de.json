@@ -1151,7 +1151,6 @@
     "paid_by": "{name} hat bezahlt",
     "n_people": "{n} Personen",
     "recent_paid": "Zahlung",
-    "recent_offset": "Verrechnung",
     "show_more": "Mehr anzeigen",
     "recent_items": "Letzte Einträge"
 }

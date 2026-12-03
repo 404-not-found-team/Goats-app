@@ -85,6 +85,17 @@
             <div id="galeria-placeholder" class="galeria-ures ures-allapot beagyazott" hidden></div>
         </div>
 
+        <!-- Rád vár: amit a csoport már besorolt, de te még nem szavaztál rá; a ranglista gyors értékelésére visz
+             (js/pages/app/fooldal-kartyak.js) -->
+        <a id="fo-rad-var" class="fo-kartya fo-rad-var" href="ranglista.html" hidden>
+            <span class="rajz-ikon rajz-csengo" aria-hidden="true"></span>
+            <span class="fo-rad-var-szoveg">
+                <b id="fo-rad-var-cim"></b>
+                <span data-i18n="waiting_for_you_sub">A csoport már rangsorolta őket</span>
+            </span>
+            <span class="fo-rad-var-gomb" data-i18n="rate_them">Értékelem</span>
+        </a>
+
         <section id="fo-hn" class="fo-hn" aria-labelledby="fo-hn-cim" hidden>
             <div class="fo-hn-fejlec">
                 <h2 id="fo-hn-cim" data-i18n="hanynapja_title">Hány napja</h2>
@@ -103,17 +114,7 @@
             <p id="kozelgo-ures" class="kozelgo-ures" data-i18n="no_upcoming_events">Még nincs tervezett program. Vegyetek fel egyet.</p>
         </section>
 
-        <!-- Rád vár: amit a csoport már besorolt, de te még nem szavaztál rá; a ranglista gyors értékelésére visz.
-             Egyenleg: a saját tartozásaid röviden. Mindkettőt a js/pages/app/fooldal-kartyak.js tölti. -->
-        <a id="fo-rad-var" class="fo-kartya fo-rad-var" href="ranglista.html" hidden>
-            <span class="rajz-ikon rajz-csengo" aria-hidden="true"></span>
-            <span class="fo-rad-var-szoveg">
-                <b id="fo-rad-var-cim"></b>
-                <span data-i18n="waiting_for_you_sub">A csoport már rangsorolta őket</span>
-            </span>
-            <span class="fo-rad-var-gomb" data-i18n="rate_them">Értékelem</span>
-        </a>
-
+        <!-- Egyenleg: a saját tartozásaid röviden (js/pages/app/fooldal-kartyak.js) -->
         <a id="fo-egyenleg" class="fo-kartya fo-egyenleg" href="tartozasok.html" hidden>
             <span class="fo-egyenleg-fejlec">
                 <span class="fo-egyenleg-cim" data-i18n="home_balance">Egyenleg</span>

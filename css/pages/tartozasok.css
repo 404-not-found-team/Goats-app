@@ -356,9 +356,8 @@
     white-space: nowrap;
 }
 
-/* a kifizetés és a beszámítás csökkenti a tartozást: zöld */
-.legutobbi-sor.kifizetes .legutobbi-osszeg,
-.legutobbi-sor.beszamitas .legutobbi-osszeg {
+/* a kifizetés csökkenti a tartozást: zöld */
+.legutobbi-sor.kifizetes .legutobbi-osszeg {
     color: var(--ok-color);
 }
 

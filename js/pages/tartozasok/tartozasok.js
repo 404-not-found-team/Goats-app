@@ -373,7 +373,7 @@ function rajzolRegiTeteleket(members, legacy) {
 }
 
 // ---------- Legutóbbi tételek ----------
-// Az utolsó felvett tartozások és egyenlítések időrendben. Egy közös költség fejenként egy sor az adatbázisban:
+// Az utolsó felvett tartozások és kifizetések időrendben (a beszámítások nem). Egy közös költség fejenként egy sor az adatbázisban:
 // itt egybevonjuk (ugyanaz a felvevő, fizető, leírás és időpont), az összeg a részek összege.
 const LEGUTOBBI_LATSZIK = 5;
 const LEGUTOBBI_MAX = 15;
@@ -409,8 +409,9 @@ function legutobbiElemek(legutobbi) {
             });
         }
     });
-    const egyenlitesek = (legutobbi.egyenlitesek || []).map(e => ({
-        tipus: e.tipus === 'kifizetes' ? 'kifizetes' : 'beszamitas', ido: e.letrehozva, szemely: e.letrehozta,
+    // a beszámítások nem kellenek ide, csak a kifizetések
+    const egyenlitesek = (legutobbi.egyenlitesek || []).filter(e => e.tipus === 'kifizetes').map(e => ({
+        tipus: 'kifizetes', ido: e.letrehozva, szemely: e.letrehozta,
         osszeg: Number(e.osszeg) || 0,
     }));
     return [...csoportok.values(), ...egyenlitesek]
@@ -438,7 +439,7 @@ function legutobbiSor(e, members) {
             relativDatum(e.ido),
         ].filter(Boolean).join(' · ');
     } else {
-        cim.textContent = e.tipus === 'kifizetes' ? tr('recent_paid', 'Kifizetés') : tr('recent_offset', 'Beszámítás');
+        cim.textContent = tr('recent_paid', 'Kifizetés');
         al.textContent = [ki, relativDatum(e.ido)].filter(Boolean).join(' · ');
     }
     szoveg.append(cim, al);

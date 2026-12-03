@@ -1151,7 +1151,6 @@
     "paid_by": "paid by {name}",
     "n_people": "{n} people",
     "recent_paid": "Payment",
-    "recent_offset": "Offset",
     "show_more": "Show more",
     "recent_items": "Recent items"
 }

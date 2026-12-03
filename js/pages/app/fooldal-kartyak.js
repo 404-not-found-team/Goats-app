@@ -1,5 +1,6 @@
-// Főoldal: két rövid kártya a Közelgő események alatt.
-// - Rád vár: hány italt sorolt be már a csoport, amire te még nem szavaztál (a "Nem ittam"-okat nem számolva).
+// Főoldal: két rövid kártya. A Rád vár a képek alatt, az Egyenleg a Közelgő események alatt.
+// - Rád vár: hány italt sorolt be már a csoport, amire te még nem szavaztál (a "Nem ittam"-okat és a ranglistán
+//   a szűrőd által elrejtetteket nem számolva; ezeket a ranglista menti el, ranglista-nem-ittam.js).
 //   Rákattintva a ranglista egyből a gyors értékeléssel nyílik (ranglista.html?ertekeles=1). 0-nál nem látszik.
 // - Egyenleg: a saját nettó egyenleged és kinek tartozol / ki tartozik neked; rákattintva a Tartozások oldal.
 // Mindkettő csak csoporttagnak, és csak ha az admin nem kapcsolta ki az oldalát. Betöltéskor előbb az
@@ -9,7 +10,7 @@ import { betolt } from '../../segedek/adat-gyorsitotar.js';
 import { ut } from '../../segedek/utvonal.js';
 import { nakNek, tolTol } from '../../segedek/ragozas.js';
 import { radVarAdatLekerese } from '../ranglista/ranglista-adat.js';
-import { nemIttamLista } from '../ranglista/ranglista-nem-ittam.js';
+import { nemIttamLista, rejtettLista } from '../ranglista/ranglista-nem-ittam.js';
 import { osszesitesLekerese } from '../tartozasok/tartozasok-adat.js';
 import { formatFt } from '../tartozasok/tartozasok-elosztas.js';
 
@@ -21,7 +22,8 @@ function radVarKirajzol(adat) {
     const kartya = document.getElementById('fo-rad-var');
     if (!kartya) return;
     const szavazott = new Set(adat.szavazott.map(id => `ital-${id}`));
-    const kihagyott = new Set(nemIttamLista().map(id => `ital-${id}`));
+    // amit kivettél (Nem ittam), és amit a ranglistán a szűrőd elrejt: ugyanannyi, mint a ranglista sávján
+    const kihagyott = new Set([...nemIttamLista().map(id => `ital-${id}`), ...rejtettLista()]);
     const n = adat.besorolt.filter(id => !szavazott.has(id) && !kihagyott.has(id)).length;
     document.getElementById('fo-rad-var-cim').textContent = tr('waiting_for_you', '{n} ital vár rád', { n });
     kartya.href = ut('html/pages/ranglista.html?ertekeles=1');
