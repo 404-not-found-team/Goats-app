@@ -105,43 +105,11 @@
     gap: 8px;
 }
 
-/* jobbra igazított, halványabb érték egy soron belül (mennyiség, dátum, darabszám) */
-.adatlap-ertek,
-.adatlap-db {
+/* jobbra igazított, halványabb érték egy soron belül (pl. a hozzávaló mennyisége) */
+.adatlap-ertek {
     flex-shrink: 0;
     color: var(--text-secondary);
     font-size: var(--fs-sm);
-}
-
-.adatlap-elozmeny-gomb {
-    width: 100%;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    font: inherit;
-    font-size: var(--fs-base);
-    text-align: left;
-    cursor: pointer;
-}
-
-.adatlap-elozmeny-gomb:hover {
-    background: color-mix(in srgb, var(--text-primary) 5%, transparent);
-}
-
-.adatlap-nyil {
-    flex-shrink: 0;
-    color: var(--text-secondary);
-    transition: transform 0.2s ease;
-}
-
-/* lenyitva a nyíl lefelé mutat */
-.adatlap-elozmeny-gomb[aria-expanded="true"] .adatlap-nyil {
-    transform: rotate(90deg);
-}
-
-.adatlap-naplo-valtozas {
-    flex: 0 0 96px;
-    font-weight: 700;
 }
 
 /* ---------- Hova kerüljön? ---------- */

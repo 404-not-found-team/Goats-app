@@ -2,7 +2,6 @@
 
 import { K, alKulcs, billentyuvelKattinthato, ujElem } from './ranglista-seged.js';
 import { allapot, osszetevokItalonkent } from './ranglista-allapot.js';
-import { betoltNaplo } from './ranglista-naplo.js';
 
 // A kártyán megjelenő név márka nélkül (pl. "Finlandia Mango" -> "Mango"); a márka külön, fölötte
 // kis sorban látszik (megjelenitettMarka), így a "Kozel Premium" sem csak "Premium"-ként jelenik meg.
@@ -381,7 +380,6 @@ function italReszletek(kartya) {
 
     jelenlegiHely(kartya, ital);
     szavazatokKirajzolasa(kartya, ital);
-    betoltNaplo(ital);
 
     document.getElementById('modal-szerkesztes-gomb').hidden = !window.goatsAuth?.isSuperadmin?.();
 

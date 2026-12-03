@@ -43,7 +43,7 @@ Néhány külön fájl:
 | `ranglista/ranglista-allapot.js` | Közös, változó állapot egy `allapot` objektumban (modulok között így osztható meg) |
 | `ranglista/ranglista-seged.js` | Apró segédek: `K()`, `alKulcs`, `ujElem`, `billentyuvelKattinthato` |
 | `ranglista/ranglista-kartyak.js` | Tier-sorok, forrásdobozok, italkártyák, kinagyított ital ablaka |
-| `ranglista/ranglista-naplo.js` | Ki, mikor, hová tette az italt (napló a kinagyított ablakban) |
+| (pontozás) | A szavazatok: `ranglista-adat.js` (szavazatMentese / szavazatTorlese), az adatlapon `ranglista-kartyak.js` |
 | `ranglista/ranglista-szuro.js` | Saját szűrő (böngészőben tárolva): ablak, alkalmazás, számlálók |
 | `ranglista/ranglista-urlap.js` | Új ital / szerkesztés ablak: kategória, kinézet, hozzávalók, mentés |
 | `ranglista/ranglista-adat.js` | Adatréteg: minden Supabase-hívás |

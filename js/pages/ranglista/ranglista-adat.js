@@ -102,16 +102,3 @@ export async function receptMentese(italId, hozzavalok, regiTorlese) {
     const { error } = await client.from('ital_osszetevok').insert(hozzavalok.map(h => ({ ...h, ital_id: italId })));
     return !hibaVan(error, 'a recept mentésekor');
 }
-
-// Egy ital helyezésváltozásai a csoportban (legfeljebb 20, a legújabb elöl); hibánál undefined
-export async function naploLekerese(groupId, italId) {
-    const { data, error } = await client
-        .from('ital_ranglista_naplo')
-        .select('regi_kategoria, uj_kategoria, user_id, created_at')
-        .eq('group_id', groupId)
-        .eq('ital_id', italId)
-        .order('created_at', { ascending: false })
-        .limit(20);
-    if (hibaVan(error, 'a ranglista-napló betöltésekor')) return undefined;
-    return data || [];
-}
