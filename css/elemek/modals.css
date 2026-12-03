@@ -519,7 +519,6 @@
 /* ===========================================================================
    FELTÉTELEK ÚJRAELFOGADÁSA – ünnepélyes, teljes képernyős elfogadó (blokkoló,
    bezáró gomb nélkül). Telefonon teljes képernyő, gépen középre zárt kártya.
-   Ugyanaz a nyelv, mint az „Új az appban" képernyőé (ujdonsag-kepernyo.css).
    =========================================================================== */
 .tos-ujra {
     position: fixed;
