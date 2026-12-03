@@ -1,8 +1,12 @@
-// Főoldal: a csoport közös eseményei (Supabase "esemenyek" tábla). A "Közelgő események" kártya a mai és
-// a későbbi eseményeket mutatja időrendben; a "+ Új" gombbal lehet újat felvenni, egy eseményre
-// koppintva szerkeszteni vagy törölni. (Korábban itt volt a havi naptár is; azt kivettük.)
+// Főoldal: a csoport közös eseményei (Supabase "esemenyek" tábla). A "Közelgő események" kártya tetején
+// egy kéthetes sáv (ez a hét és a jövő hét, hétfőtől), pöttyel azokon a napokon, ahol van esemény; alatta
+// a mai naptól a sáv végéig tartó események időrendben. Egy napra bökve csak annak a napnak az eseményei
+// látszanak (újra bökve vissza az összesre); üres, nem múltbeli napra bökve új esemény nyílik azzal a
+// dátummal. A "+ Új" gombbal lehet újat felvenni, egy eseményre koppintva szerkeszteni vagy törölni.
 let esemenyekListaja = [];
 let aktivEsemeny = null;
+let kivalasztottNap = null; // 'ÉÉÉÉ-HH-NN' vagy null (= a két hét összes eseménye)
+const SAV_NAPOK = 14;
 
 document.addEventListener('DOMContentLoaded', () => {
     initNaptar();
@@ -95,15 +99,70 @@ function datumKulcs(d) {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-// Közelgő események kártya: az összes mai és későbbi esemény időrendben; ha nincs ilyen, egy rövid
-// üzenet hív új esemény felvételére
+// A sáv napjai: ennek a hétnek a hétfőjétől 14 nap
+function savNapjai() {
+    const hetfo = new Date();
+    hetfo.setHours(0, 0, 0, 0);
+    hetfo.setDate(hetfo.getDate() - ((hetfo.getDay() + 6) % 7));
+    return Array.from({ length: SAV_NAPOK }, (_, i) => {
+        const d = new Date(hetfo);
+        d.setDate(hetfo.getDate() + i);
+        return d;
+    });
+}
 
+// A kéthetes sáv: fölötte a napok rövid neve, minden nap egy gomb (ma kiemelve, a múlt halványan,
+// pötty ha van esemény, a kiválasztott nap keretezve)
+function kirajzolSavot(napok, ma) {
+    const sav = document.getElementById('kozelgo-naptar');
+    if (!sav) return;
+    const fejlec = napok.slice(0, 7).map(d => {
+        const n = document.createElement('span');
+        n.className = 'kn-hetnap';
+        n.setAttribute('aria-hidden', 'true');
+        n.textContent = d.toLocaleDateString(goatsNyelv.locale(), { weekday: 'short' }).replace('.', '');
+        return n;
+    });
+    const gombok = napok.map(d => {
+        const kulcs = datumKulcs(d);
+        const db = esemenyekListaja.filter(e => e.datum === kulcs).length;
+        const gomb = document.createElement('button');
+        gomb.type = 'button';
+        gomb.className = 'kn-nap';
+        gomb.textContent = d.getDate();
+        gomb.classList.toggle('ma', kulcs === ma);
+        gomb.classList.toggle('mult', kulcs < ma);
+        gomb.classList.toggle('van', db > 0);
+        gomb.setAttribute('aria-pressed', String(kulcs === kivalasztottNap));
+        const datumSzoveg = d.toLocaleDateString(goatsNyelv.locale(), { month: 'long', day: 'numeric', weekday: 'long' });
+        gomb.setAttribute('aria-label', db ? tr('day_events', '{date}: {n} esemény', { date: datumSzoveg, n: db }) : datumSzoveg);
+        gomb.addEventListener('click', () => napraBokes(kulcs, db, ma));
+        return gomb;
+    });
+    sav.replaceChildren(...fejlec, ...gombok);
+}
+
+function napraBokes(kulcs, db, ma) {
+    if (!db) {
+        if (kulcs >= ma) ujEsemenyModal(kulcs); // üres nap: új esemény erre a napra
+        return;
+    }
+    kivalasztottNap = kivalasztottNap === kulcs ? null : kulcs;
+    kirajzolKozelgoket();
+}
+
+// Az alatta lévő lista: a kiválasztott nap eseményei, különben a mai naptól a sáv végéig
 function kirajzolKozelgoket() {
     const lista = document.getElementById('kozelgo-lista');
     if (!lista) return;
+    const napok = savNapjai();
     const ma = datumKulcs(new Date());
+    const vege = datumKulcs(napok[napok.length - 1]);
+    if (kivalasztottNap && !esemenyekListaja.some(e => e.datum === kivalasztottNap)) kivalasztottNap = null;
+    kirajzolSavot(napok, ma);
+
     const kozelgok = esemenyekListaja
-        .filter(e => e.datum >= ma)
+        .filter(e => (kivalasztottNap ? e.datum === kivalasztottNap : e.datum >= ma && e.datum <= vege))
         .sort((a, b) => a.datum.localeCompare(b.datum) || a.cim.localeCompare(b.cim));
     lista.replaceChildren(...kozelgok.map(kozelgoElem));
     const ures = document.getElementById('kozelgo-ures');

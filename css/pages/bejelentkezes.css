@@ -214,6 +214,71 @@
     background: color-mix(in srgb, var(--accent-color) 14%, transparent);
 }
 
+/* Kéthetes sáv: 7 oszlop, felül a napok neve, alatta két sor nap */
+.kozelgo-naptar {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+    padding: 4px 0 10px;
+    border-bottom: 1px solid var(--border-color);
+    text-align: center;
+}
+
+.kn-hetnap {
+    font-size: var(--fs-xs);
+    color: var(--text-secondary);
+    text-transform: capitalize;
+}
+
+.kn-nap {
+    position: relative;
+    height: 40px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text-primary);
+    font: inherit;
+    font-size: var(--fs-sm);
+    cursor: pointer;
+}
+
+.kn-nap:hover {
+    background: color-mix(in srgb, var(--accent-color) 10%, transparent);
+}
+
+.kn-nap:focus-visible {
+    outline: 3px solid var(--accent-color);
+    outline-offset: 1px;
+}
+
+.kn-nap.mult {
+    color: var(--text-secondary);
+    opacity: 0.6;
+}
+
+.kn-nap.ma {
+    background: color-mix(in srgb, var(--accent-color) 22%, transparent);
+    color: var(--accent-text);
+    font-weight: 700;
+}
+
+.kn-nap[aria-pressed="true"] {
+    border-color: var(--accent-color);
+}
+
+/* pötty: van esemény aznap */
+.kn-nap.van::after {
+    content: "";
+    position: absolute;
+    bottom: 5px;
+    left: 50%;
+    width: 5px;
+    height: 5px;
+    margin-left: -2.5px;
+    border-radius: 50%;
+    background: var(--accent-text);
+}
+
 .kozelgo-lista {
     display: flex;
     flex-direction: column;

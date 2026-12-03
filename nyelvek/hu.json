@@ -1137,5 +1137,8 @@
     "n_people": "{n} fő",
     "recent_paid": "Kifizetés",
     "show_more": "Továbbiak",
-    "recent_items": "Legutóbbi tételek"
+    "recent_items": "Legutóbbi tételek",
+    "two_weeks": "Ez a hét és a jövő hét",
+    "day_events": "{date}: {n} esemény",
+    "no_events_two_weeks": "A következő két hétben nincs program. Bökj egy napra, és vegyetek fel egyet."
 }

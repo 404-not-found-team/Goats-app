@@ -1152,5 +1152,8 @@
     "n_people": "{n} Personen",
     "recent_paid": "Zahlung",
     "show_more": "Mehr anzeigen",
-    "recent_items": "Letzte Einträge"
+    "recent_items": "Letzte Einträge",
+    "two_weeks": "Diese und nächste Woche",
+    "day_events": "{date}: {n} Termine",
+    "no_events_two_weeks": "In den nächsten zwei Wochen ist nichts geplant. Tippe auf einen Tag, um etwas hinzuzufügen."
 }
