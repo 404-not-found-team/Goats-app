@@ -8,10 +8,10 @@ const ALAP_TEMA = 'graphite';
 // (css/elemek/valaszto-kartyak.css)
 const temak = () => [
   { id: 'graphite', name: tr('theme_graphite', 'Grafit') },
-  { id: 'sunset', name: tr('theme_sunset', 'Naplemente') },
-  { id: 'dark', name: tr('theme_dark', 'Sötét') },
-  { id: 'deep-purple', name: tr('theme_purple', 'Mélylila') },
   { id: 'light', name: tr('theme_light', 'Világos') },
+  { id: 'dark', name: tr('theme_dark', 'Sötét') },
+  { id: 'sunset', name: tr('theme_sunset', 'Naplemente') },
+  { id: 'deep-purple', name: tr('theme_purple', 'Mélylila') },
   //{ id: 'brown', name: tr('theme_brown', 'Barna') },
   //{ id: 'neon', name: tr('theme_neon', 'Neon') },
 ];
