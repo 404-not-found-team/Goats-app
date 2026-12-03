@@ -52,18 +52,15 @@
         </section>
 
         <div class="tartozas-jobb">
-            <!-- A saját sor fent, Az én egyenlegem kártyán van; itt a többiek, összecsukható "részletek" nézetben
-                 (a nyitott/csukott állapotot a tartozasok.js megjegyzi). -->
+            <!-- A saját sor fent, Az én egyenlegem kártyán van; itt a többiek, mindig nyitva.
+                 Akinek nincs nyitott tartozása, annál egy sorban a neve mellett: "rendezve". -->
             <section class="csoport-tartozasok" aria-labelledby="csoport-tartozasok-cim">
-                <details id="csoport-reszletek" class="csoport-reszletek">
-                    <summary class="csoport-osszegzo">
-                        <h2 id="csoport-tartozasok-cim" class="csoport-osszegzo-cim" data-i18n="group_debts_others">A csoport többi tartozása</h2>
-                        <span id="csoport-db" class="csoport-db"></span>
-                        <svg class="csoport-nyil" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
-                    </summary>
-                    <div id="csoport-sorok" class="csoport-sorok"></div>
-                    <div id="regi-tetelek" class="regi-tetelek" hidden></div>
-                </details>
+                <div class="csoport-osszegzo">
+                    <h2 id="csoport-tartozasok-cim" class="csoport-osszegzo-cim" data-i18n="group_debts_others">A csoport többi tartozása</h2>
+                    <span id="csoport-db" class="csoport-db"></span>
+                </div>
+                <div id="csoport-sorok" class="csoport-sorok"></div>
+                <div id="regi-tetelek" class="regi-tetelek" hidden></div>
             </section>
         </div>
     </div>

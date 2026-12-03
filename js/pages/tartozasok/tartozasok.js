@@ -9,6 +9,7 @@ import {
     frissitOsszesen, frissitKozosKoltseg, tartozasSorok, tartozasHiba,
 } from './tartozasok-elosztas.js';
 import { kezdoLepesKesz } from '../../segedek/kezdo-lepesek.js';
+import { nakNek, tolTol } from '../../segedek/ragozas.js';
 
 // Egy tartozás-sor (egy főre jutó rész) felső határa Ft-ban – az adatbázis is ezt kényszeríti ki
 const MAX_TARTOZAS_FORE = 100000000;
@@ -24,7 +25,6 @@ window.onload = async function () {
         kinek: () => selectedKinek,
     });
     ujTartozasAblakBekotese();
-    reszletekBekotese();
     initMembersAndContainers();
     loadTartozasok(true);
 
@@ -58,21 +58,8 @@ function tagNev(userId, tartalekNev) {
     return tag ? tag.display_name : (tartalekNev || tr('deleted_member', 'Törölt tag'));
 }
 
-// Magyar részeshatározó-rag (-nak/-nek); más nyelven a név változatlan (a mondatot a fordítás adja)
-function getNakNek(name) {
-    if (!name) return '';
-    if (window.goatsNyelv && goatsNyelv.aktualis() !== 'hu') return name;
-
-    const lowerName = name.toLowerCase().trim();
-    const melyMgh = ['a', 'á', 'o', 'ó', 'u', 'ú'];
-    const vanBenneMely = lowerName.split('').some(char => melyMgh.includes(char));
-
-    if (vanBenneMely) {
-        return name + 'nak';
-    }
-
-    return name + 'nek';
-}
+// a nevek ragozása közös (js/segedek/ragozas.js), a főoldal egyenleg-kártyája is használja
+const getNakNek = nakNek;
 
 const PALETTE = [
     '#470047',
@@ -242,13 +229,7 @@ async function loadTartozasok(elsoBetoltes = false) {
     await betolt('tartozasok', () => tartozasokLekerese(groupCode), megjelenitTartozasok, { taroltElobb: elsoBetoltes === true });
 }
 
-// Magyar ablativusz-rag (-tól/-től), a getNakNek párja; más nyelven a név változatlan
-function getTolTol(name) {
-    if (!name) return '';
-    if (window.goatsNyelv && goatsNyelv.aktualis() !== 'hu') return name;
-    const vanBenneMely = name.toLowerCase().split('').some(c => 'aáoóuú'.includes(c));
-    return name + (vanBenneMely ? 'tól' : 'től');
-}
+const getTolTol = tolTol;
 
 // Ezres tagolás "Ft" nélkül (a címkékben: "+3 000 Ákostól")
 function formatSzam(szam) {
@@ -280,17 +261,6 @@ function megjelenitTartozasok(adat) {
     if (nyitottPar) nyisdPart(nyitottPar.ados, nyitottPar.hitelezo, { frissites: true });
 }
 
-// A csoport többi tartozása összecsukható; a nyitott/csukott állapotot megjegyezzük (eszközönként)
-const RESZLETEK_KULCS = 'goats_tartozas_reszletek';
-function reszletekBekotese() {
-    const reszletek = document.getElementById('csoport-reszletek');
-    if (!reszletek) return;
-    try { reszletek.open = localStorage.getItem(RESZLETEK_KULCS) === '1'; } catch { /* nem kritikus */ }
-    reszletek.addEventListener('toggle', () => {
-        try { localStorage.setItem(RESZLETEK_KULCS, reszletek.open ? '1' : '0'); } catch { /* nem kritikus */ }
-    });
-}
-
 // Egy címke: zöld "+850 Feritől" (ennyi jár a sor tagjának) vagy piros "−500 Ferinek" (ennyivel tartozik)
 function cimke(adosId, hitelezoId, osszeg, plusz) {
     const gomb = document.createElement('button');
@@ -314,7 +284,7 @@ function rajzolCsoportot(members) {
     const sajatFent = !!sajatId && members.some(m => m.user_id === sajatId);
     const sorrend = members.map((member, index) => ({ member, index }))
         .filter(({ member }) => !(sajatFent && member.user_id === sajatId));
-    // az összecsukott fejlécen: hány tagnak van nyitott tartozása
+    // a fejlécen: hány tagnak van nyitott tartozása
     const db = document.getElementById('csoport-db');
     if (db) {
         const nyitott = sorrend.filter(({ member }) => osszesitesAdatok.some(s => s.hitelezo_id === member.user_id || s.ados_id === member.user_id)).length;
@@ -344,10 +314,12 @@ function rajzolCsoportot(members) {
         const tartozik = osszesitesAdatok.filter(s => s.ados_id === member.user_id);
         jar.forEach(s => cimkek.appendChild(cimke(s.ados_id, s.hitelezo_id, s.nyitott_osszeg, true)));
         tartozik.forEach(s => cimkek.appendChild(cimke(s.ados_id, s.hitelezo_id, s.nyitott_osszeg, false)));
+        // akinek nincs nyitott tartozása: egy sor, a neve mellett jobbra "rendezve"
         if (!cimkek.children.length) {
+            sor.classList.add('rendezett');
             const ures = document.createElement('span');
             ures.className = 'csoport-ures';
-            ures.textContent = tr('no_open_debt_short', 'Nincs nyitott tartozás');
+            ures.textContent = tr('settled_short', 'rendezve');
             cimkek.appendChild(ures);
         }
 

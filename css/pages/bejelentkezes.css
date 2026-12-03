@@ -553,3 +553,134 @@
     color: var(--text-secondary);
     text-decoration: line-through;
 }
+
+/* ==========================================================================
+   FŐOLDAL KÁRTYÁK: Rád vár és Egyenleg (js/pages/app/fooldal-kartyak.js)
+   Az egész kártya egy link; a Közelgő események kártyájával egyforma keret.
+   ========================================================================== */
+
+.fo-kartya {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    background: var(--card-bg);
+    color: var(--text-primary);
+    text-decoration: none;
+    box-sizing: border-box;
+}
+
+.fo-kartya[hidden] {
+    display: none;
+}
+
+.fo-kartya:hover {
+    border-color: var(--text-secondary);
+}
+
+.fo-kartya:focus-visible {
+    outline: 3px solid var(--accent-color);
+    outline-offset: 2px;
+}
+
+/* Rád vár: lila árnyalat, mint a ranglista tetején lévő sáv */
+.fo-rad-var {
+    border-color: color-mix(in srgb, var(--accent-color) 40%, transparent);
+    background: color-mix(in srgb, var(--accent-color) 14%, var(--card-bg));
+}
+
+.fo-rad-var:hover {
+    border-color: var(--accent-color);
+}
+
+.fo-rad-var .rajz-ikon {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    color: var(--accent-text);
+}
+
+.fo-rad-var-szoveg {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    font-size: var(--fs-sm);
+    color: var(--text-secondary);
+}
+
+.fo-rad-var-szoveg b {
+    font-size: var(--fs-base);
+    color: var(--text-primary);
+}
+
+.fo-rad-var-gomb {
+    flex-shrink: 0;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: var(--accent-color);
+    color: var(--on-accent);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+}
+
+/* Egyenleg: fejléc (cím · Tartozások), alatta a nettó összeg és mellette a párok */
+.fo-egyenleg {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+}
+
+.fo-egyenleg-fejlec {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.fo-egyenleg-cim {
+    font-size: var(--fs-lg);
+    font-weight: 700;
+}
+
+.fo-egyenleg-link {
+    color: var(--accent-text);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+}
+
+.fo-egyenleg-test {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.fo-egyenleg-netto {
+    flex-shrink: 0;
+    font-size: 1.6rem;
+}
+
+.fo-egyenleg-sorok {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    font-size: var(--fs-sm);
+}
+
+.fo-egyenleg-sor {
+    font-weight: 600;
+}
+
+.fo-egyenleg-ures {
+    color: var(--text-secondary);
+}
+
+.fo-plusz {
+    color: var(--ok-color);
+}
+
+.fo-minusz {
+    color: var(--hiba-color);
+}

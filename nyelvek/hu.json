@@ -1127,5 +1127,8 @@
     "back_to_tierlist": "Vissza a ranglistába",
     "quick_result": "Te: {mine} · Csoport: {group}",
     "sw_own_view": "Ranglista: Saját nézet",
-    "sw_own_view_desc": "Bekapcsolva a ranglista tetején megjelenik a Csoport | Saját kapcsoló, és mindenki a saját szavazatai szerinti listát is megnézheti. Kikapcsolva mindenki csak a csoport ranglistáját látja."
+    "sw_own_view_desc": "Bekapcsolva a ranglista tetején megjelenik a Csoport | Saját kapcsoló, és mindenki a saját szavazatai szerinti listát is megnézheti. Kikapcsolva mindenki csak a csoport ranglistáját látja.",
+    "home_balance": "Egyenleg",
+    "home_balance_ok": "Rendben vagy, senkinek nem tartozol.",
+    "home_balance_more": "és még {n}"
 }

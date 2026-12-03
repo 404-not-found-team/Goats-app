@@ -33,6 +33,13 @@ async function inicializalas() {
     // (js/segedek/adat-gyorsitotar.js); kijelentkezve nincs tárolás, ott csak a friss adat
     if (window.goatsAuth?.getState()?.user) {
         await betolt('ranglista', lekero, teljesKirajzolas);
+        // a főoldal "Rád vár" kártyájáról jöttél (?ertekeles=1): egyből a gyors értékelés nyílik
+        const cim = new URL(location.href);
+        if (cim.searchParams.has('ertekeles')) {
+            cim.searchParams.delete('ertekeles');
+            history.replaceState(history.state, '', cim);
+            nyisdGyorsErtekeles();
+        }
         hatterFrissitesIndit(lekero);
     } else {
         const adat = await lekero();

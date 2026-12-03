@@ -25,6 +25,7 @@
     <script type="module" src="../../js/pages/app/app-orzo.js"></script>
     <script type="module" src="../../js/pages/hanynapja/hanynapja-fooldal.js"></script>
     <script type="module" src="../../js/pages/app/kezdo-lepesek-kartya.js"></script>
+    <script type="module" src="../../js/pages/app/fooldal-kartyak.js"></script>
 
     <script src="../../js/segedek/csoport-kod.js"></script>
     <script defer src="../../js/pages/app/galeria.js"></script>
@@ -101,6 +102,28 @@
             <div id="kozelgo-lista" class="kozelgo-lista"></div>
             <p id="kozelgo-ures" class="kozelgo-ures" data-i18n="no_upcoming_events">Még nincs tervezett program. Vegyetek fel egyet.</p>
         </section>
+
+        <!-- Rád vár: amit a csoport már besorolt, de te még nem szavaztál rá; a ranglista gyors értékelésére visz.
+             Egyenleg: a saját tartozásaid röviden. Mindkettőt a js/pages/app/fooldal-kartyak.js tölti. -->
+        <a id="fo-rad-var" class="fo-kartya fo-rad-var" href="ranglista.html" hidden>
+            <span class="rajz-ikon rajz-csengo" aria-hidden="true"></span>
+            <span class="fo-rad-var-szoveg">
+                <b id="fo-rad-var-cim"></b>
+                <span data-i18n="waiting_for_you_sub">A csoport már rangsorolta őket</span>
+            </span>
+            <span class="fo-rad-var-gomb" data-i18n="rate_them">Értékelem</span>
+        </a>
+
+        <a id="fo-egyenleg" class="fo-kartya fo-egyenleg" href="tartozasok.html" hidden>
+            <span class="fo-egyenleg-fejlec">
+                <span class="fo-egyenleg-cim" data-i18n="home_balance">Egyenleg</span>
+                <span class="fo-egyenleg-link" data-i18n="page_debts">Tartozások</span>
+            </span>
+            <span class="fo-egyenleg-test">
+                <b id="fo-egyenleg-netto" class="fo-egyenleg-netto">0 Ft</b>
+                <span id="fo-egyenleg-sorok" class="fo-egyenleg-sorok"></span>
+            </span>
+        </a>
 
         <!-- Új esemény (a Közelgő események "+ Új" gombjára nyílik).
              A közös ablak (css/elemek/ablak.css): telefonon teljes képernyő, gépen középső kártya. -->

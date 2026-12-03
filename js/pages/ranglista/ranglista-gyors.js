@@ -8,6 +8,7 @@
 import { allapot } from './ranglista-allapot.js';
 import { italAdat, italFajtaNev, italKepElem } from './ranglista-kartyak.js';
 import { kartyaLathato } from './ranglista-szuro.js';
+import { nemIttamHozzaad, nemIttamLista } from './ranglista-nem-ittam.js';
 
 const TIER_SORREND = ['S', 'A', 'B', 'C', 'D'];
 const EREDMENY_IDO = 900; // ennyi ideig látszik a "Te: A · Csoport: B", mielőtt jön a következő
@@ -19,23 +20,6 @@ let foglalt = false;
 
 const sajatId = () => window.goatsAuth?.getState()?.user?.id || null;
 const vanCsoport = () => !!window.goatsAuth?.getState()?.group?.id;
-
-// ---------- „Nem ittam” lista (localStorage, csoportonként) ----------
-
-const nemIttamKulcs = () => `goats_ranglista_nem_ittam_${aktualisGroupCode() || 'vendeg'}`;
-
-function nemIttamLista() {
-    try {
-        const lista = JSON.parse(localStorage.getItem(nemIttamKulcs()) || '[]');
-        return Array.isArray(lista) ? lista : [];
-    } catch { return []; }
-}
-
-function nemIttamHozzaad(italId) {
-    const lista = nemIttamLista();
-    if (lista.includes(italId)) return;
-    try { localStorage.setItem(nemIttamKulcs(), JSON.stringify([...lista, italId])); } catch { /* privát mód: csak most él */ }
-}
 
 // ---------- Melyik ital vár rád ----------
 

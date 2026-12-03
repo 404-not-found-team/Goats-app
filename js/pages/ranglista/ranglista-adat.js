@@ -102,3 +102,17 @@ export async function receptMentese(italId, hozzavalok, regiTorlese) {
     const { error } = await client.from('ital_osszetevok').insert(hozzavalok.map(h => ({ ...h, ital_id: italId })));
     return !hibaVan(error, 'a recept mentésekor');
 }
+
+// A főoldal "Rád vár" kártyájának: a csoport besorolt italai és a saját szavazataid.
+// { besorolt: ['ital-12', ...], szavazott: [12, ...] }; hibánál undefined
+export async function radVarAdatLekerese(groupCode, groupId, userId) {
+    const [rangRes, szavazatRes] = await Promise.all([
+        client.from('ital_ranglista').select('id, kategoria').eq('group_code', groupCode).in('kategoria', ['S', 'A', 'B', 'C', 'D']),
+        client.from('ital_szavazatok').select('ital_id').eq('group_id', groupId).eq('user_id', userId),
+    ]);
+    if (hibaVan(rangRes.error, 'a ranglista betöltésekor') || hibaVan(szavazatRes.error, 'a szavazatok betöltésekor')) return undefined;
+    return {
+        besorolt: (rangRes.data || []).map(r => r.id).sort(),
+        szavazott: (szavazatRes.data || []).map(r => r.ital_id).sort((a, b) => a - b),
+    };
+}

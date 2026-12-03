@@ -21,6 +21,13 @@ export async function tartozasokLekerese(groupCode) {
     return { osszesites: osszesitesRes.data || [], legacy: legacyRes.data || [] };
 }
 
+// Csak az összesítés (ki kinek mennyivel tartozik) a főoldal egyenleg-kártyájának; hibánál undefined
+export async function osszesitesLekerese() {
+    const { data, error } = await client.rpc('tartozas_osszesites', { p_group: null });
+    if (hibaVan(error, 'az összesítés betöltésekor')) return undefined;
+    return data || [];
+}
+
 // Egyetlen insert: vagy minden sor bekerül, vagy egy sem (nincs részleges mentés).
 // Visszaadja a hibát (sikernél null), mert a felület a hibakód alapján ír üzenetet.
 export async function tartozasokMentese(sorok) {

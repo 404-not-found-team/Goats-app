@@ -1142,5 +1142,8 @@
     "back_to_tierlist": "Zurück zur Rangliste",
     "quick_result": "Du: {mine} · Gruppe: {group}",
     "sw_own_view": "Rangliste: Eigene Ansicht",
-    "sw_own_view_desc": "Wenn an, erscheint oben in der Rangliste der Schalter Gruppe | Eigene, und jeder kann auch die Liste nach seinen eigenen Stimmen sehen. Wenn aus, sehen alle nur die Rangliste der Gruppe."
+    "sw_own_view_desc": "Wenn an, erscheint oben in der Rangliste der Schalter Gruppe | Eigene, und jeder kann auch die Liste nach seinen eigenen Stimmen sehen. Wenn aus, sehen alle nur die Rangliste der Gruppe.",
+    "home_balance": "Kontostand",
+    "home_balance_ok": "Alles ausgeglichen, du schuldest niemandem etwas.",
+    "home_balance_more": "und {n} weitere"
 }

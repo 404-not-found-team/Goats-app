@@ -158,18 +158,12 @@
     background-color: var(--card-bg);
 }
 
-/* Összecsukható fejléc: cím · darabszám · nyíl (a böngésző saját háromszöge nélkül) */
+/* Fejléc: cím · hány tagnak van nyitott tartozása */
 .csoport-osszegzo {
     display: flex;
     align-items: center;
     gap: 10px;
     min-height: 52px;
-    cursor: pointer;
-    list-style: none;
-}
-
-.csoport-osszegzo::-webkit-details-marker {
-    display: none;
 }
 
 .csoport-osszegzo-cim {
@@ -184,17 +178,7 @@
     font-size: var(--fs-sm);
 }
 
-.csoport-nyil {
-    flex-shrink: 0;
-    color: var(--text-secondary);
-    transition: transform 0.15s ease;
-}
-
-.csoport-reszletek[open] .csoport-nyil {
-    transform: rotate(180deg);
-}
-
-.csoport-reszletek[open] .csoport-sorok {
+.csoport-sorok {
     border-top: 1px solid var(--border-color);
     padding-bottom: 4px;
 }
@@ -302,6 +286,11 @@
 .csoport-sor {
     grid-template-columns: 1fr;
     gap: 8px;
+}
+
+/* nincs nyitott tartozása: név és "rendezve" egy sorban */
+.csoport-sor.rendezett {
+    grid-template-columns: minmax(0, 1fr) auto;
 }
 
 .egyenleg-netto {
