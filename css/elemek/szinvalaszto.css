@@ -1,0 +1,192 @@
+/* ==========================================================================
+   SAJÁT SZÍNVÁLASZTÓ (js/segedek/szinvalaszto.js): minden <input type="color"> helyett.
+   Telefonon alulról felcsúszó lap, gépen középső kis ablak. A színeket a --szv változó adja
+   (CSS-osztályként, a JS állítja be), így nincs style attribútum.
+   ========================================================================== */
+
+.szv-hatter {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.5);
+}
+
+.szv-lap {
+    width: 100%;
+    max-width: 440px;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+    border-radius: 20px 20px 0 0;
+    background: var(--card-bg);
+    color: var(--text-primary);
+    box-sizing: border-box;
+    animation: szv-be 0.18s ease-out;
+}
+
+@keyframes szv-be {
+    from {
+        transform: translateY(24px);
+        opacity: 0;
+    }
+}
+
+@media (min-width: 700px) {
+    .szv-hatter {
+        align-items: center;
+    }
+
+    .szv-lap {
+        border-radius: 20px;
+    }
+}
+
+.szv-fej {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 6px;
+}
+
+.szv-elonezet {
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    background: var(--szv);
+}
+
+.szv-fej-szoveg {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.szv-cim {
+    font-size: var(--fs-lg);
+}
+
+.szv-kod-felirat {
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+    font-variant-numeric: tabular-nums;
+}
+
+.szv-szakasz {
+    margin: 14px 0 8px;
+    color: var(--text-secondary);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+}
+
+.szv-racs {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.szv-potty {
+    aspect-ratio: 1;
+    width: 100%;
+    padding: 0;
+    border: 1px solid var(--border-color);
+    border-radius: 50%;
+    background: var(--szv);
+    cursor: pointer;
+}
+
+.szv-potty[aria-pressed="true"] {
+    box-shadow: 0 0 0 2px var(--card-bg), 0 0 0 4px var(--text-primary);
+}
+
+.szv-potty:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 3px;
+}
+
+/* Csúszkák: árnyalat (szivárvány) és világosság */
+.szv-csuszka {
+    width: 100%;
+    height: 16px;
+    margin: 6px 0 12px;
+    border-radius: 8px;
+    appearance: none;
+    cursor: pointer;
+}
+
+.szv-arnyalat {
+    background: linear-gradient(90deg, hsl(0 100% 50%), hsl(60 100% 50%), hsl(120 100% 50%), hsl(180 100% 50%), hsl(240 100% 50%), hsl(300 100% 50%), hsl(360 100% 50%));
+}
+
+.szv-vilagossag {
+    background: linear-gradient(90deg, hsl(0 0% 5%), var(--szv), hsl(0 0% 95%)); /* középen a választott árnyalat */
+}
+
+.szv-csuszka::-webkit-slider-thumb {
+    width: 24px;
+    height: 24px;
+    border: 3px solid var(--kapcsolo-gomb);
+    border-radius: 50%;
+    background: transparent;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4);
+    appearance: none;
+}
+
+.szv-csuszka::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border: 3px solid var(--kapcsolo-gomb);
+    border-radius: 50%;
+    background: transparent;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4);
+}
+
+.szv-also {
+    display: flex;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.szv-kod {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    background: var(--input-bg);
+    color: var(--text-primary);
+    font-family: ui-monospace, monospace;
+    font-size: var(--fs-base);
+    text-transform: uppercase;
+}
+
+.szv-gomb {
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--accent-color);
+    color: var(--on-accent);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.szv-gomb.masodlagos {
+    border: 1px solid var(--border-color);
+    background: var(--inner-bg);
+    color: var(--text-primary);
+}
+
+.szv-gomb:focus-visible,
+.szv-kod:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+}
+
+body.szv-nyitva {
+    overflow: hidden;
+}

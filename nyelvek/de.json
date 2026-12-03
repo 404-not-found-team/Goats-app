@@ -1261,5 +1261,12 @@
     "add_text_block": "+ Text",
     "add_table_block": "+ Wenn → dann Tabelle",
     "add_score_block": "+ Punkte",
-    "add_timer_block": "+ Timer"
+    "add_timer_block": "+ Timer",
+    "common_colors": "Häufige Farben",
+    "recent_colors": "Zuletzt verwendet",
+    "custom_shade": "Eigener Farbton",
+    "hue": "Farbton",
+    "lightness": "Helligkeit",
+    "color_code": "Farbcode (#RRGGBB)",
+    "color": "Farbe"
 }

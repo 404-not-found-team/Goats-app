@@ -1246,5 +1246,12 @@
     "add_text_block": "+ Szöveg",
     "add_table_block": "+ Ha → akkor tábla",
     "add_score_block": "+ Pontozás",
-    "add_timer_block": "+ Időzítő"
+    "add_timer_block": "+ Időzítő",
+    "common_colors": "Gyakori színek",
+    "recent_colors": "Legutóbb használt",
+    "custom_shade": "Egyéni árnyalat",
+    "hue": "Árnyalat",
+    "lightness": "Világosság",
+    "color_code": "Színkód (#RRGGBB)",
+    "color": "Szín"
 }

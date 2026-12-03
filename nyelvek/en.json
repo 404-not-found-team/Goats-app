@@ -1261,5 +1261,12 @@
     "add_text_block": "+ Text",
     "add_table_block": "+ If → then table",
     "add_score_block": "+ Scoring",
-    "add_timer_block": "+ Timer"
+    "add_timer_block": "+ Timer",
+    "common_colors": "Common colours",
+    "recent_colors": "Recently used",
+    "custom_shade": "Custom shade",
+    "hue": "Hue",
+    "lightness": "Lightness",
+    "color_code": "Colour code (#RRGGBB)",
+    "color": "Colour"
 }

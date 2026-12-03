@@ -1,6 +1,6 @@
 // Cache verzió: minden éles kiadás után EMELD (pl. 'goats-v8'), hogy a felhasználók
 // eszközén a régi, lecserélt fájlok biztosan frissüljenek.
-const CACHE_NEV = 'goats-v190';
+const CACHE_NEV = 'goats-v191';
 
 // Az italok rétegképei (a ?v= verzióval együtt) külön, tartós tárba kerülnek: onnan azonnal jönnek,
 // nem kérjük le őket újra minden megnyitáskor, és a CACHE_NEV emelésekor sem törlődnek (az activate a
@@ -65,6 +65,7 @@ const KOZOS_CSS = [
     'css/elemek/oldal-fejlec.css',
     'css/elemek/ablakok.css',
     'css/elemek/ablak.css',
+    'css/elemek/szinvalaszto.css',
     'css/elemek/tartozasok-egyenlitese.css',
     'css/elemek/telepites.css',
     'css/elemek/valaszto-kartyak.css',
@@ -103,6 +104,7 @@ const KOZOS_JS = [
     'js/segedek/ures-allapot.js',
     'js/segedek/esc.js',
     'js/segedek/offline-jelzo.js',
+    'js/segedek/szinvalaszto.js',
     'js/segedek/meghivo.js',
     'js/segedek/kezdo-lepesek.js',
     'js/pages/app/kezdo-lepesek-kartya.js',
