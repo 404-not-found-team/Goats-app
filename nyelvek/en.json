@@ -1140,5 +1140,7 @@
     "all_rated_sub": "You've voted on everything your group has ranked.",
     "not_tried": "Haven't tried",
     "back_to_tierlist": "Back to the tier list",
-    "quick_result": "You: {mine} · Group: {group}"
+    "quick_result": "You: {mine} · Group: {group}",
+    "sw_own_view": "Tier list: My view",
+    "sw_own_view_desc": "When on, the Group | Mine switch appears at the top of the tier list, so everyone can also see the list based on their own votes. When off, everyone sees only the group's tier list."
 }

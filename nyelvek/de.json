@@ -1140,5 +1140,7 @@
     "all_rated_sub": "Du hast für alles abgestimmt, was deine Gruppe eingestuft hat.",
     "not_tried": "Nicht probiert",
     "back_to_tierlist": "Zurück zur Rangliste",
-    "quick_result": "Du: {mine} · Gruppe: {group}"
+    "quick_result": "Du: {mine} · Gruppe: {group}",
+    "sw_own_view": "Rangliste: Eigene Ansicht",
+    "sw_own_view_desc": "Wenn an, erscheint oben in der Rangliste der Schalter Gruppe | Eigene, und jeder kann auch die Liste nach seinen eigenen Stimmen sehen. Wenn aus, sehen alle nur die Rangliste der Gruppe."
 }

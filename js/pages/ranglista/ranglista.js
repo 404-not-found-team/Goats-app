@@ -104,12 +104,18 @@ function elhelyezes() {
     frissitsRadVar();
 }
 
-// A kapcsoló csak csoporttagnak látszik (kijelentkezve / csoport nélkül nincs kinek a szavazata)
+// A kapcsoló csak csoporttagnak látszik (kijelentkezve / csoport nélkül nincs kinek a szavazata), és csak ha
+// a superadmin bekapcsolta (app_kapcsolok.ranglista_sajat_nezet, alapból ki). Kikapcsolva mindenki a csoport
+// ranglistáját látja, a korábban megjegyzett "Saját" választás sem érvényes.
 function nezetValasztoBekotese() {
     const doboz = document.getElementById('rl-nezet');
     if (!doboz) return;
-    doboz.hidden = !csoportId();
-    try { if (localStorage.getItem(NEZET_KULCS) === 'sajat') allapot.nezet = 'sajat'; } catch { /* nem kritikus */ }
+    const sajatEngedve = window.goatsAuth?.getState()?.beallitasok?.ranglista_sajat_nezet === true;
+    doboz.hidden = !csoportId() || !sajatEngedve;
+    allapot.nezet = 'csoport';
+    if (sajatEngedve) {
+        try { if (localStorage.getItem(NEZET_KULCS) === 'sajat') allapot.nezet = 'sajat'; } catch { /* nem kritikus */ }
+    }
     doboz.querySelectorAll('input[name="rl-nezet"]').forEach(input => {
         input.checked = input.value === allapot.nezet;
         input.addEventListener('change', () => {

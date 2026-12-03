@@ -25,7 +25,20 @@ const KAPCSOLOK = [
         csoport: 'adminBeallitasok',
         figyelmeztet: false,
     },
+    // Beállítás (alapból ki): a ranglistán a Csoport | Saját kapcsoló. Kikapcsolva mindenki csak a csoport
+    // ranglistáját látja (ranglista.js); a szavazás ettől függetlenül megy.
+    {
+        kulcs: 'ranglista_sajat_nezet',
+        nev: tr('sw_own_view', 'Ranglista: Saját nézet'),
+        leiras: tr('sw_own_view_desc', 'Bekapcsolva a ranglista tetején megjelenik a Csoport | Saját kapcsoló, és mindenki a saját szavazatai szerinti listát is megnézheti. Kikapcsolva mindenki csak a csoport ranglistáját látja.'),
+        csoport: 'adminBeallitasok',
+        figyelmeztet: false,
+        alapbolKi: true,
+    },
 ];
+
+// Egy kapcsoló értéke; ami még nincs az adatbázisban, az alapból be van kapcsolva, kivéve az alapbolKi-t
+const kapcsoloBe = (k) => (k.alapbolKi ? ertekek[k.kulcs] === true : ertekek[k.kulcs] !== false);
 
 let ertekek = {}; // kulcs -> boolean (a szerver szerinti állapot)
 
@@ -79,7 +92,7 @@ function sor(k) {
     input.type = 'checkbox';
     input.setAttribute('role', 'switch');
     input.setAttribute('aria-labelledby', cim.id);
-    input.checked = ertekek[k.kulcs] !== false;
+    input.checked = kapcsoloBe(k);
     input.dataset.kulcs = k.kulcs;
     input.addEventListener('change', () => mentes(input, k));
     const csuszka = document.createElement('span');
