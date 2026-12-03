@@ -187,3 +187,61 @@
     margin-top: 6px;
     color: var(--text-secondary);
 }
+
+/* ---------- Kompaktabb elrendezés a Beállításokban ----------
+   Téma: 2 × 2 alacsony kártya, balra a kis előnézet, mellette a név (így egyik sem marad egyedül egy
+   sorban, és a hosszú nevek is kiférnek, pl. németül "Sonnenuntergang").
+   Nyelv: kis zászló a név mellett, alacsony kártya. */
+#tema-kartyak {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+#tema-kartyak .valaszto-kartya {
+    flex-direction: row;
+    gap: 8px;
+    min-height: 48px;
+    padding: 6px 8px 6px 6px;
+}
+
+#tema-kartyak .tema-elonezet {
+    flex-shrink: 0;
+    width: 40px;
+    height: 32px;
+    gap: 4px;
+    padding: 5px;
+}
+
+#tema-kartyak .tema-elonezet-sor {
+    height: 4px;
+}
+
+#tema-kartyak .tema-elonezet-gomb {
+    height: 7px;
+}
+
+#tema-kartyak .valaszto-nev {
+    min-width: 0;
+    overflow-wrap: break-word;
+    hyphens: auto;
+    font-size: 0.85rem;
+    text-align: left;
+}
+
+#nyelv-kartyak {
+    gap: 8px;
+}
+
+#nyelv-kartyak .nyelv-kartya {
+    flex-direction: row;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 6px 8px;
+}
+
+#nyelv-kartyak .nyelv-zaszlo {
+    width: 26px;
+    height: 18px;
+    border-radius: 3px;
+}
