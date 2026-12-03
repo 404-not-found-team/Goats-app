@@ -372,29 +372,136 @@
     outline-offset: -4px;
 }
 
-/* ---------- Üdv a csoportban: név és szín (js/settings/uj-tag-profil.js) ---------- */
+/* ---------- Üdv a csoportban: egész oldalas név és szín (js/settings/uj-tag-profil.js) ---------- */
 
-.uj-tag-profil .uj-tag-cimke,
-.uj-tag-profil .app-ablak-mezo,
-.uj-tag-szinek {
-    align-self: stretch;
+.utp-oldal {
+    position: fixed;
+    inset: 0;
+    z-index: 10055;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: calc(24px + env(safe-area-inset-top)) 20px calc(16px + env(safe-area-inset-bottom));
+    background: var(--bg-gradient), var(--bg-color);
+    color: var(--text-primary);
     box-sizing: border-box;
-    width: 100%;
 }
 
-.uj-tag-profil .uj-tag-cimke {
-    display: block;
-    margin: 12px 0 6px;
+body.utp-nyitva {
+    overflow: hidden;
+}
+
+.utp-tartalom {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 440px;
+    margin: 0 auto;
+    padding-top: 6vh;
+}
+
+.utp-monogram {
+    display: grid;
+    place-items: center;
+    width: 96px;
+    height: 96px;
+    margin-bottom: 18px;
+    border-radius: 50%;
+    background: var(--utp);
+    color: var(--monogram-szoveg);
+    font-size: 2.6rem;
+    font-weight: 800;
+    transition: background 0.2s ease;
+}
+
+.utp-cim {
+    margin: 0 0 6px;
+    font-size: var(--fs-xxl);
+    text-align: center;
+}
+
+.utp-szoveg {
+    margin: 0 0 8px;
+    color: var(--text-secondary);
+    text-align: center;
+    line-height: 1.5;
+}
+
+.utp-cimke {
+    align-self: stretch;
+    margin: 20px 0 8px;
     color: var(--text-secondary);
     font-size: var(--fs-sm);
+    font-weight: 700;
+}
+
+.utp-mezo {
+    align-self: stretch;
+    box-sizing: border-box;
+    padding: 14px 16px;
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    background: var(--input-bg);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: var(--fs-lg);
+}
+
+.utp-mezo:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+}
+
+.utp-also {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+    max-width: 440px;
+    margin: 24px auto 0;
+}
+
+.utp-fo {
+    min-height: 52px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--accent-color);
+    color: var(--on-accent);
+    font: inherit;
+    font-size: var(--fs-lg);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.utp-fo:disabled {
+    opacity: 0.6;
+}
+
+.utp-kesobb {
+    min-height: 44px;
+    border: 0;
+    background: none;
+    color: var(--text-secondary);
+    font: inherit;
     font-weight: 600;
-    text-align: left;
+    cursor: pointer;
+}
+
+.utp-fo:focus-visible,
+.utp-kesobb:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
 }
 
 .uj-tag-szinek {
     display: grid;
+    align-self: stretch;
     grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 10px;
+    gap: 12px;
+    box-sizing: border-box;
+    width: 100%;
 }
 
 .uj-tag-potty,

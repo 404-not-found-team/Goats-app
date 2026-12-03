@@ -19,20 +19,23 @@ export function ujTagProfilJelol() {
 const jelolve = () => { try { return localStorage.getItem(JELOLO) === '1'; } catch { return false; } };
 const jelolesTorles = () => { try { localStorage.removeItem(JELOLO); } catch { /* nem kritikus */ } };
 
+// Egész oldalas: felül a monogram a választott színnel (élő előnézet), alatta a név és a színek,
+// alul a Mentés és a Később (css/elemek/ablakok.css, .utp-oldal)
 const SABLON = () => `
-  <div id="uj-tag-profil" class="sm-overlay app-ablak-hatter" hidden>
-    <div class="app-ablak app-ablak-kerdes uj-tag-profil" role="dialog" aria-modal="true" aria-labelledby="uj-tag-cim">
-      <h3 id="uj-tag-cim" class="app-ablak-cim">${tr('welcome_group', 'Üdv a csoportban!')}</h3>
-      <p class="app-ablak-szoveg">${tr('welcome_group_text', 'Így fognak látni a többiek. A színed a Tabellán és a Tartozásoknál jelenik meg.')}</p>
-      <label class="uj-tag-cimke" for="uj-tag-nev">${tr('your_name', 'A neved')}</label>
-      <input id="uj-tag-nev" type="text" class="app-ablak-mezo" maxlength="30" autocomplete="off">
-      <p id="uj-tag-szin-cim" class="uj-tag-cimke">${tr('your_color', 'A színed')}</p>
+  <div id="uj-tag-profil" class="utp-oldal" role="dialog" aria-modal="true" aria-labelledby="uj-tag-cim" hidden>
+    <div class="utp-tartalom">
+      <span id="uj-tag-monogram" class="utp-monogram" aria-hidden="true"></span>
+      <h2 id="uj-tag-cim" class="utp-cim">${tr('welcome_group', 'Üdv a csoportban!')}</h2>
+      <p class="utp-szoveg">${tr('welcome_group_text', 'Így fognak látni a többiek. A színed a Tabellán és a Tartozásoknál jelenik meg.')}</p>
+      <label class="utp-cimke" for="uj-tag-nev">${tr('your_name', 'A neved')}</label>
+      <input id="uj-tag-nev" type="text" class="utp-mezo" maxlength="30" autocomplete="off">
+      <p id="uj-tag-szin-cim" class="utp-cimke">${tr('your_color', 'A színed')}</p>
       <div id="uj-tag-szinek" class="uj-tag-szinek" role="radiogroup" aria-labelledby="uj-tag-szin-cim"></div>
       <p id="uj-tag-allapot" class="sm-status sm-status-small" role="status" aria-live="polite"></p>
-      <div class="app-ablak-gombok">
-        <button id="uj-tag-kesobb" type="button" class="sm-btn app-gomb-masodlagos">${tr('later', 'Később')}</button>
-        <button id="uj-tag-mentes" type="button" class="sm-btn app-gomb-fo">${tr('save', 'Mentés')}</button>
-      </div>
+    </div>
+    <div class="utp-also">
+      <button id="uj-tag-mentes" type="button" class="utp-fo">${tr('save', 'Mentés')}</button>
+      <button id="uj-tag-kesobb" type="button" class="utp-kesobb">${tr('later', 'Később')}</button>
     </div>
   </div>
 `;
@@ -41,7 +44,7 @@ const SABLON = () => `
 // ezért itt is van egy kicsi
 let lap = null;
 function szinOsztaly(szin) {
-    const nev = `utp-${szin.slice(1)}`;
+    const nev = `utpsz-${szin.slice(1)}`;
     if (!lap) {
         lap = new CSSStyleSheet();
         document.adoptedStyleSheets = [...document.adoptedStyleSheets, lap];
@@ -71,7 +74,15 @@ export function ujTagProfilFelajanlas(state) {
     egyeni.value = '#7c3aed';
     egyeni.setAttribute('aria-label', tr('custom_color', 'Egyéni szín'));
 
+    const monogram = document.getElementById('uj-tag-monogram');
+    const elonezet = () => {
+        monogram.textContent = (nevMezo.value.trim() || '?').charAt(0).toUpperCase();
+        [...monogram.classList].filter(o => o.startsWith('utpsz-')).forEach(o => monogram.classList.remove(o));
+        monogram.classList.add(szinOsztaly(valasztott));
+    };
+    nevMezo.addEventListener('input', elonezet);
     const jelol = () => {
+        elonezet();
         szinDoboz.querySelectorAll('.uj-tag-potty').forEach(p => p.setAttribute('aria-checked', String(p.dataset.szin === valasztott)));
         egyeni.classList.toggle('kivalasztva', !SZINEK.includes(valasztott));
     };
@@ -95,7 +106,7 @@ export function ujTagProfilFelajanlas(state) {
     });
     jelol();
 
-    const zar = () => { jelolesTorles(); ablak.remove(); };
+    const zar = () => { jelolesTorles(); document.body.classList.remove('utp-nyitva'); ablak.remove(); };
     document.getElementById('uj-tag-kesobb').addEventListener('click', zar);
     document.getElementById('uj-tag-mentes').addEventListener('click', async (e) => {
         const gomb = e.currentTarget;
@@ -125,6 +136,7 @@ export function ujTagProfilFelajanlas(state) {
         if (document.getElementById('tos-ujraelfogadas-modal')?.hidden === false) return;
         jelolesTorles(); // egyszer jelenik meg; a nevet és a színt később a Beállításokban / a Tabellán is állíthatja
         ablak.hidden = false;
+        document.body.classList.add('utp-nyitva');
         fokuszAllit(ablak);
         nevMezo.focus();
     }, 600);
