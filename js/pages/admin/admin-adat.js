@@ -44,6 +44,42 @@ export async function italJavaslatDontes(rpc, italId) {
     return eredmeny(await client.rpc(rpc, { drink_id: italId }), `a(z) ${rpc} hívásakor`);
 }
 
+// Jóváhagyás előtti javítás: a javasolt ital neve és márkája
+export async function italSzerkesztese(id, valtozas) {
+    return eredmeny(await client.from('italok').update(valtozas).eq('id', id), 'az ital mentésekor');
+}
+
+// A katalógus (jóváhagyott italok) és italonként a szavazatok / csoportok száma:
+// { italok: { data, error }, hasznalat: Map(ital_id -> { szavazatok, csoportok }) }
+export async function katalogusLekerese() {
+    const [italok, hasznalat] = await Promise.all([
+        client.from('italok').select('id, nev, marka, kategoria_id').eq('jovahagyva', true).order('nev').range(0, 1999),
+        client.rpc('admin_ital_hasznalat'),
+    ]);
+    hibaVan(hasznalat.error, 'az italok használatának betöltésekor');
+    return {
+        italok: eredmeny(italok, 'a katalógus betöltésekor'),
+        hasznalat: new Map((hasznalat.data || []).map(h => [h.ital_id, h])),
+    };
+}
+
+// Jóváhagyott ital végleges törlése a szavazataival, receptjével és ranglista-helyeivel (admin_ital_torlese)
+export async function italTorlese(id) {
+    return eredmeny(await client.rpc('admin_ital_torlese', { drink_id: id }), 'az ital törlésekor');
+}
+
+// Sablononként hány számláló használja: Map(sablon_id -> szám)
+export async function sablonHasznalat() {
+    const { data, error } = await client.rpc('admin_hn_sablon_hasznalat');
+    hibaVan(error, 'a sablonok használatának betöltésekor');
+    return new Map((data || []).map(h => [h.sablon_id, h.szamlalok]));
+}
+
+// Jóváhagyott sablon törlése a belőle készült számlálókkal együtt (admin_hn_sablon_torlese)
+export async function sablonTorlese(id) {
+    return eredmeny(await client.rpc('admin_hn_sablon_torlese', { template_id: id }), 'a sablon törlésekor');
+}
+
 // { fuggo: { data, error }, jovahagyott: { data, error } }
 export async function sablonokLekerese() {
     const [fuggo, jovahagyott] = await Promise.all([

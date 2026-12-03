@@ -1,11 +1,19 @@
-// Admin oldal: jóváhagyásra váró italjavaslatok (korábban a beállítások ablakában volt).
-// Csak superadminnak: az admin.js a jogosultság-ellenőrzés után tölti be. A listát és a döntést a
-// list_pending_drinks / approve_drink / reject_drink RPC adja, amelyek a szerveren is ellenőrzik a szerepkört.
-// A részletek (kategória, kiszerelés, alkoholfok, recept) a public.italok / ital_osszetevok táblából jönnek.
+// Admin oldal, Javaslatok fül: két alfül (Italok / Hány napja). Mindkettőben fent a jóváhagyásra várók,
+// alatta a már jóváhagyottak:
+// - Italok: javaslatok (Jóváhagy / Szerkeszt: név és márka / Elutasít), alatta a katalógus kereséssel és
+//   törléssel (admin_ital_torlese: a szavazatok, a recept és a ranglista-helyek is törlődnek).
+// - Hány napja: sablonjavaslatok fordítással, alatta a jóváhagyott sablonok (ceruza: nevek javítása,
+//   kuka: törlés a belőle készült számlálókkal együtt, admin_hn_sablon_torlese).
+// Csak developernek (az adatbázisban: superadmin): az admin.js a jogosultság-ellenőrzés után tölti be, és
+// minden RPC a szerveren is ellenőrzi a szerepkört. Az adatbázis-hívások az admin-adat.js-ben vannak.
 import * as adat from './admin-adat.js';
 
 const $ = (id) => document.getElementById(id);
 const K = () => window.italKategoriak;
+
+// Saját, statikus ikonok (nem felhasználói adat)
+const KUKA = '<span class="rajz-ikon rajz-kuka" aria-hidden="true"></span>';
+const CERUZA = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M14 6l4 4"></path></svg>';
 
 function ujElem(tag, osztaly = '', szoveg = '') {
     const elem = document.createElement(tag);
@@ -14,21 +22,76 @@ function ujElem(tag, osztaly = '', szoveg = '') {
     return elem;
 }
 
-function allapot(szoveg, tipus) {
-    const elem = $('adminJavaslatokAllapot');
+function gomb(szoveg, osztaly = '') {
+    const g = ujElem('button', `admin-gomb ${osztaly}`.trim(), szoveg);
+    g.type = 'button';
+    return g;
+}
+
+// Ikon-gomb (kuka, ceruza); ikonSvg csak saját, statikus ikon
+function ikonGomb(ikonSvg, cimke, osztaly = '') {
+    const g = ujElem('button', `admin-ikon-gomb ${osztaly}`.trim());
+    g.type = 'button';
+    g.innerHTML = ikonSvg;
+    g.setAttribute('aria-label', cimke);
+    g.title = cimke;
+    return g;
+}
+
+function bemenet(ertek, cimke, maxHossz = 40) {
+    const m = ujElem('input', 'admin-bemenet');
+    m.type = 'text';
+    m.maxLength = maxHossz;
+    m.value = ertek || '';
+    m.placeholder = cimke;
+    m.setAttribute('aria-label', cimke);
+    return m;
+}
+
+function allapotIr(elemId, szoveg, tipus) {
+    const elem = $(elemId);
+    if (!elem) return;
     elem.textContent = szoveg;
     elem.className = `admin-allapot ${tipus ? `allapot-${tipus}` : ''}`;
 }
+const allapot = (szoveg, tipus) => allapotIr('adminJavaslatokAllapot', szoveg, tipus);
+const katalogusAllapot = (szoveg, tipus) => allapotIr('adminKatalogusAllapot', szoveg, tipus);
+const sablonAllapot = (szoveg, tipus) => allapotIr('adminHnSablonokAllapot', szoveg, tipus);
 
-// A fül jelvénye az italjavaslatok és a Hány napja sablonjavaslatok együttes száma
+function datumSzoveg(iso) {
+    return iso ? new Date(iso).toLocaleDateString(goatsNyelv.locale()) : '';
+}
+
+function uresSor(szoveg) {
+    return ujElem('li', 'admin-sor admin-ures', szoveg);
+}
+
+// A fül jelvénye a két fajta együttes száma; az alfüleken külön-külön
 const darabok = { ital: 0, sablon: 0 };
 function darab(db, fajta = 'ital') {
     darabok[fajta] = db;
-    db = darabok.ital + darabok.sablon;
+    const osszes = darabok.ital + darabok.sablon;
     const jelveny = $('adminJavaslatokDb');
-    jelveny.hidden = !db;
-    jelveny.textContent = db ? String(db) : '';
+    jelveny.hidden = !osszes;
+    jelveny.textContent = osszes ? String(osszes) : '';
+    $('adminItalFuggoDb').textContent = darabok.ital ? String(darabok.ital) : '';
+    $('adminHnFuggoDb').textContent = darabok.sablon ? String(darabok.sablon) : '';
 }
+
+// ---------- Alfülek ----------
+
+function alfulekBekotese() {
+    const gombok = document.querySelectorAll('.admin-alful-gomb');
+    gombok.forEach(g => g.addEventListener('click', () => {
+        gombok.forEach(m => {
+            const aktiv = m === g;
+            m.setAttribute('aria-selected', String(aktiv));
+            $(m.dataset.alful).hidden = !aktiv;
+        });
+    }));
+}
+
+// ---------- Italjavaslatok (list_pending_drinks / approve_drink / reject_drink) ----------
 
 // A javaslat részletei egy sorban: kategória · márka · kiszerelés · alkoholfok · recept
 function reszletSzoveg(javaslat, ital, recept) {
@@ -44,10 +107,10 @@ function reszletSzoveg(javaslat, ital, recept) {
     return reszek.filter(Boolean).join(' · ');
 }
 
-function sor(javaslat, ital, recept) {
+function javaslatSor(javaslat, ital, recept) {
     const li = ujElem('li', 'admin-sor admin-javaslat');
     const szoveg = ujElem('div', 'admin-sor-szoveg');
-    const datum = javaslat.created_at ? new Date(javaslat.created_at).toLocaleDateString(goatsNyelv.locale()) : '';
+    const datum = datumSzoveg(javaslat.created_at);
     szoveg.append(
         ujElem('span', 'admin-sor-nev', javaslat.nev || tr('unnamed', '(névtelen)')),
         ujElem('span', 'admin-sor-leiras', reszletSzoveg(javaslat, ital, recept)),
@@ -55,18 +118,47 @@ function sor(javaslat, ital, recept) {
     );
 
     const gombok = ujElem('div', 'admin-sor-gombok');
-    const jovahagy = ujElem('button', 'admin-gomb', tr('approve', 'Jóváhagy'));
-    jovahagy.type = 'button';
+    const jovahagy = gomb(tr('approve', 'Jóváhagy'));
     jovahagy.addEventListener('click', () => dontes('approve_drink', javaslat, tr('drink_approved', '{name}: jóváhagyva, bekerült a katalógusba.', { name: javaslat.nev }), gombok));
-    const elutasit = ujElem('button', 'admin-gomb veszelyes', tr('reject', 'Elutasít'));
-    elutasit.type = 'button';
+    const szerkeszt = gomb(tr('edit', 'Szerkesztés'), 'masodlagos');
+    szerkeszt.addEventListener('click', () => li.replaceWith(javaslatSzerkesztoSor(javaslat, li)));
+    const elutasit = gomb(tr('reject', 'Elutasít'), 'veszelyes');
     elutasit.addEventListener('click', async () => {
         if (!await goatsAblak.megerosites(tr('confirm_reject_drink', 'Biztosan elutasítod és törlöd ezt az italt: „{name}”? Ez nem vonható vissza.', { name: javaslat.nev }), { gomb: tr('reject', 'Elutasít'), veszely: true })) return;
         dontes('reject_drink', javaslat, tr('drink_rejected', '{name}: elutasítva, törölve.', { name: javaslat.nev }), gombok);
     });
-    gombok.append(jovahagy, elutasit);
+    gombok.append(jovahagy, szerkeszt, elutasit);
 
     li.append(szoveg, gombok);
+    return li;
+}
+
+// Jóváhagyás előtti javítás: név és márka (elgépelésnél nem kell elutasítani)
+function javaslatSzerkesztoSor(javaslat, eredetiSor) {
+    const li = ujElem('li', 'admin-sor admin-javaslat szerkesztes');
+    const nev = bemenet(javaslat.nev, tr('name', 'Név'), 60);
+    const marka = bemenet(javaslat.marka, tr('brand', 'Márka'), 40);
+    const mezok = ujElem('div', 'admin-mezok');
+    mezok.append(nev, marka);
+
+    const gombok = ujElem('div', 'admin-sor-gombok');
+    const ment = gomb(tr('save', 'Mentés'));
+    ment.addEventListener('click', async () => {
+        const ujNev = nev.value.trim();
+        if (!ujNev) return allapot(tr('err_name_required', 'Add meg a nevét.'), 'hiba');
+        ment.disabled = true;
+        const { error } = await adat.italSzerkesztese(javaslat.id, { nev: ujNev, marka: marka.value.trim() || null });
+        ment.disabled = false;
+        if (error) return allapot(tr('err_save_msg', 'A mentés nem sikerült: {msg}', { msg: error.message }), 'hiba');
+        allapot(tr('saved_x', '{name}: mentve.', { name: ujNev }), 'ok');
+        await javaslatBetoltes();
+    });
+    const megse = gomb(tr('cancel', 'Mégse'), 'masodlagos');
+    megse.addEventListener('click', () => li.replaceWith(eredetiSor));
+    gombok.append(ment, megse);
+
+    li.append(mezok, gombok);
+    setTimeout(() => nev.focus(), 0);
     return li;
 }
 
@@ -79,10 +171,11 @@ async function dontes(rpc, javaslat, siker, gombok) {
         return;
     }
     allapot(siker, 'ok');
-    await betoltes();
+    await javaslatBetoltes();
+    if (rpc === 'approve_drink') katalogusBetoltes(); // bekerült a katalógusba
 }
 
-async function betoltes() {
+async function javaslatBetoltes() {
     const { data: javaslatok, error } = await adat.italJavaslatokLekerese();
     if (error) {
         allapot(error.message || tr('err_suggestions_load', 'A javaslatok betöltése nem sikerült.'), 'hiba');
@@ -91,105 +184,170 @@ async function betoltes() {
     const lista = javaslatok || [];
     darab(lista.length);
     if (lista.length === 0) {
-        $('adminJavaslatok').replaceChildren(ujElem('li', 'admin-sor admin-ures', tr('no_pending_drinks', 'Nincs jóváhagyásra váró ital.')));
+        $('adminJavaslatok').replaceChildren(uresSor(tr('no_pending_drinks', 'Nincs jóváhagyásra váró ital.')));
         return;
     }
 
-    // Részletek az új táblákból (a superadmin a jóvá nem hagyottakat is látja)
-    const azonositok = lista.map(j => j.id);
-    const reszletek = await adat.italJavaslatReszletei(azonositok);
+    // Részletek (a developer a jóvá nem hagyottakat is látja)
+    const reszletek = await adat.italJavaslatReszletei(lista.map(j => j.id));
     const italok = new Map(reszletek.italok.map(i => [i.id, i]));
     const receptek = new Map();
     reszletek.receptek.forEach(o => {
         if (!receptek.has(o.ital_id)) receptek.set(o.ital_id, []);
         receptek.get(o.ital_id).push(o);
     });
-
-    $('adminJavaslatok').replaceChildren(...lista.map(j => sor(j, italok.get(j.id), receptek.get(j.id))));
+    $('adminJavaslatok').replaceChildren(...lista.map(j => javaslatSor(j, italok.get(j.id), receptek.get(j.id))));
 }
 
-// ---------- Hány napja sablonjavaslatok (list_pending_hn_templates / approve_hn_template / reject_hn_template) ----------
+// ---------- Katalógus (jóváhagyott italok, törléssel) ----------
 
-function sablonAllapot(szoveg, tipus) {
-    const elem = $('adminHnSablonokAllapot');
-    if (!elem) return;
-    elem.textContent = szoveg;
-    elem.className = `admin-allapot ${tipus ? `allapot-${tipus}` : ''}`;
+let katalogus = [];
+let hasznalat = new Map();
+
+function hasznalatSzoveg(h) {
+    if (!h?.szavazatok) return tr('no_votes', 'nincs szavazat');
+    return tr('votes_groups', '{votes} szavazat · {groups} csoport', { votes: h.szavazatok, groups: h.csoportok });
 }
 
-// Fordítás-mezők (angol, német) egy sablonhoz; üresen hagyva a magyar név látszik
-function forditasMezok(s) {
-    const mezo = (ertek, cimke) => {
-        const m = ujElem('input', 'admin-bemenet');
-        m.type = 'text';
-        m.maxLength = 40;
-        m.value = ertek || '';
-        m.placeholder = cimke;
-        m.setAttribute('aria-label', cimke);
-        return m;
-    };
-    return {
-        en: mezo(s.nev_en, tr('hn_name_en', 'Angol név')),
-        de: mezo(s.nev_de, tr('hn_name_de', 'Német név')),
-    };
-}
-
-// Függő javaslat: a magyar név és a két fordítás szerkeszthető, aztán jóváhagyás vagy elutasítás
-function sablonSor(s) {
-    const li = ujElem('li', 'admin-sor admin-javaslat admin-hn-sor');
+function katalogusSor(ital) {
+    const li = ujElem('li', 'admin-sor');
     const szoveg = ujElem('div', 'admin-sor-szoveg');
-    const datum = s.letrehozva ? new Date(s.letrehozva).toLocaleDateString(goatsNyelv.locale()) : '';
+    const fo = K().kategoria(ital.kategoria_id);
+    const h = hasznalat.get(ital.id);
+    szoveg.append(
+        ujElem('span', 'admin-sor-nev', ital.nev),
+        ujElem('span', 'admin-sor-leiras', [fo?.nev, ital.marka, hasznalatSzoveg(h)].filter(Boolean).join(' · '))
+    );
+    const torles = ikonGomb(KUKA, tr('delete_item_aria', 'Törlés: {what}', { what: ital.nev }), 'veszelyes');
+    torles.addEventListener('click', async () => {
+        const kovetkezmeny = h?.szavazatok
+            ? tr('confirm_delete_drink_used', 'Törlöd: „{name}”? {votes} szavazat és {groups} csoport ranglistáján lévő helye is törlődik. Ez nem vonható vissza.', { name: ital.nev, votes: h.szavazatok, groups: h.csoportok })
+            : tr('confirm_delete_drink', 'Törlöd: „{name}”? Ez nem vonható vissza.', { name: ital.nev });
+        if (!await goatsAblak.megerosites(kovetkezmeny, { gomb: tr('delete', 'Törlés'), veszely: true })) return;
+        torles.disabled = true;
+        const { error } = await adat.italTorlese(ital.id);
+        if (error) {
+            torles.disabled = false;
+            return katalogusAllapot(error.message || tr('err_operation', 'Hiba a művelet során.'), 'hiba');
+        }
+        katalogusAllapot(tr('deleted_x', '{name}: törölve.', { name: ital.nev }), 'ok');
+        katalogus = katalogus.filter(i => i.id !== ital.id);
+        katalogusKirajzolasa();
+    });
+    li.append(szoveg, torles);
+    return li;
+}
+
+function katalogusKirajzolasa() {
+    const kereses = ($('adminKatalogusKereso')?.value || '').trim().toLocaleLowerCase('hu');
+    const talalatok = kereses
+        ? katalogus.filter(i => `${i.nev} ${i.marka || ''}`.toLocaleLowerCase('hu').includes(kereses))
+        : katalogus;
+    $('adminKatalogus').replaceChildren(...(talalatok.length
+        ? talalatok.map(katalogusSor)
+        : [uresSor(kereses ? tr('no_results', 'Nincs találat.') : tr('catalog_empty', 'Még nincs jóváhagyott ital.'))]));
+}
+
+async function katalogusBetoltes() {
+    const eredmeny = await adat.katalogusLekerese();
+    if (eredmeny.italok.error) {
+        katalogusAllapot(eredmeny.italok.error.message || tr('err_operation', 'Hiba a művelet során.'), 'hiba');
+        return;
+    }
+    katalogus = eredmeny.italok.data || [];
+    hasznalat = eredmeny.hasznalat;
+    katalogusKirajzolasa();
+}
+
+// ---------- Hány napja sablonok (list_pending_hn_templates / approve_hn_template / reject_hn_template) ----------
+
+let sablonHasznalat = new Map();
+
+// Három név (magyar, angol, német) egymás mellett, telefonon egymás alatt
+function nevMezok(s) {
+    const mezok = {
+        hu: bemenet(s.nev, tr('hn_name_hu', 'Magyar név')),
+        en: bemenet(s.nev_en, tr('hn_name_en', 'Angol név')),
+        de: bemenet(s.nev_de, tr('hn_name_de', 'Német név')),
+    };
+    const doboz = ujElem('div', 'admin-mezok harom');
+    doboz.append(mezok.hu, mezok.en, mezok.de);
+    return { ...mezok, doboz };
+}
+
+// Függő javaslat: a nevek javíthatók, aztán jóváhagyás vagy elutasítás
+function sablonSor(s) {
+    const li = ujElem('li', 'admin-sor admin-javaslat');
+    const szoveg = ujElem('div', 'admin-sor-szoveg');
+    const datum = datumSzoveg(s.letrehozva);
     szoveg.append(
         ujElem('span', 'admin-sor-nev', s.nev),
         ujElem('span', 'admin-sor-leiras', tr('suggested_by', 'javasolta: {name}', { name: s.javasolta_nev || tr('unknown', 'ismeretlen') }) + (datum ? ` · ${datum}` : ''))
     );
-    const hu = ujElem('input', 'admin-bemenet');
-    hu.type = 'text';
-    hu.maxLength = 40;
-    hu.value = s.nev;
-    hu.setAttribute('aria-label', tr('hn_name_hu', 'Magyar név'));
-    hu.placeholder = tr('hn_name_hu', 'Magyar név');
-    const { en, de } = forditasMezok(s);
+    const { hu, en, de, doboz } = nevMezok(s);
 
-    const jovahagy = ujElem('button', 'admin-gomb', tr('approve', 'Jóváhagy'));
-    jovahagy.type = 'button';
+    const gombok = ujElem('div', 'admin-sor-gombok');
+    const jovahagy = gomb(tr('approve', 'Jóváhagy'));
     jovahagy.addEventListener('click', async () => {
         const ujNev = hu.value.trim();
         if (!ujNev) return sablonAllapot(tr('hn_err_name', 'Írd be, mit számoljon (legfeljebb 40 karakter).'), 'hiba');
-        // ha a magyar nevet is javítottad, előbb az mentődik (superadmin update policy)
+        // ha a magyar nevet is javítottad, előbb az mentődik
         if (ujNev !== s.nev) {
             const { error } = await adat.sablonAtnevezese(s.id, ujNev);
-            if (error) {
-                return sablonAllapot(tr('err_save_msg', 'A mentés nem sikerült: {msg}', { msg: error.message }), 'hiba');
-            }
+            if (error) return sablonAllapot(tr('err_save_msg', 'A mentés nem sikerült: {msg}', { msg: error.message }), 'hiba');
         }
         sablonDontes('approve_hn_template', { template_id: s.id, nev_en: en.value, nev_de: de.value },
             tr('hn_template_approved', '{name}: jóváhagyva, mindenki választhatja.', { name: ujNev }), gombok);
     });
-    const elutasit = ujElem('button', 'admin-gomb veszelyes', tr('reject', 'Elutasít'));
-    elutasit.type = 'button';
+    const elutasit = gomb(tr('reject', 'Elutasít'), 'veszelyes');
     elutasit.addEventListener('click', async () => {
         if (!await goatsAblak.megerosites(tr('hn_confirm_reject_template', 'Biztosan elutasítod ezt a sablont: „{name}”? A javasló számlálója megmarad.', { name: s.nev }), { gomb: tr('reject', 'Elutasít'), veszely: true })) return;
         sablonDontes('reject_hn_template', { template_id: s.id }, tr('hn_template_rejected', '{name}: elutasítva.', { name: s.nev }), gombok);
     });
-    const gombok = ujElem('div', 'admin-urlap-sor');
-    gombok.append(hu, en, de, jovahagy, elutasit);
+    gombok.append(jovahagy, elutasit);
+
+    li.append(szoveg, doboz, gombok);
+    return li;
+}
+
+// Jóváhagyott sablon: név, alatta a fordítások és hány számláló használja; ceruza és kuka
+function jovahagyottSor(s) {
+    const li = ujElem('li', 'admin-sor');
+    const szoveg = ujElem('div', 'admin-sor-szoveg');
+    const db = sablonHasznalat.get(s.id) || 0;
+    szoveg.append(
+        ujElem('span', 'admin-sor-nev', s.nev),
+        ujElem('span', 'admin-sor-leiras', [s.nev_en, s.nev_de, tr('n_counters', '{n} számláló', { n: db })].filter(Boolean).join(' · '))
+    );
+
+    const gombok = ujElem('div', 'admin-ikon-gombok');
+    const szerkeszt = ikonGomb(CERUZA, tr('edit_x', 'Szerkesztés: {name}', { name: s.nev }));
+    szerkeszt.addEventListener('click', () => li.replaceWith(sablonSzerkesztoSor(s, li)));
+    const torles = ikonGomb(KUKA, tr('delete_item_aria', 'Törlés: {what}', { what: s.nev }), 'veszelyes');
+    torles.addEventListener('click', async () => {
+        const kerdes = db
+            ? tr('hn_confirm_delete_used', 'Törlöd a(z) „{name}” sablont? A belőle készült {n} számláló is törlődik. Ez nem vonható vissza.', { name: s.nev, n: db })
+            : tr('hn_confirm_delete', 'Törlöd a(z) „{name}” sablont? Ez nem vonható vissza.', { name: s.nev });
+        if (!await goatsAblak.megerosites(kerdes, { gomb: tr('delete', 'Törlés'), veszely: true })) return;
+        torles.disabled = true;
+        const { error } = await adat.sablonTorlese(s.id);
+        if (error) {
+            torles.disabled = false;
+            return sablonAllapot(error.message || tr('err_operation', 'Hiba a művelet során.'), 'hiba');
+        }
+        sablonAllapot(tr('deleted_x', '{name}: törölve.', { name: s.nev }), 'ok');
+        await sablonBetoltes();
+    });
+    gombok.append(szerkeszt, torles);
     li.append(szoveg, gombok);
     return li;
 }
 
-// Jóváhagyott sablon: a nevek (magyar, angol, német) utólag is javíthatók
-function jovahagyottSor(s) {
-    const li = ujElem('li', 'admin-sor admin-javaslat admin-hn-sor');
-    const hu = ujElem('input', 'admin-bemenet');
-    hu.type = 'text';
-    hu.maxLength = 40;
-    hu.value = s.nev;
-    hu.setAttribute('aria-label', tr('hn_name_hu', 'Magyar név'));
-    hu.placeholder = tr('hn_name_hu', 'Magyar név');
-    const { en, de } = forditasMezok(s);
-    const ment = ujElem('button', 'admin-gomb', tr('save', 'Mentés'));
-    ment.type = 'button';
+function sablonSzerkesztoSor(s, eredetiSor) {
+    const li = ujElem('li', 'admin-sor admin-javaslat szerkesztes');
+    const { hu, en, de, doboz } = nevMezok(s);
+    const gombok = ujElem('div', 'admin-sor-gombok');
+    const ment = gomb(tr('save', 'Mentés'));
     ment.addEventListener('click', async () => {
         const nev = hu.value.trim();
         if (!nev) return sablonAllapot(tr('hn_err_name', 'Írd be, mit számoljon (legfeljebb 40 karakter).'), 'hiba');
@@ -202,10 +360,13 @@ function jovahagyottSor(s) {
                 : tr('err_save_msg', 'A mentés nem sikerült: {msg}', { msg: error.message }), 'hiba');
         }
         sablonAllapot(tr('saved_x', '{name}: mentve.', { name: nev }), 'ok');
+        await sablonBetoltes();
     });
-    const sor = ujElem('div', 'admin-urlap-sor');
-    sor.append(hu, en, de, ment);
-    li.append(sor);
+    const megse = gomb(tr('cancel', 'Mégse'), 'masodlagos');
+    megse.addEventListener('click', () => li.replaceWith(eredetiSor));
+    gombok.append(ment, megse);
+    li.append(doboz, gombok);
+    setTimeout(() => hu.focus(), 0);
     return li;
 }
 
@@ -222,9 +383,8 @@ async function sablonDontes(rpc, parameterek, siker, gombok) {
 }
 
 async function sablonBetoltes() {
-    const doboz = $('adminHnSablonok');
-    if (!doboz) return;
-    const { fuggo, jovahagyott } = await adat.sablonokLekerese();
+    const [{ fuggo, jovahagyott }, hasznalatMap] = await Promise.all([adat.sablonokLekerese(), adat.sablonHasznalat()]);
+    sablonHasznalat = hasznalatMap;
     if (fuggo.error) {
         sablonAllapot(fuggo.error.message || tr('err_suggestions_load', 'A javaslatok betöltése nem sikerült.'), 'hiba');
         return;
@@ -232,25 +392,25 @@ async function sablonBetoltes() {
     // a függő sorhoz a fordítás-mezők üresen indulnak (a lista RPC nem adja vissza őket)
     const lista = fuggo.data || [];
     darab(lista.length, 'sablon');
-    doboz.replaceChildren(...(lista.length
+    $('adminHnSablonok').replaceChildren(...(lista.length
         ? lista.map(sablonSor)
-        : [ujElem('li', 'admin-sor admin-ures', tr('hn_no_pending_templates', 'Nincs jóváhagyásra váró sablon.'))]));
+        : [uresSor(tr('hn_no_pending_templates', 'Nincs jóváhagyásra váró sablon.'))]));
 
-    const kesz = $('adminHnJovahagyott');
-    if (kesz) {
-        const sorok = jovahagyott.data || [];
-        kesz.replaceChildren(...(sorok.length
-            ? sorok.map(jovahagyottSor)
-            : [ujElem('li', 'admin-sor admin-ures', tr('hn_no_templates', 'Még nincs jóváhagyott sablon.'))]));
-    }
+    const sorok = jovahagyott.data || [];
+    $('adminHnJovahagyott').replaceChildren(...(sorok.length
+        ? sorok.map(jovahagyottSor)
+        : [uresSor(tr('hn_no_templates', 'Még nincs jóváhagyott sablon.'))]));
 }
 
 export async function indit() {
+    alfulekBekotese();
+    $('adminKatalogusKereso')?.addEventListener('input', katalogusKirajzolasa);
     sablonBetoltes();
     try {
         if (!K().fo.length) await adat.kategoriakBetoltese();
     } catch (err) {
         console.error('Az italkategóriák betöltése nem sikerült:', err);
     }
-    await betoltes();
+    javaslatBetoltes();
+    katalogusBetoltes();
 }
