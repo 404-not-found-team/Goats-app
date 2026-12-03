@@ -28,7 +28,7 @@ const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE
 });
 
 webpush.setVapidDetails(
-    Deno.env.get('VAPID_SUBJECT') || 'mailto:the.offical.404.not.found.team@gmail.com',
+    Deno.env.get('VAPID_SUBJECT') || 'mailto:aranyzoli11@gmail.com',
     Deno.env.get('VAPID_PUBLIC_KEY')!,
     Deno.env.get('VAPID_PRIVATE_KEY')!,
 );
