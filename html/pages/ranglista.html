@@ -63,6 +63,11 @@
         <div class="ranglista-fo-tarolo">
             <!-- amíg egy ital sincs a sorokban (új csoport), egy mondat elmondja, mit kell csinálni -->
             <p id="rl-ures-tipp" class="rl-ures-tipp" hidden data-i18n="tierlist_empty_hint">Koppints egy italra lent, és tedd be egy sorba.</p>
+            <!-- Pontozás: melyik ranglista látszik (ranglista.js); csak csoporttagnak -->
+            <div id="rl-nezet" class="ablak-szegmens rl-nezet" role="radiogroup" aria-label="Nézet" data-i18n-attr="aria-label:view" hidden>
+                <label><input type="radio" name="rl-nezet" value="csoport" checked><span data-i18n="group_view">Csoport</span></label>
+                <label><input type="radio" name="rl-nezet" value="sajat"><span data-i18n="my_view">Saját</span></label>
+            </div>
             <div id="kategoriak-kontener"></div>
             <h2 id="rl-forras-cim" class="rl-szakasz" data-i18n="not_ranked_yet">Még nincs a listán</h2>
             <div id="forras-dobozok-kontener"></div>
@@ -101,21 +106,17 @@
                         <div id="modal-koktel-hozzavalok-lista" class="ablak-csoport"></div>
                     </div>
 
-                    <!-- Napló: ki tette ide, és az előzmények (a sorra koppintva le- és felnyílnak) -->
-                    <div id="modal-naplo-doboz" class="ablak-csoport" hidden>
-                        <div class="ablak-sor"><span id="modal-naplo-cimke" class="ablak-cimke"></span><span id="modal-naplo-utolso" class="ablak-sor-szoveg"></span></div>
-                        <button type="button" id="modal-naplo-gomb" class="ablak-sor adatlap-elozmeny-gomb" aria-expanded="false" aria-controls="modal-naplo-resz">
-                            <span class="ablak-sor-szoveg" data-i18n="history">Előzmények</span><span id="modal-naplo-db" class="adatlap-db"></span><svg class="adatlap-nyil" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
-                    </div>
-                    <div id="modal-naplo-resz" class="adatlap-resz" hidden>
-                        <div id="modal-naplo-lista" class="ablak-csoport"></div>
+                    <!-- Szavazatok: a csoport szintje (átlag) és ki mire szavazott (ranglista-kartyak.js) -->
+                    <div id="modal-szavazatok-doboz" class="adatlap-resz" hidden>
+                        <p class="ablak-szakasz" id="modal-szavazatok-osszeg"></p>
+                        <div id="modal-szavazatok-lista" class="ablak-csoport"></div>
                     </div>
                 </div>
 
                 <!-- Hova kerüljön? (telefonon alul rögzítve) -->
                 <div class="adatlap-lab">
                     <div class="adatlap-lab-fej">
-                        <span id="adatlap-hova" data-i18n="where_to">Hova kerüljön?</span>
+                        <span id="adatlap-hova" data-i18n="where_to">Te hova tennéd?</span>
                         <span id="adatlap-most" class="adatlap-most"></span>
                     </div>
                     <div class="adatlap-tierek" role="group" aria-labelledby="adatlap-hova">
@@ -125,7 +126,7 @@
                     <button type="button" id="soha" class="adatlap-tier" data-tier="C" data-katt="kategoriatValaszt" data-arg="C">C</button>
                     <button type="button" id="megjobbansoha" class="adatlap-tier" data-tier="D" data-katt="kategoriatValaszt" data-arg="D">D</button>
                         <button type="button" id="forras" class="adatlap-kivesz" data-katt="kategoriatValaszt" data-arg="forras"
-                            aria-label="Kivesz a ranglistából" data-i18n-attr="aria-label:remove_from_tierlist"><span class="adatlap-kivesz-rovid" aria-hidden="true" data-i18n="return">Kivesz</span><span class="adatlap-kivesz-hosszu" aria-hidden="true" data-i18n="remove_from_tierlist">Kivesz a ranglistából</span></button>
+                            aria-label="Szavazatom visszavonása" data-i18n-attr="aria-label:remove_from_tierlist"><span class="adatlap-kivesz-rovid" aria-hidden="true" data-i18n="return">Visszavon</span><span class="adatlap-kivesz-hosszu" aria-hidden="true" data-i18n="remove_from_tierlist">Szavazatom visszavonása</span></button>
                     </div>
                 </div>
             </div>

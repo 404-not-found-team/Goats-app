@@ -16,6 +16,15 @@ const $ = (id) => document.getElementById(id);
 const KAPCSOLOK = [
     ...OLDALAK.filter(o => o.kapcsolo).map(o => ({ kulcs: o.kapcsolo, nev: o.nev, leiras: null, csoport: 'adminOldalak' })),
     ...FUNKCIOK.map(f => ({ kulcs: f.kulcs, nev: f.nev, leiras: f.leiras, csoport: 'adminFunkciok' })),
+    // Beállítás (alapból ki): a ranglista pontozásának kerekítése; az adatbázis (ital_csoport_szint) olvassa,
+    // és átállításkor minden csoport ranglistáját újraszámolja (ranglista_kerekites_valtozas trigger)
+    {
+        kulcs: 'ranglista_lefele_kerekites',
+        nev: tr('sw_round_down', 'Ranglista: lefelé kerekítés'),
+        leiras: tr('sw_round_down_desc', 'A csoport szintje a szavazatok átlaga. Ha az átlag pont két szint között van (pl. egy A és egy B), bekapcsolva az alsóra (B), kikapcsolva a felsőre (A) kerül. Minden csoportra vonatkozik, átállításkor azonnal újraszámolódik.'),
+        csoport: 'adminBeallitasok',
+        figyelmeztet: false,
+    },
 ];
 
 let ertekek = {}; // kulcs -> boolean (a szerver szerinti állapot)
@@ -85,6 +94,7 @@ function sor(k) {
 function kirajzolas() {
     $('adminOldalak').replaceChildren(...KAPCSOLOK.filter(k => k.csoport === 'adminOldalak').map(sor));
     $('adminFunkciok').replaceChildren(...KAPCSOLOK.filter(k => k.csoport === 'adminFunkciok').map(sor));
+    $('adminBeallitasok').replaceChildren(...KAPCSOLOK.filter(k => k.csoport === 'adminBeallitasok').map(sor));
     figyelmeztetesFrissites();
 }
 

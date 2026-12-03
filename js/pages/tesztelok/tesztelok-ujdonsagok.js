@@ -6,6 +6,7 @@ export const UJDONSAGOK = [
     {
         datum: '2026-12-03',
         hu: [
+            'Ranglista pontozás: mindenki a saját szavazatát adja, a csoport szintje a szavazatok átlaga; fent a Csoport | Saját kapcsolóval nézheted a sajátodat, az adatlapon pedig látod, ki mire szavazott',
             'Ranglista: tompítottabb, egymáshoz illő színek az S–D szinteken',
             'Ranglista új kinézet: szintenként egy oldalra görgethető sor, a „Mind” gombbal kinyitható, így az egész lista elfér egy képernyőn; a még be nem sorolt kategóriáknál egy sáv mutatja, mennyit tettetek már be',
             'Tartozások: a csoport többi tartozása összecsukható, a saját sorod csak fent, Az én egyenlegem kártyán van',
@@ -15,6 +16,7 @@ export const UJDONSAGOK = [
             'Új tagoknak a Főoldalon „Kezdő lépések” lista segít elindulni',
         ],
         en: [
+            'Tier list voting: everyone gives their own vote and the group tier is the average; switch between Group | Mine at the top, and see who voted what on the drink card',
             'Tier list: softer colours for the S–D tiers that go well together',
             'New tier list look: one sideways-scrolling row per tier that opens with “All”, so the whole list fits on one screen; unranked categories show a bar of how many you have ranked',
             'Debts: the rest of the group’s debts can be collapsed, and your own row is only shown at the top, on the My balance card',
@@ -24,6 +26,7 @@ export const UJDONSAGOK = [
             'New members get a “Getting started” list on the Home page',
         ],
         de: [
+            'Ranglisten-Abstimmung: jeder gibt seine eigene Stimme ab, die Gruppenstufe ist der Durchschnitt; oben zwischen Gruppe | Meine wechseln, auf der Getränkekarte siehst du, wer wie abgestimmt hat',
             'Rangliste: gedämpftere, aufeinander abgestimmte Farben für die Stufen S–D',
             'Neues Aussehen der Rangliste: pro Stufe eine seitlich scrollbare Reihe, mit „Alle“ aufklappbar, so passt die ganze Liste auf einen Bildschirm; bei noch nicht eingestuften Kategorien zeigt ein Balken den Fortschritt',
             'Schulden: die übrigen Schulden der Gruppe lassen sich einklappen, deine eigene Zeile steht nur oben auf der Karte „Mein Saldo“',

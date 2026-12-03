@@ -12,8 +12,8 @@ export const ITAL_MEZOK = 'id, marka, nev, kategoria_id, alkategoria_id, alkateg
 // Az oldal teljes adatcsomagja (minden lekérdezés párhuzamosan):
 // { kategoriak, katalogus, osszetevok, ranglista, szinPaletta }; ha a kategóriák vagy a
 // katalógus nem jött le, undefined
-export async function ranglistaLekerese(groupCode) {
-    const [kategoriak, katalogusRes, osszetevoRes, rangRes, szinPalettaRes] = await Promise.all([
+export async function ranglistaLekerese(groupCode, groupId = null) {
+    const [kategoriak, katalogusRes, osszetevoRes, rangRes, szinPalettaRes, szavazatRes] = await Promise.all([
         K().lekeres(client).catch(err => ({ hiba: err })),
         client.from('italok')
             .select(ITAL_MEZOK)
@@ -26,6 +26,11 @@ export async function ranglistaLekerese(groupCode) {
             ? client.from('ital_ranglista').select('*').eq('group_code', groupCode)
             : Promise.resolve({ data: [], error: null }),
         client.from('szin_paletta').select('id, nev, kep_szin_1').order('nev', { ascending: true }),
+        // a csoport tagjainak személyes szavazatai (public.ital_szavazatok); a csoport eredménye
+        // (ital_ranglista) ezekből számolódik az adatbázisban (ital_csoport_szint)
+        groupId
+            ? client.from('ital_szavazatok').select('ital_id, user_id, tier').eq('group_id', groupId)
+            : Promise.resolve({ data: [], error: null }),
     ]);
 
     if (hibaVan(kategoriak.hiba, 'a kategóriák betöltésekor')) return undefined;
@@ -34,6 +39,7 @@ export async function ranglistaLekerese(groupCode) {
     hibaVan(osszetevoRes.error, 'a receptek betöltésekor');
     hibaVan(rangRes.error, 'a ranglista betöltésekor');
     hibaVan(szinPalettaRes.error, 'a színpaletta betöltésekor');
+    hibaVan(szavazatRes.error, 'a szavazatok betöltésekor');
 
     return {
         kategoriak,
@@ -41,15 +47,34 @@ export async function ranglistaLekerese(groupCode) {
         osszetevok: osszetevoRes.data || [],
         ranglista: rangRes.data || [],
         szinPaletta: szinPalettaRes.data || [],
+        szavazatok: szavazatRes.data || [],
     };
 }
 
-// Egy ital helyezése (tier) a csoport ranglistáján; true, ha sikerült
-export async function helyezesMentese(italId, tier, groupCode) {
+// A saját szavazat egy italra (S–D); a csoport szintjét az adatbázis számolja újra (trigger). true, ha sikerült
+export async function szavazatMentese(groupId, italId, tier, userId) {
     const { error } = await client
-        .from('ital_ranglista')
-        .upsert({ id: italId, kategoria: tier, group_code: groupCode }, { onConflict: 'id,group_code' });
-    return !hibaVan(error, 'a ranglista-helyezés mentésekor');
+        .from('ital_szavazatok')
+        .upsert({ group_id: groupId, ital_id: italId, user_id: userId, tier, updated_at: new Date().toISOString() },
+            { onConflict: 'group_id,ital_id,user_id' });
+    return !hibaVan(error, 'a szavazat mentésekor');
+}
+
+// A saját szavazat visszavonása (az ital visszakerül a "Még nincs a listán" részbe, nálad)
+export async function szavazatTorlese(groupId, italId, userId) {
+    const { error } = await client
+        .from('ital_szavazatok')
+        .delete()
+        .eq('group_id', groupId).eq('ital_id', italId).eq('user_id', userId);
+    return !hibaVan(error, 'a szavazat törlésekor');
+}
+
+// Egy ital csoport-szintje szavazás után (null, ha senki nem szavaz rá); undefined hibánál
+export async function csoportSzintLekerese(groupCode, elemId) {
+    const { data, error } = await client
+        .from('ital_ranglista').select('kategoria').eq('group_code', groupCode).eq('id', elemId).maybeSingle();
+    if (hibaVan(error, 'a csoport-szint betöltésekor')) return undefined;
+    return data?.kategoria || null;
 }
 
 // Meglévő ital módosítása; { data: a frissített sor, error }
@@ -76,17 +101,4 @@ export async function receptMentese(italId, hozzavalok, regiTorlese) {
     if (hozzavalok.length === 0) return true;
     const { error } = await client.from('ital_osszetevok').insert(hozzavalok.map(h => ({ ...h, ital_id: italId })));
     return !hibaVan(error, 'a recept mentésekor');
-}
-
-// Egy ital helyezésváltozásai a csoportban (legfeljebb 20, a legújabb elöl); hibánál undefined
-export async function naploLekerese(groupId, italId) {
-    const { data, error } = await client
-        .from('ital_ranglista_naplo')
-        .select('regi_kategoria, uj_kategoria, user_id, created_at')
-        .eq('group_id', groupId)
-        .eq('ital_id', italId)
-        .order('created_at', { ascending: false })
-        .limit(20);
-    if (hibaVan(error, 'a ranglista-napló betöltésekor')) return undefined;
-    return data || [];
 }
