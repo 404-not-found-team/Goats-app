@@ -409,7 +409,7 @@ body.utp-nyitva {
     height: 96px;
     margin-bottom: 18px;
     border-radius: 50%;
-    background: var(--utp);
+    background: var(--szp);
     color: var(--monogram-szoveg);
     font-size: 2.6rem;
     font-weight: 800;
@@ -495,17 +495,20 @@ body.utp-nyitva {
     outline-offset: 2px;
 }
 
-.uj-tag-szinek {
+/* ---------- Színpöttyök (js/segedek/szin-pottyok.js): 10 kész szín és egy "Egyéni" szivárványos kör ---------- */
+
+.szin-pottyok {
     display: grid;
     align-self: stretch;
     grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 12px;
     box-sizing: border-box;
     width: 100%;
+    max-width: 420px;
 }
 
-.uj-tag-potty,
-.uj-tag-egyeni {
+.szin-potty,
+.szin-potty-egyeni {
     aspect-ratio: 1;
     width: 100%;
     height: auto;
@@ -515,37 +518,37 @@ body.utp-nyitva {
     cursor: pointer;
 }
 
-.uj-tag-potty {
-    background: var(--utp);
+.szin-potty {
+    background: var(--szp);
 }
 
-/* az "Egyéni" színmező: szivárványos kör, a saját színválasztó nyílik rá */
-.uj-tag-egyeni {
+/* az "Egyéni" színmező: szivárványos kör; ha egyéni szín van kiválasztva, azt mutatja */
+.szin-potty-egyeni {
     appearance: none;
     background: conic-gradient(hsl(0 90% 55%), hsl(60 90% 55%), hsl(120 90% 45%), hsl(180 90% 45%), hsl(240 90% 60%), hsl(300 90% 55%), hsl(360 90% 55%));
 }
 
-.uj-tag-egyeni::-webkit-color-swatch-wrapper {
+.szin-potty-egyeni::-webkit-color-swatch-wrapper {
     padding: 0;
 }
 
-.uj-tag-egyeni::-webkit-color-swatch {
+.szin-potty-egyeni::-webkit-color-swatch {
     border: 0;
     border-radius: 50%;
     opacity: 0;
 }
 
-.uj-tag-egyeni.kivalasztva::-webkit-color-swatch {
+.szin-potty-egyeni.kivalasztva::-webkit-color-swatch {
     opacity: 1;
 }
 
-.uj-tag-potty[aria-checked="true"],
-.uj-tag-egyeni.kivalasztva {
+.szin-potty[aria-checked="true"],
+.szin-potty-egyeni.kivalasztva {
     box-shadow: 0 0 0 2px var(--card-bg), 0 0 0 4px var(--text-primary);
 }
 
-.uj-tag-potty:focus-visible,
-.uj-tag-egyeni:focus-visible {
+.szin-potty:focus-visible,
+.szin-potty-egyeni:focus-visible {
     outline: 2px solid var(--accent-color);
     outline-offset: 3px;
 }

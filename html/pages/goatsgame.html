@@ -79,23 +79,29 @@
                 <h3 id="uj-jatek-cim" data-i18n="add_new_game_modal_title">Új játék hozzáadása</h3>
                 <button type="button" id="ujJatekHozzaadGomb" class="ablak-fo" data-katt="mentUjJatek" data-i18n="add_btn">Hozzáad</button>
             </div>
+            <!-- név nagy mezőben, alatta ötletek (egy bökéssel beírja), majd az oszlop színe pöttyökkel
+                 (js/segedek/szin-pottyok.js; a választott szín a rejtett #ujJatekSzinInput-ba kerül) -->
             <div class="ablak-torzs">
-                <label class="ablak-osszeg">
-                    <span class="ablak-szakasz" data-i18n="game_name">Játék neve:</span>
-                    <span class="ablak-osszeg-sor">
-                        <input type="text" maxlength="40"  id="ujJatekNevInput" placeholder="pl. Darts" />
-                    </span>
-                </label>
-
-                <div class="ablak-csoport">
-                    <label class="ablak-sor"><span class="ablak-cimke" data-i18n="column_color">Oszlop színe:</span>
-                        <input type="color" id="ujJatekSzinInput" class="goats-color-input" value="#4CAF50"/>
-                    </label>
+                <label class="nagy-mezo-cimke" for="ujJatekNevInput" data-i18n="game_name_label">Játék neve</label>
+                <input type="text" maxlength="40" id="ujJatekNevInput" class="nagy-mezo" autocomplete="off" enterkeyhint="done"
+                    placeholder="pl. Darts" data-i18n-attr="placeholder:game_name_ph">
+                <div class="otlet-chipek" data-cel="ujJatekNevInput" aria-label="Ötletek" data-i18n-attr="aria-label:ideas">
+                    <button type="button" class="otlet-chip">Darts</button>
+                    <button type="button" class="otlet-chip" data-i18n="idea_foosball">Csocsó</button>
+                    <button type="button" class="otlet-chip">Beer pong</button>
+                    <button type="button" class="otlet-chip" data-i18n="idea_poker">Póker</button>
+                    <button type="button" class="otlet-chip" data-i18n="idea_billiards">Biliárd</button>
+                    <button type="button" class="otlet-chip">FIFA</button>
+                    <button type="button" class="otlet-chip" data-i18n="idea_pingpong">Pingpong</button>
+                    <button type="button" class="otlet-chip" data-i18n="idea_bowling">Bowling</button>
                 </div>
+                <p id="uj-jatek-szin-cim" class="nagy-mezo-cimke" data-i18n="column_color_label">Oszlop színe</p>
+                <div id="ujJatekSzinek"></div>
+                <input type="hidden" id="ujJatekSzinInput" value="#22c55e">
             </div>
         </div>
     </div>
     </div>
 </body>
 
-</html>
+</html>

@@ -202,6 +202,13 @@ const BEALLITASOK_MODAL = `
         </div>
         <p id="fiok-leiras" class="szoveg-kicsi beall-leiras">${tr('name_seen_hint', 'Így látnak a csoportod tagjai')}</p>
 
+        <!-- a saját színed a csoportban (js/settings/sajat-szin.js): Tabella, Tartozások -->
+        <div id="sajat-szin-blokk" hidden>
+          <p id="sajat-szin-cim" class="beall-alcim">${tr('your_color', 'A színed')} <span id="sajat-szin-allapot" class="beall-mezo-allapot" role="status" aria-live="polite"></span></p>
+          <div id="sajat-szin"></div>
+          <p class="szoveg-kicsi beall-leiras">${tr('your_color_hint', 'Ezzel a színnel látszol a Tabellán és a Tartozásoknál.')}</p>
+        </div>
+
         <h3 class="beall-szakasz">${tr('appearance', 'Megjelenés')}</h3>
         <p id="tema-cimke" class="beall-alcim">${tr('theme', 'Téma')}</p>
         <div id="tema-kartyak" class="valaszto-racs" role="radiogroup" aria-labelledby="tema-cimke"></div>

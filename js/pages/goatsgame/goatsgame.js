@@ -3,6 +3,7 @@
 // (goatsgame-adat.js) a megjelenítéssel (goatsgame-megjelenites.js).
 // Minden user_id-ra kulcsolt, így az átnevezés nem veszít adatot; a hozzáférést az RLS a csoporttagságra szűri.
 import { ready, getState } from '../../hitelesites.js';
+import { SZINEK, szinPottyok } from '../../segedek/szin-pottyok.js';
 import { betolt, ir } from '../../segedek/adat-gyorsitotar.js';
 import {
     tabellaLekerese, jatekosSzinMentese, jatekFelvetele, meccsMentese, meccsTorlese, jatekTorlese,
@@ -35,15 +36,9 @@ function kirajzolas() {
 }
 
 async function indit() {
-    // az új játék ablak gombjai (korábban data-katt a HTML-ben)
-    // document.getElementById('ujJatekGomb')?.addEventListener('click', ujJatekModalNyitasa);
-    //document.getElementById('ujJatekBezaras')?.addEventListener('click', ujJatekModalZarasa);
-    //document.getElementById('ujJatekMegse')?.addEventListener('click', ujJatekModalZarasa);
-    //document.getElementById('ujJatekMentes')?.addEventListener('click', mentUjJatek);
-    // az ablakon kívüli (sötét) részre kattintva bezárul
-    window.addEventListener('click', (event) => {
-        if (event.target === document.getElementById('ujJatekModal')) ujJatekModalZarasa();
-    });
+    // az új játék ablak: színpöttyök, Enter, háttérre kattintás és Esc (eddig ez nem futott le, és a
+    // háttérre kattintás egy nem létező függvényt hívott)
+    ujJatekAblakBekotese();
 
     await ready;
     jatekosok = (getState()?.members || []).map(m => ({ user_id: m.user_id, display_name: m.display_name }));
@@ -210,6 +205,11 @@ function nyisdUjJatekModal() {
         return;
     }
     ujJatekNyito = document.activeElement;
+    // új oszlop színe: az első kész szín, amit még egyik játék sem használ
+    const foglalt = new Set(jatekok.map(j => String(j.szin || '').toLowerCase()));
+    ujJatekSzinek.beallit(SZINEK.find(sz => !foglalt.has(sz)) || SZINEK[0]);
+    document.getElementById('ujJatekSzinInput').value = ujJatekSzinek.ertek();
+    document.getElementById('ujJatekNevInput').value = '';
     document.getElementById('ujJatekModal').hidden = false;
     document.getElementById('ujJatekNevInput')?.focus();
 }
@@ -222,9 +222,16 @@ function zardUjJatekModal() {
     ujJatekNyito = null;
 }
 
+let ujJatekSzinek = null;
+
 function ujJatekAblakBekotese() {
     const ablak = document.getElementById('ujJatekModal');
     if (!ablak) return;
+    ujJatekSzinek = szinPottyok(document.getElementById('ujJatekSzinek'), {
+        cimkeId: 'uj-jatek-szin-cim',
+        valtozas: (szin) => { document.getElementById('ujJatekSzinInput').value = szin; },
+    });
+    document.getElementById('ujJatekNevInput')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') mentUjJatek(); });
     ablak.addEventListener('click', (e) => { if (e.target === ablak) zardUjJatekModal(); });
     document.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape' || ablak.hidden || e.defaultPrevented) return;

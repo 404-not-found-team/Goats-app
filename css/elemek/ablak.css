@@ -621,3 +621,62 @@ html:has(.nav-more-drawer.open) {
         overflow: hidden;
     }
 }
+
+/* ---------- Nagy mező és ötlet-chipek (Új terv, Tabella új játék) ---------- */
+
+.nagy-mezo-cimke {
+    display: block;
+    margin: 4px 2px 8px;
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+}
+
+.nagy-mezo-cimke:not(:first-child) {
+    margin-top: 22px;
+}
+
+.nagy-mezo {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 14px 16px;
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    background: var(--input-bg);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: var(--fs-xl);
+    font-weight: 600;
+}
+
+.nagy-mezo:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+}
+
+.otlet-chipek {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.otlet-chip {
+    padding: 8px 14px;
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    background: var(--inner-bg);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: var(--fs-sm);
+    cursor: pointer;
+}
+
+.otlet-chip:hover {
+    border-color: var(--accent-color);
+}
+
+.otlet-chip:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+}

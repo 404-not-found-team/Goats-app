@@ -10,6 +10,7 @@ import { initGoogleNaptar } from './settings/google-naptar.js';
 import { ertesitesFelajanlas } from './settings/ertesites-felajanlas.js';
 import { initTosUjraelfogadas } from './settings/tos-ujraelfogadas.js';
 import { ujTagProfilFelajanlas } from './settings/uj-tag-profil.js';
+import { initSajatSzin } from './settings/sajat-szin.js';
 
 document.addEventListener('DOMContentLoaded', async () => {
   // Megvárjuk a session betöltését, hogy a felület már a valós állapotot mutassa
@@ -24,6 +25,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   initThemePicker();
   initLangPicker();
   initErtesitesek(state);
+  initSajatSzin(state);
   initGoogleNaptar(state);
   // csatlakozás / új csoport után előbb a név és a szín; az értesítések felajánlása ilyenkor a következő megnyitásra marad
   if (!ujTagProfilFelajanlas(state)) ertesitesFelajanlas(state);

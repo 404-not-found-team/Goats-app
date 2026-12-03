@@ -8,9 +8,9 @@ import { client } from '../supabase-client.js';
 import { hibaVan } from '../supabase_hibakezeles.js';
 import { updateMyDisplayName } from '../admin-muveletek.js';
 import { fokuszAllit } from '../segedek/modal-fokusz.js';
+import { SZINEK, szinPottyok, szinezes } from '../segedek/szin-pottyok.js';
 
 const JELOLO = 'goats_uj_tag_profil';
-const SZINEK = ['#ef4444', '#f97316', '#eab308', '#22c55e', '#14b8a6', '#3b82f6', '#6366f1', '#a855f7', '#ec4899', '#78716c'];
 
 export function ujTagProfilJelol() {
     try { localStorage.setItem(JELOLO, '1'); } catch { /* nem kritikus */ }
@@ -30,7 +30,7 @@ const SABLON = () => `
       <label class="utp-cimke" for="uj-tag-nev">${tr('your_name', 'A neved')}</label>
       <input id="uj-tag-nev" type="text" class="utp-mezo" maxlength="30" autocomplete="off">
       <p id="uj-tag-szin-cim" class="utp-cimke">${tr('your_color', 'A színed')}</p>
-      <div id="uj-tag-szinek" class="uj-tag-szinek" role="radiogroup" aria-labelledby="uj-tag-szin-cim"></div>
+      <div id="uj-tag-szinek"></div>
       <p id="uj-tag-allapot" class="sm-status sm-status-small" role="status" aria-live="polite"></p>
     </div>
     <div class="utp-also">
@@ -39,19 +39,6 @@ const SABLON = () => `
     </div>
   </div>
 `;
-
-// Szín CSS-osztályként (CSP: nincs style attribútum); a szin-osztaly.js-t nem minden oldal tölti be,
-// ezért itt is van egy kicsi
-let lap = null;
-function szinOsztaly(szin) {
-    const nev = `utpsz-${szin.slice(1)}`;
-    if (!lap) {
-        lap = new CSSStyleSheet();
-        document.adoptedStyleSheets = [...document.adoptedStyleSheets, lap];
-    }
-    if (![...lap.cssRules].some(r => r.selectorText === `.${nev}`)) lap.insertRule(`.${nev} { --utp: ${szin}; }`, lap.cssRules.length);
-    return nev;
-}
 
 // Megnyitja az ablakot, ha csatlakozás / létrehozás után vagyunk. true, ha megnyitotta (ilyenkor a
 // többi felugró ablak várjon).
@@ -65,46 +52,22 @@ export function ujTagProfilFelajanlas(state) {
     const szinDoboz = document.getElementById('uj-tag-szinek');
     const allapot = document.getElementById('uj-tag-allapot');
     nevMezo.value = state.displayName || '';
-    let valasztott = SZINEK[0];
-
-    // az "Egyéni" egy színmező: a saját színválasztó nyílik rá (js/segedek/szinvalaszto.js)
-    const egyeni = document.createElement('input');
-    egyeni.type = 'color';
-    egyeni.className = 'uj-tag-egyeni';
-    egyeni.value = '#7c3aed';
-    egyeni.setAttribute('aria-label', tr('custom_color', 'Egyéni szín'));
-
+    // élő előnézet: a monogram a névből és a választott színnel
     const monogram = document.getElementById('uj-tag-monogram');
     const elonezet = () => {
         monogram.textContent = (nevMezo.value.trim() || '?').charAt(0).toUpperCase();
-        [...monogram.classList].filter(o => o.startsWith('utpsz-')).forEach(o => monogram.classList.remove(o));
-        monogram.classList.add(szinOsztaly(valasztott));
+        szinezes(monogram, pottyok.ertek());
     };
+    const pottyok = szinPottyok(szinDoboz, { ertek: SZINEK[0], cimkeId: 'uj-tag-szin-cim', valtozas: elonezet });
     nevMezo.addEventListener('input', elonezet);
-    const jelol = () => {
-        elonezet();
-        szinDoboz.querySelectorAll('.uj-tag-potty').forEach(p => p.setAttribute('aria-checked', String(p.dataset.szin === valasztott)));
-        egyeni.classList.toggle('kivalasztva', !SZINEK.includes(valasztott));
-    };
-    szinDoboz.append(...SZINEK.map(szin => {
-        const p = document.createElement('button');
-        p.type = 'button';
-        p.className = `uj-tag-potty ${szinOsztaly(szin)}`;
-        p.dataset.szin = szin;
-        p.setAttribute('role', 'radio');
-        p.setAttribute('aria-label', szin.toUpperCase());
-        p.addEventListener('click', () => { valasztott = szin; jelol(); });
-        return p;
-    }), egyeni);
-    egyeni.addEventListener('change', () => { valasztott = egyeni.value; jelol(); });
+    elonezet();
 
     // alapból az első szín, amit a csoportban még senki nem választott
     client.from('goatgame_szinek').select('szin').eq('group_id', state.group.id).then(({ data }) => {
         const foglalt = new Set((data || []).map(s => String(s.szin).toLowerCase()));
-        valasztott = SZINEK.find(s => !foglalt.has(s)) || SZINEK[0];
-        jelol();
+        pottyok.beallit(SZINEK.find(s => !foglalt.has(s)) || SZINEK[0]);
+        elonezet();
     });
-    jelol();
 
     const zar = () => { jelolesTorles(); document.body.classList.remove('utp-nyitva'); ablak.remove(); };
     document.getElementById('uj-tag-kesobb').addEventListener('click', zar);
@@ -121,7 +84,7 @@ export function ujTagProfilFelajanlas(state) {
         }
         const { user, group } = getState();
         const { error } = await client.from('goatgame_szinek')
-            .upsert({ group_id: group.id, user_id: user.id, szin: valasztott }, { onConflict: 'group_id,user_id' });
+            .upsert({ group_id: group.id, user_id: user.id, szin: pottyok.ertek() }, { onConflict: 'group_id,user_id' });
         if (hibaVan(error, 'a szín mentésekor')) {
             allapot.textContent = tr('err_save_retry', 'A mentés nem sikerült, próbáld újra.');
             allapot.classList.add('status-hiba');

@@ -68,9 +68,19 @@
                     <button type="button" id="tervHozzaadGomb" class="ablak-fo" data-katt="add"
                         data-i18n="add_btn">Hozzáad</button>
                 </div>
+                <!-- nagy mező, alatta ötletek: egy bökéssel beírja (js/segedek/ablakok.js, .otlet-chip) -->
                 <div class="ablak-torzs">
-                    <div class="ablak-csoport">
-                        <label class="ablak-sor"><span class="ablak-cimke" data-i18n="plan_what">Mi a terv?</span><input type="text" maxlength="50" id="tervInput" class="ablak-mezo" autocomplete="off" enterkeyhint="done" data-i18n-attr="placeholder:plan_placeholder" placeholder="pl. Sielés" /></label>
+                    <label class="nagy-mezo-cimke" for="tervInput" data-i18n="plan_what_label">Mi a terv?</label>
+                    <input type="text" maxlength="50" id="tervInput" class="nagy-mezo" autocomplete="off" enterkeyhint="done" data-i18n-attr="placeholder:plan_placeholder" placeholder="pl. Sielés" />
+                    <div class="otlet-chipek" data-cel="tervInput" aria-label="Ötletek" data-i18n-attr="aria-label:ideas">
+                        <button type="button" class="otlet-chip" data-i18n="idea_skiing">Sielés</button>
+                        <button type="button" class="otlet-chip" data-i18n="idea_balaton">Balaton</button>
+                        <button type="button" class="otlet-chip" data-i18n="idea_festival">Fesztivál</button>
+                        <button type="button" class="otlet-chip" data-i18n="idea_concert">Koncert</button>
+                        <button type="button" class="otlet-chip" data-i18n="idea_bbq">Bográcsozás</button>
+                        <button type="button" class="otlet-chip" data-i18n="idea_hike">Kirándulás</button>
+                        <button type="button" class="otlet-chip" data-i18n="idea_movie">Moziest</button>
+                        <button type="button" class="otlet-chip" data-i18n="idea_trip">Közös utazás</button>
                     </div>
                     <p class="ablak-megjegyzes" data-i18n="plan_hint">Mindenki látja a csoportban, és bárki kipipálhatja.</p>
                 </div>

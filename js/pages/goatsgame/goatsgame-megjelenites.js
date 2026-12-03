@@ -65,14 +65,8 @@ function renderTabellaFejlecek({ jatekosok, jatekosSzinek, jatekok }, muveletek)
         const nevSpan = document.createElement('span');
         nevSpan.textContent = jatekos.display_name;
 
-        const szinPicker = document.createElement('input');
-        szinPicker.type = 'color';
-        szinPicker.className = 'nev-szin-picker';
-        szinPicker.value = jatekosSzine(jatekosSzinek, jatekos.user_id);
-        szinPicker.setAttribute('aria-label', tr('color_of', '{name} színe', { name: jatekos.display_name }));
-        szinPicker.addEventListener('change', (e) => muveletek.szinValtaskor(jatekos.user_id, e.target));
-
-        sor.append(nevSpan, szinPicker);
+        // a saját színt a Beállításokban (A színed) lehet állítani, itt csak megjelenik
+        sor.append(nevSpan);
         nevekContainer.appendChild(sor);
 
         const ossz = document.createElement('div');

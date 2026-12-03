@@ -390,3 +390,14 @@ export function lenyilo(select) {
 }
 
 window.goatsAblak = { toast, megerosites, begepeloMegerosites, pontBekeres, nyit, zar, lenyilo, lenyiloFrissit };
+
+// Ötlet-chipek (.otlet-chipek[data-cel] > .otlet-chip): bökésre a felirata a cél mezőbe kerül
+// (pl. Új terv: "Sielés", Tabella új játék: "Darts")
+document.addEventListener('click', (e) => {
+    const chip = e.target.closest?.('.otlet-chip');
+    const cel = chip && document.getElementById(chip.closest('.otlet-chipek')?.dataset.cel || '');
+    if (!cel) return;
+    cel.value = chip.textContent.trim();
+    cel.dispatchEvent(new Event('input', { bubbles: true }));
+    cel.focus();
+});
