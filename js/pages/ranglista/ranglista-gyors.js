@@ -1,0 +1,149 @@
+// Ranglista: „Rád vár” és a gyors értékelés.
+// Rád vár = olyan ital, amit a csoport már besorolt, de te még nem szavaztál rá. A ranglista tetején egy sáv
+// mutatja, hány ilyen van; az „Értékelem” ablakban egyesével jönnek, és egy bökéssel szavazol (adatlap nélkül).
+// A csoport helyezése csak a szavazatod után látszik, hogy ne befolyásoljon.
+// A „Nem ittam” csak ebből a sorból veszi ki az italt (a böngészőben, csoportonként megjegyezve); az adatlapon
+// később ugyanúgy szavazhatsz rá. A kategóriaszűrő itt is érvényes (ranglista-szuro.js).
+
+import { allapot } from './ranglista-allapot.js';
+import { italAdat, italFajtaNev, italKepElem } from './ranglista-kartyak.js';
+import { kartyaLathato } from './ranglista-szuro.js';
+
+const TIER_SORREND = ['S', 'A', 'B', 'C', 'D'];
+const EREDMENY_IDO = 900; // ennyi ideig látszik a "Te: A · Csoport: B", mielőtt jön a következő
+
+let szavazFn = null; // (elemId, italId, tier) => csoport szintje | null | false (hiba); a ranglista.js adja
+let sor = [];        // a még hátralévő kártyák id-ja ('ital-12')
+let osszesen = 0;
+let foglalt = false;
+
+const sajatId = () => window.goatsAuth?.getState()?.user?.id || null;
+const vanCsoport = () => !!window.goatsAuth?.getState()?.group?.id;
+
+// ---------- „Nem ittam” lista (localStorage, csoportonként) ----------
+
+const nemIttamKulcs = () => `goats_ranglista_nem_ittam_${aktualisGroupCode() || 'vendeg'}`;
+
+function nemIttamLista() {
+    try {
+        const lista = JSON.parse(localStorage.getItem(nemIttamKulcs()) || '[]');
+        return Array.isArray(lista) ? lista : [];
+    } catch { return []; }
+}
+
+function nemIttamHozzaad(italId) {
+    const lista = nemIttamLista();
+    if (lista.includes(italId)) return;
+    try { localStorage.setItem(nemIttamKulcs(), JSON.stringify([...lista, italId])); } catch { /* privát mód: csak most él */ }
+}
+
+// ---------- Melyik ital vár rád ----------
+
+function radVarItalok() {
+    const en = sajatId();
+    if (!vanCsoport() || !en) return [];
+    const szavazott = new Set(allapot.szavazatok.filter(sz => sz.user_id === en).map(sz => `ital-${sz.ital_id}`));
+    const kihagyott = new Set(nemIttamLista().map(id => `ital-${id}`));
+    const lista = [];
+    allapot.csoportHelyek.forEach((tier, id) => {
+        if (!TIER_SORREND.includes(tier) || szavazott.has(id) || kihagyott.has(id)) return;
+        const kartya = document.getElementById(id);
+        if (kartya && kartyaLathato(kartya)) lista.push({ id, tier, nev: kartya.dataset.nev || '' });
+    });
+    // a csoport legjobbjai elöl, azon belül ábécé
+    lista.sort((a, b) => TIER_SORREND.indexOf(a.tier) - TIER_SORREND.indexOf(b.tier)
+        || a.nev.localeCompare(b.nev, 'hu', { sensitivity: 'base' }));
+    return lista.map(e => e.id);
+}
+
+// A sáv a ranglista tetején: csak akkor látszik, ha van mire szavazni
+export function frissitsRadVar() {
+    const sav = document.getElementById('rl-rad-var');
+    if (!sav) return;
+    const n = radVarItalok().length;
+    sav.hidden = n === 0;
+    document.getElementById('rl-rad-var-cim').textContent = tr('waiting_for_you', '{n} ital vár rád', { n });
+}
+
+// ---------- Az ablak ----------
+
+export function gyorsErtekelesBekotese(szavaz) {
+    szavazFn = szavaz;
+    document.querySelectorAll('#gyors-ertekeles .gyors-tier').forEach(gomb => {
+        gomb.addEventListener('click', () => szavazas(gomb.dataset.tier));
+    });
+    document.getElementById('gyors-nem-ittam')?.addEventListener('click', nemIttam);
+}
+
+export function nyisdGyorsErtekeles() {
+    sor = radVarItalok();
+    osszesen = sor.length;
+    if (!osszesen) return;
+    kirajzol();
+    goatsAblak.nyit('gyors-ertekeles', { bezaras: zardGyorsErtekeles });
+}
+
+export function zardGyorsErtekeles() {
+    goatsAblak.zar('gyors-ertekeles');
+    frissitsRadVar();
+}
+
+function gombokTiltasa(tiltva) {
+    document.querySelectorAll('#gyors-ertekeles .gyors-tier, #gyors-nem-ittam').forEach(g => { g.disabled = tiltva; });
+}
+
+// Az aktuális ital (vagy ha elfogyott, a "Mindent értékeltél")
+function kirajzol() {
+    const elemId = sor[0];
+    const ital = elemId ? italAdat(elemId) : null;
+    const kesz = !ital;
+    document.getElementById('gyors-ital').hidden = kesz;
+    document.getElementById('gyors-tierek').hidden = kesz;
+    document.getElementById('gyors-nem-ittam').hidden = kesz;
+    document.getElementById('gyors-kesz').hidden = !kesz;
+
+    const haladas = document.getElementById('gyors-haladas');
+    haladas.max = Math.max(osszesen, 1);
+    haladas.value = osszesen - sor.length;
+    document.getElementById('gyors-szamlalo').textContent = kesz ? ''
+        : tr('n_of_m', '{n} / {m}', { n: osszesen - sor.length + 1, m: osszesen });
+    if (kesz) return;
+
+    const kep = italKepElem(ital);
+    kep.id = 'gyors-kep';
+    document.getElementById('gyors-kep-hely').replaceChildren(kep);
+    window.italKep.kitoltes(ital.kep_forma);
+    document.getElementById('gyors-nev').textContent = ital.nev || '';
+    document.getElementById('gyors-fajta').textContent = italFajtaNev(ital);
+    document.getElementById('gyors-eredmeny').textContent = '';
+    gombokTiltasa(false);
+}
+
+async function szavazas(tier) {
+    if (foglalt || !szavazFn || !sor.length) return;
+    const elemId = sor[0];
+    const ital = italAdat(elemId);
+    foglalt = true;
+    gombokTiltasa(true);
+    const csoportSzint = await szavazFn(elemId, ital.id, tier);
+    if (csoportSzint === false) { // a hibaüzenetet a ranglista.js már kiírta
+        foglalt = false;
+        gombokTiltasa(false);
+        return;
+    }
+    document.getElementById('gyors-eredmeny').textContent = csoportSzint
+        ? tr('quick_result', 'Te: {mine} · Csoport: {group}', { mine: tier, group: csoportSzint })
+        : tr('your_vote_tier', 'a te szavazatod: {tier}', { tier });
+    await new Promise(r => setTimeout(r, EREDMENY_IDO));
+    sor.shift();
+    foglalt = false;
+    kirajzol();
+}
+
+function nemIttam() {
+    if (foglalt || !sor.length) return;
+    nemIttamHozzaad(italAdat(sor[0]).id);
+    sor.shift();
+    kirajzol();
+    frissitsRadVar();
+}

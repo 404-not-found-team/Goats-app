@@ -1131,5 +1131,14 @@
     "former_member": "Ehemaliges Mitglied",
     "vote_group_differs": "Deine Stimme: {mine}. Laut Gruppendurchschnitt: {group}.",
     "sw_round_down": "Rangliste: abrunden",
-    "sw_round_down_desc": "Die Stufe einer Gruppe ist der Durchschnitt der Stimmen. Liegt er genau zwischen zwei Stufen (z. B. ein A und ein B), kommt das Getränk eingeschaltet in die untere (B), ausgeschaltet in die obere (A). Gilt für alle Gruppen und wird sofort neu berechnet."
+    "sw_round_down_desc": "Die Stufe einer Gruppe ist der Durchschnitt der Stimmen. Liegt er genau zwischen zwei Stufen (z. B. ein A und ein B), kommt das Getränk eingeschaltet in die untere (B), ausgeschaltet in die obere (A). Gilt für alle Gruppen und wird sofort neu berechnet.",
+    "waiting_for_you": "{n} Getränke warten auf dich",
+    "waiting_for_you_sub": "Deine Gruppe hat sie schon eingestuft",
+    "rate_them": "Bewerten",
+    "quick_rating": "Schnellbewertung",
+    "all_rated": "Du hast alles bewertet",
+    "all_rated_sub": "Du hast für alles abgestimmt, was deine Gruppe eingestuft hat.",
+    "not_tried": "Nicht probiert",
+    "back_to_tierlist": "Zurück zur Rangliste",
+    "quick_result": "Du: {mine} · Gruppe: {group}"
 }

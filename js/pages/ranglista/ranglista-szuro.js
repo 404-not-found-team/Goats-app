@@ -118,7 +118,8 @@ function kategoriaLathato(kod) {
     return !allapot.sajatSzuro.kategoriak_ki.includes(kod);
 }
 
-function kartyaLathato(kartya) {
+// a gyors értékelés (ranglista-gyors.js) is ezzel nézi, melyik ital fér bele a szűrőbe
+export function kartyaLathato(kartya) {
     const fo = kartya.dataset.kategoria;
     if (!kategoriaLathato(fo)) return false;
     if (kartya.dataset.zeroSzuro !== '1') return true;

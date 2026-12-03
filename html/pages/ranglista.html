@@ -63,6 +63,15 @@
         <div class="ranglista-fo-tarolo">
             <!-- amíg egy ital sincs a sorokban (új csoport), egy mondat elmondja, mit kell csinálni -->
             <p id="rl-ures-tipp" class="rl-ures-tipp" hidden data-i18n="tierlist_empty_hint">Koppints egy italra lent, és tedd be egy sorba.</p>
+            <!-- Rád vár: amit a csoport már besorolt, de te még nem szavaztál rá (ranglista-gyors.js) -->
+            <button type="button" id="rl-rad-var" class="rl-rad-var" data-katt="nyisdGyorsErtekeles" hidden>
+                <span class="rajz-ikon rajz-csengo" aria-hidden="true"></span>
+                <span class="rl-rad-var-szoveg">
+                    <b id="rl-rad-var-cim"></b>
+                    <span data-i18n="waiting_for_you_sub">A csoport már rangsorolta őket</span>
+                </span>
+                <span class="rl-rad-var-gomb" data-i18n="rate_them">Értékelem</span>
+            </button>
             <!-- Pontozás: melyik ranglista látszik (ranglista.js); csak csoporttagnak -->
             <div id="rl-nezet" class="ablak-szegmens rl-nezet" role="radiogroup" aria-label="Nézet" data-i18n-attr="aria-label:view" hidden>
                 <label><input type="radio" name="rl-nezet" value="csoport" checked><span data-i18n="group_view">Csoport</span></label>
@@ -127,6 +136,46 @@
                     <button type="button" id="megjobbansoha" class="adatlap-tier" data-tier="D" data-katt="kategoriatValaszt" data-arg="D">D</button>
                         <button type="button" id="forras" class="adatlap-kivesz" data-katt="kategoriatValaszt" data-arg="forras"
                             aria-label="Szavazatom visszavonása" data-i18n-attr="aria-label:remove_from_tierlist"><span class="adatlap-kivesz-rovid" aria-hidden="true" data-i18n="return">Visszavon</span><span class="adatlap-kivesz-hosszu" aria-hidden="true" data-i18n="remove_from_tierlist">Szavazatom visszavonása</span></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gyors értékelés: a "Rád vár" italok egyesével, egy bökés = szavazat (ranglista-gyors.js).
+             Telefonon teljes képernyő, gépen középső kártya, mint az adatlap. -->
+        <div id="gyors-ertekeles" class="ablak-hatter" hidden>
+            <div class="ablak adatlap gyors-ablak" role="dialog" aria-modal="true" aria-labelledby="gyors-cim">
+                <div class="ablak-fej">
+                    <span></span>
+                    <h2 id="gyors-cim" class="ablak-cim" data-i18n="quick_rating">Gyors értékelés</h2>
+                    <span id="gyors-szamlalo" class="gyors-szamlalo"></span>
+                </div>
+                <progress id="gyors-haladas" class="gyors-haladas" max="1" value="0"></progress>
+
+                <div class="ablak-torzs gyors-torzs">
+                    <div id="gyors-ital" class="gyors-ital">
+                        <div id="gyors-kep-hely" class="adatlap-kep gyors-kep-hely"></div>
+                        <h3 id="gyors-nev" class="adatlap-nev"></h3>
+                        <p id="gyors-fajta" class="gyors-fajta"></p>
+                        <p id="gyors-eredmeny" class="gyors-eredmeny" aria-live="polite"></p>
+                    </div>
+                    <div id="gyors-kesz" class="gyors-kesz" hidden>
+                        <h3 data-i18n="all_rated">Mindent értékeltél</h3>
+                        <p data-i18n="all_rated_sub">Amit a csoport rangsorolt, arra már szavaztál.</p>
+                    </div>
+                </div>
+
+                <div class="adatlap-lab">
+                    <div id="gyors-tierek" class="adatlap-tierek" role="group" aria-labelledby="gyors-cim">
+                        <button type="button" class="adatlap-tier gyors-tier" data-tier="S">S</button>
+                        <button type="button" class="adatlap-tier gyors-tier" data-tier="A">A</button>
+                        <button type="button" class="adatlap-tier gyors-tier" data-tier="B">B</button>
+                        <button type="button" class="adatlap-tier gyors-tier" data-tier="C">C</button>
+                        <button type="button" class="adatlap-tier gyors-tier" data-tier="D">D</button>
+                    </div>
+                    <div class="gyors-gombok">
+                        <button type="button" id="gyors-nem-ittam" class="gyors-gomb" data-i18n="not_tried">Nem ittam</button>
+                        <button type="button" class="gyors-gomb" data-katt="zardGyorsErtekeles" data-i18n="back_to_tierlist">Vissza a ranglistába</button>
                     </div>
                 </div>
             </div>

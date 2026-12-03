@@ -226,6 +226,11 @@ function kepAdatok(ital) {
     return { ...ital, ...effektivSzinek(ital), kategoria: fo.kod, ikon: fo.ikon };
 }
 
+// A gyors értékelésnek (ranglista-gyors.js): egy kártya itala, a nagy képe és a fajtája neve
+export const italAdat = (elemId) => kartyaItalok.get(elemId);
+export const italKepElem = (ital) => window.italKep.elemLetrehoz(kepAdatok(ital));
+export const italFajtaNev = (ital) => K().nevForditva(foKategoria(ital));
+
 // Minden kártya italának legfrissebb adatai (kártya id -> ital), hogy szerkesztés után a
 // kinagyított ablak már az új adatokat mutassa
 const kartyaItalok = new Map();

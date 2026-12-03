@@ -1116,5 +1116,14 @@
     "former_member": "Korábbi tag",
     "vote_group_differs": "A szavazatod: {mine}. A csoport átlaga szerint: {group}.",
     "sw_round_down": "Ranglista: lefelé kerekítés",
-    "sw_round_down_desc": "A csoport szintje a szavazatok átlaga. Ha az átlag pont két szint között van (pl. egy A és egy B), bekapcsolva az alsóra (B), kikapcsolva a felsőre (A) kerül. Minden csoportra vonatkozik, átállításkor azonnal újraszámolódik."
+    "sw_round_down_desc": "A csoport szintje a szavazatok átlaga. Ha az átlag pont két szint között van (pl. egy A és egy B), bekapcsolva az alsóra (B), kikapcsolva a felsőre (A) kerül. Minden csoportra vonatkozik, átállításkor azonnal újraszámolódik.",
+    "waiting_for_you": "{n} ital vár rád",
+    "waiting_for_you_sub": "A csoport már rangsorolta őket",
+    "rate_them": "Értékelem",
+    "quick_rating": "Gyors értékelés",
+    "all_rated": "Mindent értékeltél",
+    "all_rated_sub": "Amit a csoport rangsorolt, arra már szavaztál.",
+    "not_tried": "Nem ittam",
+    "back_to_tierlist": "Vissza a ranglistába",
+    "quick_result": "Te: {mine} · Csoport: {group}"
 }

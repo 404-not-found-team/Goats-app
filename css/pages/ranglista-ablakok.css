@@ -34,12 +34,14 @@
 }
 
 /* kép híján a kategória-ikon a kiemelés színében, mint a tervben */
-#modal-kep.ital-ikon {
+#modal-kep.ital-ikon,
+#gyors-kep.ital-ikon {
     background-color: var(--accent-text);
 }
 
 /* A forma kitölti a helyét: a nagyítást és az eltolást formánként az ital-kep.js méri ki (kitoltes) */
-#modal-kep {
+#modal-kep,
+#gyors-kep {
     display: block;
     width: 80%;
     height: 80%;
@@ -50,7 +52,8 @@
 }
 
 /* max-height: none, mert az új ranglista-kinézet (.rl-uj-kinezet) a kártyák képét 56px-re korlátozza */
-#modal-kep.ital-szinezett {
+#modal-kep.ital-szinezett,
+#gyors-kep.ital-szinezett {
     width: 100%;
     height: 100%;
     max-height: none;
@@ -318,4 +321,118 @@
     margin-top: 0;
     padding: 0 16px;
     border-radius: 12px;
+}
+
+/* ==========================================================================
+   GYORS ÉRTÉKELÉS (#gyors-ertekeles): a "Rád vár" italok egyesével (ranglista-gyors.js).
+   Az adatlap kinézetére épül: ugyanaz a kép, a név és az S–D gombsor.
+   ========================================================================== */
+
+.gyors-szamlalo {
+    justify-self: end;
+    padding-right: 6px;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.gyors-haladas {
+    flex-shrink: 0;
+    width: calc(100% - 32px);
+    height: 4px;
+    margin: 0 16px;
+    border: 0;
+    border-radius: 2px;
+    overflow: hidden;
+    appearance: none;
+    background: var(--inner-bg);
+}
+
+.gyors-haladas::-webkit-progress-bar {
+    background: var(--inner-bg);
+}
+
+.gyors-haladas::-webkit-progress-value {
+    background: var(--accent-color);
+    transition: width 0.25s ease;
+}
+
+.gyors-haladas::-moz-progress-bar {
+    background: var(--accent-color);
+}
+
+.gyors-torzs {
+    justify-content: center;
+}
+
+.gyors-ital,
+.gyors-kesz {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 12px 0;
+    text-align: center;
+}
+
+.gyors-kep-hely {
+    width: 160px;
+    height: 160px;
+    margin-bottom: 8px;
+}
+
+.gyors-fajta,
+.gyors-kesz p {
+    margin: 0;
+    font-size: var(--fs-sm);
+    color: var(--text-secondary);
+}
+
+/* a szavazat után: "Te: A · Csoport: B" */
+.gyors-eredmeny {
+    min-height: 1.4em;
+    margin: 6px 0 0;
+    font-weight: 700;
+    color: var(--accent-text);
+}
+
+.gyors-kesz h3 {
+    margin: 0;
+    font-size: 1.3rem;
+}
+
+.gyors-tier:disabled {
+    cursor: default;
+    filter: saturate(0.6);
+}
+
+/* Nem ittam és Vissza: két egyforma, jól látható gomb a szintek alatt */
+.gyors-gombok {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.gyors-gomb {
+    flex: 1;
+    min-width: 0;
+    height: 50px;
+    padding: 0 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    background: var(--inner-bg);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.gyors-gomb:hover:not(:disabled) {
+    border-color: var(--text-secondary);
+}
+
+.gyors-gomb:focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 3px;
 }

@@ -7,6 +7,7 @@ import { betolt } from '../../segedek/adat-gyorsitotar.js';
 import { allapot, osszetevokItalonkent } from './ranglista-allapot.js';
 import { alkalmazSzurot, betoltSajatSzuro, nyisdSzuroModal, zardSzuroModal } from './ranglista-szuro.js';
 import { K } from './ranglista-seged.js';
+import { frissitsRadVar, gyorsErtekelesBekotese, nyisdGyorsErtekeles, zardGyorsErtekeles } from './ranglista-gyors.js';
 import { addItalKartyaToUI, epitForrasDobozok, epitTierek, forrasKontener, zardItalErtekelesModal, rendezKartyakatContainerben, tierKontener } from './ranglista-kartyak.js';
 import { epitFormaValaszto, epitKategoriaValaszto, epitKiszerelesValaszto, kategoriaValtozasCheck, kategoriaValtozott, kepElonezetFrissit, masodikSzinValtozott, mentUjItal, nyisdSzerkesztesModal, nyisdUjItalModal, ujHozzavaloSor, valtsModot, zardUjItalModal } from './ranglista-urlap.js';
 
@@ -100,6 +101,7 @@ function elhelyezes() {
     });
     erintett.forEach(rendezKartyakatContainerben);
     alkalmazSzurot();
+    frissitsRadVar();
 }
 
 // A kapcsoló csak csoporttagnak látszik (kijelentkezve / csoport nélkül nincs kinek a szavazata)
@@ -138,12 +140,26 @@ async function kategoriatValaszt(tier) {
         return;
     }
 
+    const csoportSzint = await sajatSzavazat(elemId, italId, tier);
+    if (csoportSzint === false) return;
+
+    if (allapot.nezet === 'csoport' && tier !== 'forras' && csoportSzint && csoportSzint !== tier) {
+        goatsAblak.toast(tr('vote_group_differs', 'A szavazatod: {mine}. A csoport átlaga szerint: {group}.', { mine: tier, group: csoportSzint }), 'info');
+    }
+}
+
+// A saját szavazat mentése (vagy 'forras'-szal törlése), utána a csoport új szintje és az újrarajzolás.
+// Az adatlap és a gyors értékelés (ranglista-gyors.js) is ezt hívja. Visszaadja a csoport szintjét
+// (null, ha nincs), hiba esetén false-t.
+async function sajatSzavazat(elemId, italId, tier) {
+    const groupId = csoportId();
+    const en = sajatId();
     const ok = tier === 'forras'
         ? await szavazatTorlese(groupId, italId, en)
         : await szavazatMentese(groupId, italId, tier, en);
     if (!ok) {
         goatsAblak.toast(tr('err_saving', 'Nem sikerült menteni. Próbáld újra.'), 'hiba');
-        return;
+        return false;
     }
     allapot.szavazatok = allapot.szavazatok.filter(sz => !(sz.ital_id === italId && sz.user_id === en));
     if (tier !== 'forras') {
@@ -158,14 +174,12 @@ async function kategoriatValaszt(tier) {
         else allapot.csoportHelyek.delete(elemId);
     }
     elhelyezes();
-
-    if (allapot.nezet === 'csoport' && tier !== 'forras' && csoportSzint && csoportSzint !== tier) {
-        goatsAblak.toast(tr('vote_group_differs', 'A szavazatod: {mine}. A csoport átlaga szerint: {group}.', { mine: tier, group: csoportSzint }), 'info');
-    }
+    return csoportSzint || null;
 }
 
 document.addEventListener('DOMContentLoaded', () => {
     epitTierek();
+    gyorsErtekelesBekotese(sajatSzavazat);
 
     // Szűrő ablak: a × és a Kész gomb (a háttér és az Esc a közös goatsAblak.nyit-ból jön)
     document.querySelectorAll('#szuro-modal .szuro-bezar').forEach(g => g.addEventListener('click', zardSzuroModal));
@@ -178,6 +192,6 @@ window.addEventListener('DOMContentLoaded', inicializalas);
 // Modulként a függvények nem kerülnek automatikusan a window-ra; a HTML data-katt / data-valtozas /
 // data-bevitel attribútumai (js/segedek/html-esemenyek.js) viszont a window-on keresik őket.
 Object.assign(window, {
-    nyisdSzuroModal, nyisdUjItalModal, zardUjItalModal, nyisdSzerkesztesModal, zardItalErtekelesModal, kategoriatValaszt,
+    nyisdSzuroModal, nyisdGyorsErtekeles, zardGyorsErtekeles, nyisdUjItalModal, zardUjItalModal, nyisdSzerkesztesModal, zardItalErtekelesModal, kategoriatValaszt,
     kategoriaValtozasCheck, kategoriaValtozott, kepElonezetFrissit, masodikSzinValtozott, valtsModot, ujHozzavaloSor, mentUjItal,
 });

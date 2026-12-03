@@ -1038,3 +1038,60 @@
 .adatlap-szavazat-jel.tier-B { background: var(--elmegy); }
 .adatlap-szavazat-jel.tier-C { background: var(--soha); }
 .adatlap-szavazat-jel.tier-D { background: var(--megjobbansoha); }
+
+/* Rád vár: a ranglista tetején, ha a csoport már besorolt olyat, amire te még nem szavaztál (ranglista-gyors.js) */
+.rl-rad-var {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    margin: 0 0 12px;
+    padding: 12px 14px;
+    border: 1px solid color-mix(in srgb, var(--accent-color) 40%, transparent);
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--accent-color) 14%, var(--card-bg));
+    color: var(--text-primary);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.rl-rad-var:hover {
+    border-color: var(--accent-color);
+}
+
+.rl-rad-var:focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+}
+
+.rl-rad-var .rajz-ikon {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    color: var(--accent-text);
+}
+
+.rl-rad-var-szoveg {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    font-size: var(--fs-sm);
+    color: var(--text-secondary);
+}
+
+.rl-rad-var-szoveg b {
+    font-size: var(--fs-base);
+    color: var(--text-primary);
+}
+
+.rl-rad-var-gomb {
+    flex-shrink: 0;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: var(--accent-color);
+    color: var(--on-accent);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+}
