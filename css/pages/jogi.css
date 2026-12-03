@@ -1,110 +1,242 @@
-/* Jogi oldalak (adatvédelem, fiók törlése) */
+/* ==========================================================================
+   JOGI OLDALAK (html/jogi/): gyűjtőoldal, adatvédelem, feltételek, impresszum, fiók törlése.
+   Lapos, olvasható oszlop: nincs doboz a listák körül; felül "Röviden" összefoglaló és lenyitható
+   tartalomjegyzék. Az Újdonságok oldal (html/pages/ujdonsagok.html) is ezt a fájlt használja.
+   ========================================================================== */
+
 .jogi-oldal {
-    max-width: 720px;
-    margin: 0 auto;
-    padding: 24px 16px 60px;
-    box-sizing: border-box;
     width: 100%;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 20px 18px 60px;
+    box-sizing: border-box;
     overflow-x: hidden;
+    line-height: 1.6;
 }
 
 .jogi-oldal h1 {
+    margin: 0 0 2px;
     font-size: var(--fs-xl);
-    margin-bottom: 4px;
+    line-height: 1.25;
 }
 
 .jogi-oldal .utolso-frissites {
+    margin: 0 0 20px;
     color: var(--text-secondary);
     font-size: var(--fs-sm);
-    margin-bottom: 24px;
-}
-
-.jogi-oldal .tos-modal-body {
-    font-size: var(--fs-base);
-    word-break: break-word;
-    overflow-wrap: break-word;
-}
-
-.jogi-oldal .tos-modal-body h4 {
-    font-size: var(--fs-lg);
-    margin-top: 22px;
-}
-
-.jogi-oldal ul,
-.jogi-oldal ol {
-    margin: 0 0 12px 0;
-    padding-left: 20px;
-    word-break: break-word;
-    overflow-wrap: break-word;
-}
-
-.jogi-oldal li {
-    margin-bottom: 6px;
-    word-break: break-word;
-    overflow-wrap: break-word;
-}
-
-.jogi-oldal ol li {
-    margin-bottom: 8px;
 }
 
 .jogi-oldal a {
     color: var(--accent-text);
 }
 
-.figyelmeztetes-doboz {
-    background: var(--inner-bg);
-    border: 1px solid var(--border-color);
-    border-left: 3px solid var(--hiba-color);
-    border-radius: 8px;
-    padding: 12px 16px;
-    margin: 16px 0;
+/* Vissza link a lap tetején */
+.jogi-vissza,
+.jogi-oldal > p:first-child {
+    margin: 0 0 14px;
+    font-size: var(--fs-sm);
 }
 
-.info-doboz {
-    background: var(--inner-bg);
-    border: 1px solid var(--border-color);
-    border-left: 3px solid var(--accent-color);
-    border-radius: 8px;
-    padding: 12px 16px;
-    margin: 16px 0;
+.jogi-vissza a,
+.jogi-oldal > p:first-child a {
+    font-weight: 600;
+    text-decoration: none;
 }
 
-.jogi-hub-lista {
-    list-style: none;
-    margin: 20px 0;
+/* A navbar.css globális ul-szabálya (kártya: háttér, árnyék, flex) itt nem kell: sima felsorolás */
+.jogi-oldal ul,
+.jogi-oldal ol {
+    display: block;
+    margin: 4px 0 14px;
+    padding: 0 0 0 22px;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    list-style: disc;
+}
+
+.jogi-oldal ol {
+    list-style: decimal;
+}
+
+.jogi-oldal li {
+    margin-bottom: 6px;
+    overflow-wrap: break-word;
+}
+
+/* a navbar.css "ul li a" szabálya se hasson (padding, szürke szín) */
+.jogi-oldal ul li a,
+.jogi-oldal ol li a {
     padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-    background-color: var(--bg-gradient);
+    border-radius: 0;
+    color: var(--accent-text);
+    font-weight: inherit;
+    text-decoration: underline;
 }
 
-.jogi-hub-lista li {
-    background: var(--inner-bg);
-    border: 1px solid var(--border-color);
-    border-radius: 12px;
+.jogi-oldal ul li a:hover,
+.jogi-oldal ol li a:hover {
+    background: none;
+}
+
+/* A dokumentum törzse */
+.jogi-oldal .tos-modal-body {
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    font-size: var(--fs-base);
+    line-height: 1.6;
+    overflow-wrap: break-word;
+}
+
+.jogi-oldal .tos-modal-body h4 {
+    margin: 28px 0 6px;
+    color: var(--text-primary);
+    font-size: var(--fs-lg);
+    line-height: 1.3;
+    scroll-margin-top: 16px;
+}
+
+.jogi-oldal .tos-modal-body p {
+    margin: 0 0 12px;
+}
+
+/* Röviden: a dokumentum elején 3 pont */
+.jogi-roviden {
+    margin: 0 0 16px;
     padding: 14px 16px;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--accent-color) 14%, transparent);
+}
+
+.jogi-roviden h2 {
+    margin: 0 0 4px;
+    font-size: var(--fs-base);
+}
+
+.jogi-roviden ul {
+    margin: 0 0 6px;
+}
+
+.jogi-roviden p {
+    margin: 0;
+    color: var(--text-secondary);
+}
+
+/* Tartalomjegyzék: lenyitható, a pontokra ugrik */
+.jogi-tartalom {
+    margin: 0 0 8px;
+    border-top: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.jogi-tartalom summary {
+    padding: 12px 0;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.jogi-tartalom ol {
+    margin: 0 0 12px;
+    padding: 0;
+    list-style: none;
+}
+
+.jogi-tartalom li {
     margin: 0;
 }
 
-.jogi-hub-lista li p {
-    margin: 4px 0 0;
+.jogi-oldal .jogi-tartalom li a {
+    display: block;
+    padding: 6px 0;
+    text-decoration: none;
+}
+
+/* Kiemelt dobozok (a figyelmeztetés és a nulla tolerancia): csak bal oldali sáv, keret nélkül */
+.figyelmeztetes-doboz,
+.info-doboz {
+    margin: 16px 0;
+    padding: 10px 14px;
+    border-left: 3px solid var(--hiba-color);
+    border-radius: 0;
+    background: color-mix(in srgb, var(--hiba-color) 8%, transparent);
+}
+
+.info-doboz {
+    border-left-color: var(--accent-color);
+    background: color-mix(in srgb, var(--accent-color) 8%, transparent);
+}
+
+/* Gyűjtőoldal: sorok ikonnal, a teljes sor link */
+.jogi-oldal .jogi-hub-lista {
+    margin: 8px 0 24px;
+    padding: 0;
+    border-top: 1px solid var(--border-color);
+    list-style: none;
+}
+
+.jogi-hub-lista li {
+    margin: 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.jogi-oldal .jogi-hub-lista li a.jogi-hub-sor {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 0;
+    color: var(--text-primary);
+    text-decoration: none;
+}
+
+.jogi-hub-ikon {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--accent-color) 18%, transparent);
+    color: var(--accent-text);
+}
+
+.jogi-hub-szoveg {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.jogi-hub-szoveg span {
     color: var(--text-secondary);
     font-size: var(--fs-sm);
 }
 
+.jogi-hub-nyil {
+    color: var(--text-secondary);
+    font-size: 1.3rem;
+}
+
+.jogi-hub-sor:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+    border-radius: 8px;
+}
+
 .jogi-oldal-lablec {
-    margin-top: 32px;
+    margin-top: 36px;
     padding-top: 16px;
     border-top: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    line-height: 1.9;
 }
 
 .tarolt-adat {
     display: block;
-    word-break: break-word;
     overflow-wrap: break-word;
 }
+
 /* Újdonságok oldal (ujdonsagok.html): dátumonként egy blokk, a legfrissebb "Új" jellel */
 .ujdonsag-lista {
     display: flex;
