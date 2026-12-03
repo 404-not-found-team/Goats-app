@@ -1016,3 +1016,25 @@
 .forras-doboz .ital-marka {
     font-size: 10px;
 }
+
+/* Pontozás: Csoport | Saját nézet (a közös .ablak-szegmens kinézetével), és az adatlapon a szavazatok jele */
+.rl-nezet {
+    margin-bottom: -4px;
+}
+
+.adatlap-szavazat-jel {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    color: var(--tier-szoveg);
+    font-weight: 900;
+}
+
+.adatlap-szavazat-jel.tier-S { background: var(--legeslegjobb); }
+.adatlap-szavazat-jel.tier-A { background: var(--legjobb); }
+.adatlap-szavazat-jel.tier-B { background: var(--elmegy); }
+.adatlap-szavazat-jel.tier-C { background: var(--soha); }
+.adatlap-szavazat-jel.tier-D { background: var(--megjobbansoha); }

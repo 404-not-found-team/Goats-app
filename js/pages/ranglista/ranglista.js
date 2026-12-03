@@ -1,7 +1,7 @@
 // Ranglista oldal: az italok tier-listája (S–D), szűrőkkel, új ital javaslásával és szerkesztésével.
 // Modul: az adatréteg (ranglista-adat.js) végzi a Supabase-hívásokat; ez a fájl a felület és a vezérlés.
 
-import { helyezesMentese, ranglistaLekerese } from './ranglista-adat.js';
+import { ranglistaLekerese, szavazatMentese, szavazatTorlese, csoportSzintLekerese } from './ranglista-adat.js';
 import { kezdoLepesKesz } from '../../segedek/kezdo-lepesek.js';
 import { betolt } from '../../segedek/adat-gyorsitotar.js';
 import { allapot, osszetevokItalonkent } from './ranglista-allapot.js';
@@ -13,7 +13,8 @@ import { epitFormaValaszto, epitKategoriaValaszto, epitKiszerelesValaszto, kateg
 // Ital ranglista (ranglista.html).
 // Adatok: public.italok (katalógus), public.ital_kategoriak (fő- és alkategóriák, lásd
 // js/segedek/ital-kategoriak.js), public.ital_osszetevok (koktél/fröccs recept),
-// public.ital_ranglista (a csoport besorolásai).
+// public.ital_ranglista (a csoport eredménye: a szavazatok átlaga, az adatbázis számolja),
+// public.ital_szavazatok (mindenki saját szavazata). Fent a Csoport | Saját kapcsoló váltja, melyik látszik.
 // Szűrés: mindenki maga választja ki, mely kategóriák látszanak (ranglista-szuro.js, böngészőben tárolva).
 
 // ---------- Betöltés ----------
@@ -24,7 +25,8 @@ async function inicializalas() {
     window.goatsKapcsolok?.funkcioGombTiltas(document.getElementById('uj-ital-gomb'), 'funkcio_italjavaslat');
     window.goatsKapcsolok?.funkcioGombTiltas(document.getElementById('uj-ital-gomb-rovid'), 'funkcio_italjavaslat');
     // Minden lekérdezés párhuzamosan (ranglista-adat.js)
-    const lekero = () => ranglistaLekerese(aktualisGroupCode());
+    const lekero = () => ranglistaLekerese(aktualisGroupCode(), window.goatsAuth?.getState()?.group?.id || null);
+    nezetValasztoBekotese();
 
     // Bejelentkezve előbb az utoljára látott állapot jelenik meg azonnal, a friss a háttérben érkezik
     // (js/segedek/adat-gyorsitotar.js); kijelentkezve nincs tárolás, ott csak a friss adat
@@ -63,38 +65,103 @@ function teljesKirajzolas(adat) {
     adat.katalogus.forEach(ital => addItalKartyaToUI(ital, false));
     document.querySelectorAll('.ital-lista, .ital-alcsoport-lista').forEach(rendezKartyakatContainerben);
 
-    adat.ranglista.forEach(item => {
-        const kartyaElem = document.getElementById(item.id);
-        if (!kartyaElem) return;
-        const celZona = item.kategoria === 'forras' ? forrasKontener(kartyaElem) : tierKontener(item.kategoria);
-        if (celZona) {
-            celZona.appendChild(kartyaElem);
-            rendezKartyakatContainerben(celZona);
-        }
-    });
+    allapot.csoportHelyek = new Map(adat.ranglista.map(item => [item.id, item.kategoria]));
+    allapot.szavazatok = adat.szavazatok || [];
 
     betoltSajatSzuro();
+    elhelyezes();
+}
+
+// ---------- Pontozás: Csoport | Saját nézet ----------
+
+const NEZET_KULCS = 'goats_ranglista_nezet';
+const sajatId = () => window.goatsAuth?.getState()?.user?.id || null;
+const csoportId = () => window.goatsAuth?.getState()?.group?.id || null;
+
+// A kártyák helye a választott nézet szerint: a csoport eredménye, vagy a saját szavazataid.
+// Ami nincs besorolva (nálad / a csoportnál), az a "Még nincs a listán" részbe kerül.
+function elhelyezes() {
+    const helyek = new Map();
+    if (allapot.nezet === 'sajat') {
+        const en = sajatId();
+        allapot.szavazatok.filter(sz => sz.user_id === en).forEach(sz => helyek.set(`ital-${sz.ital_id}`, sz.tier));
+    } else {
+        allapot.csoportHelyek.forEach((tier, id) => helyek.set(id, tier));
+    }
+    const erintett = new Set();
+    document.querySelectorAll('.ital-kartya').forEach(kartya => {
+        const tier = helyek.get(kartya.id);
+        const cel = tier && tier !== 'forras' ? tierKontener(tier) : forrasKontener(kartya);
+        if (cel && kartya.parentElement !== cel) {
+            if (kartya.parentElement) erintett.add(kartya.parentElement);
+            cel.appendChild(kartya);
+            erintett.add(cel);
+        }
+    });
+    erintett.forEach(rendezKartyakatContainerben);
     alkalmazSzurot();
 }
 
+// A kapcsoló csak csoporttagnak látszik (kijelentkezve / csoport nélkül nincs kinek a szavazata)
+function nezetValasztoBekotese() {
+    const doboz = document.getElementById('rl-nezet');
+    if (!doboz) return;
+    doboz.hidden = !csoportId();
+    try { if (localStorage.getItem(NEZET_KULCS) === 'sajat') allapot.nezet = 'sajat'; } catch { /* nem kritikus */ }
+    doboz.querySelectorAll('input[name="rl-nezet"]').forEach(input => {
+        input.checked = input.value === allapot.nezet;
+        input.addEventListener('change', () => {
+            if (!input.checked) return;
+            allapot.nezet = input.value;
+            try { localStorage.setItem(NEZET_KULCS, input.value); } catch { /* nem kritikus */ }
+            elhelyezes();
+        });
+    });
+}
+
+// Szint választása az adatlapon = a SAJÁT szavazatod (a "Kivesz" visszavonja). A csoport szintje az
+// adatbázisban újraszámolódik; csoport nézetben, ha az átlag máshova tette, egy üzenet szól róla.
 async function kategoriatValaszt(tier) {
-    if (!allapot.aktivElemId) return;
+    const elemId = allapot.aktivElemId;
+    const italId = allapot.aktivItalAdat?.id;
+    if (!elemId || italId == null) return;
+    zardItalErtekelesModal();
 
-    const groupCode = aktualisGroupCode();
-    const kartyaElem = document.getElementById(allapot.aktivElemId);
-    const celZona = tier === 'forras' ? forrasKontener(kartyaElem) : tierKontener(tier);
-
-    if (kartyaElem && celZona) {
-        celZona.appendChild(kartyaElem);
-        rendezKartyakatContainerben(celZona);
-
-        if (groupCode) {
-            if (await helyezesMentese(allapot.aktivElemId, tier, groupCode)) kezdoLepesKesz('ital');
-        }
+    const groupId = csoportId();
+    const en = sajatId();
+    if (!groupId || !en) {
+        // csoport nélkül (kijelentkezve): csak helyben, mentés nélkül, mint eddig
+        const kartya = document.getElementById(elemId);
+        const cel = tier === 'forras' ? forrasKontener(kartya) : tierKontener(tier);
+        if (kartya && cel) { cel.appendChild(kartya); rendezKartyakatContainerben(cel); }
+        alkalmazSzurot();
+        return;
     }
 
-    alkalmazSzurot();
-    zardItalErtekelesModal();
+    const ok = tier === 'forras'
+        ? await szavazatTorlese(groupId, italId, en)
+        : await szavazatMentese(groupId, italId, tier, en);
+    if (!ok) {
+        goatsAblak.toast(tr('err_saving', 'Nem sikerült menteni. Próbáld újra.'), 'hiba');
+        return;
+    }
+    allapot.szavazatok = allapot.szavazatok.filter(sz => !(sz.ital_id === italId && sz.user_id === en));
+    if (tier !== 'forras') {
+        allapot.szavazatok.push({ ital_id: italId, user_id: en, tier });
+        kezdoLepesKesz('ital');
+    }
+
+    // a csoport új szintje (az adatbázis már újraszámolta)
+    const csoportSzint = await csoportSzintLekerese(aktualisGroupCode(), elemId);
+    if (csoportSzint !== undefined) {
+        if (csoportSzint) allapot.csoportHelyek.set(elemId, csoportSzint);
+        else allapot.csoportHelyek.delete(elemId);
+    }
+    elhelyezes();
+
+    if (allapot.nezet === 'csoport' && tier !== 'forras' && csoportSzint && csoportSzint !== tier) {
+        goatsAblak.toast(tr('vote_group_differs', 'A szavazatod: {mine}. A csoport átlaga szerint: {group}.', { mine: tier, group: csoportSzint }), 'info');
+    }
 }
 
 document.addEventListener('DOMContentLoaded', () => {

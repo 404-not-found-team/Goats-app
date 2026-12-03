@@ -310,16 +310,47 @@ function receptSorok(ital, recept) {
     });
 }
 
-// A "Hova kerüljön?" sávban a mostani helye kiemelve, mellette "most: A"
-function jelenlegiHely(kartya) {
-    const tier = kartya.closest('.ranglista-dropzone')?.dataset.tier || null;
+// Pontozás: a "Hova kerüljön?" sávban a SAJÁT szavazatod kiemelve. Csoport nélkül (kijelentkezve) a kártya
+// helye számít, mint eddig.
+const sajatId = () => window.goatsAuth?.getState()?.user?.id || null;
+const vanCsoport = () => !!window.goatsAuth?.getState()?.group?.id;
+
+function jelenlegiHely(kartya, ital) {
+    const tier = vanCsoport()
+        ? (allapot.szavazatok.find(sz => sz.ital_id === ital.id && sz.user_id === sajatId())?.tier || null)
+        : (kartya.closest('.ranglista-dropzone')?.dataset.tier || null);
     document.querySelectorAll('.adatlap-tier').forEach(g => {
         const ez = g.dataset.tier === tier;
         g.classList.toggle('aktiv', ez);
         g.setAttribute('aria-pressed', String(ez));
     });
-    document.getElementById('forras').disabled = !tier; // ami nincs rangsorolva, azt nincs honnan kivenni
-    document.getElementById('adatlap-most').textContent = tier ? tr('now_tier', 'most: {tier}', { tier }) : '';
+    document.getElementById('forras').disabled = !tier; // amire nem szavaztál, azt nincs honnan kivenni
+    document.getElementById('adatlap-most').textContent = !tier ? ''
+        : (vanCsoport() ? tr('your_vote_tier', 'a te szavazatod: {tier}', { tier }) : tr('now_tier', 'most: {tier}', { tier }));
+}
+
+// Az adatlapon: a csoport szintje és ki mire szavazott (a csoport tagjai látják egymás szavazatait)
+const TIER_SORREND = ['S', 'A', 'B', 'C', 'D'];
+function szavazatokKirajzolasa(kartya, ital) {
+    const doboz = document.getElementById('modal-szavazatok-doboz');
+    const lista = document.getElementById('modal-szavazatok-lista');
+    if (!doboz || !lista) return;
+    const szavazatok = allapot.szavazatok.filter(sz => sz.ital_id === ital.id)
+        .sort((a, b) => TIER_SORREND.indexOf(a.tier) - TIER_SORREND.indexOf(b.tier));
+    const csoport = allapot.csoportHelyek.get(kartya.id);
+    doboz.hidden = !vanCsoport() || szavazatok.length === 0;
+    if (doboz.hidden) return;
+    const tagok = window.goatsAuth?.getState()?.members || [];
+    const nev = (id) => (id === sajatId() ? tr('you_cap', 'Te') : (tagok.find(m => m.user_id === id)?.display_name || tr('former_member', 'Korábbi tag')));
+    document.getElementById('modal-szavazatok-osszeg').textContent = csoport && csoport !== 'forras'
+        ? tr('group_tier_votes', 'Csoport: {tier} · {n} szavazat', { tier: csoport, n: szavazatok.length })
+        : tr('n_votes', '{n} szavazat', { n: szavazatok.length });
+    lista.replaceChildren(...szavazatok.map(sz => {
+        const sor = ujElem('div', 'ablak-sor');
+        const jel = ujElem('b', `adatlap-szavazat-jel tier-${sz.tier}`, sz.tier);
+        sor.append(ujElem('span', 'ablak-sor-szoveg', nev(sz.user_id)), jel);
+        return sor;
+    }));
 }
 
 // A kiválasztott ital adatlapja: kép, név, jelvények, recept, napló, besorolás
@@ -348,7 +379,8 @@ function italReszletek(kartya) {
     document.getElementById('modal-koktel-hozzavalok-lista').replaceChildren(...receptSorok(ital, recept));
     document.getElementById('modal-koktel-hozzavalok-doboz').hidden = recept.length === 0;
 
-    jelenlegiHely(kartya);
+    jelenlegiHely(kartya, ital);
+    szavazatokKirajzolasa(kartya, ital);
     betoltNaplo(ital);
 
     document.getElementById('modal-szerkesztes-gomb').hidden = !window.goatsAuth?.isSuperadmin?.();
