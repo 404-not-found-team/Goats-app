@@ -1,6 +1,6 @@
 // Cache verzió: minden éles kiadás után EMELD (pl. 'goats-v8'), hogy a felhasználók
 // eszközén a régi, lecserélt fájlok biztosan frissüljenek.
-const CACHE_NEV = 'goats-v192';
+const CACHE_NEV = 'goats-v193';
 
 // Az italok rétegképei (a ?v= verzióval együtt) külön, tartós tárba kerülnek: onnan azonnal jönnek,
 // nem kérjük le őket újra minden megnyitáskor, és a CACHE_NEV emelésekor sem törlődnek (az activate a
@@ -121,6 +121,7 @@ const KOZOS_ELEMEK = [
     'js/settings/belepes-modal.js',
     'js/settings/csoport-adatok.js',
     'js/settings/ertesites-felajanlas.js',
+    'js/settings/uj-tag-profil.js',
     'js/settings/ertesitesek.js',
     'js/settings/google-naptar.js',
     'js/settings/nyelv-valaszto.js',

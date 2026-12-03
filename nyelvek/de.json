@@ -1268,5 +1268,11 @@
     "hue": "Farbton",
     "lightness": "Helligkeit",
     "color_code": "Farbcode (#RRGGBB)",
-    "color": "Farbe"
+    "color": "Farbe",
+    "welcome_group": "Willkommen in der Gruppe!",
+    "welcome_group_text": "So sehen dich die anderen. Deine Farbe erscheint in der Tabelle und bei den Schulden.",
+    "your_name": "Dein Name",
+    "your_color": "Deine Farbe",
+    "later": "Später",
+    "custom_color": "Eigene Farbe"
 }

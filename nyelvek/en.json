@@ -1268,5 +1268,11 @@
     "hue": "Hue",
     "lightness": "Lightness",
     "color_code": "Colour code (#RRGGBB)",
-    "color": "Colour"
+    "color": "Colour",
+    "welcome_group": "Welcome to the group!",
+    "welcome_group_text": "This is how the others will see you. Your colour appears on the Scoreboard and in Debts.",
+    "your_name": "Your name",
+    "your_color": "Your colour",
+    "later": "Later",
+    "custom_color": "Custom colour"
 }

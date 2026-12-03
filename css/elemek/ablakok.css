@@ -371,3 +371,74 @@
 .app-ablak-kerdes .app-ablak-gombok .sm-btn:focus-visible {
     outline-offset: -4px;
 }
+
+/* ---------- Üdv a csoportban: név és szín (js/settings/uj-tag-profil.js) ---------- */
+
+.uj-tag-profil .uj-tag-cimke,
+.uj-tag-profil .app-ablak-mezo,
+.uj-tag-szinek {
+    align-self: stretch;
+    box-sizing: border-box;
+    width: 100%;
+}
+
+.uj-tag-profil .uj-tag-cimke {
+    display: block;
+    margin: 12px 0 6px;
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    text-align: left;
+}
+
+.uj-tag-szinek {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.uj-tag-potty,
+.uj-tag-egyeni {
+    aspect-ratio: 1;
+    width: 100%;
+    height: auto;
+    padding: 0;
+    border: 1px solid var(--border-color);
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.uj-tag-potty {
+    background: var(--utp);
+}
+
+/* az "Egyéni" színmező: szivárványos kör, a saját színválasztó nyílik rá */
+.uj-tag-egyeni {
+    appearance: none;
+    background: conic-gradient(hsl(0 90% 55%), hsl(60 90% 55%), hsl(120 90% 45%), hsl(180 90% 45%), hsl(240 90% 60%), hsl(300 90% 55%), hsl(360 90% 55%));
+}
+
+.uj-tag-egyeni::-webkit-color-swatch-wrapper {
+    padding: 0;
+}
+
+.uj-tag-egyeni::-webkit-color-swatch {
+    border: 0;
+    border-radius: 50%;
+    opacity: 0;
+}
+
+.uj-tag-egyeni.kivalasztva::-webkit-color-swatch {
+    opacity: 1;
+}
+
+.uj-tag-potty[aria-checked="true"],
+.uj-tag-egyeni.kivalasztva {
+    box-shadow: 0 0 0 2px var(--card-bg), 0 0 0 4px var(--text-primary);
+}
+
+.uj-tag-potty:focus-visible,
+.uj-tag-egyeni:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 3px;
+}

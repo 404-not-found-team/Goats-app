@@ -1253,5 +1253,11 @@
     "hue": "Árnyalat",
     "lightness": "Világosság",
     "color_code": "Színkód (#RRGGBB)",
-    "color": "Szín"
+    "color": "Szín",
+    "welcome_group": "Üdv a csoportban!",
+    "welcome_group_text": "Így fognak látni a többiek. A színed a Tabellán és a Tartozásoknál jelenik meg.",
+    "your_name": "A neved",
+    "your_color": "A színed",
+    "later": "Később",
+    "custom_color": "Egyéni szín"
 }

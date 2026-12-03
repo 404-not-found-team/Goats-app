@@ -9,7 +9,7 @@ import { hibaVan } from '../../supabase_hibakezeles.js';
 // { osszesites, legacy, legutobbi: { tetelek, egyenlitesek } }; ha az összesítés nem jött le, undefined
 const LEGUTOBBI_SOROK = 40; // egy közös költség több sor (fejenként egy), ezért több kell, mint amennyi látszik
 export async function tartozasokLekerese(groupCode, groupId) {
-    const [osszesitesRes, legacyRes, tetelRes, egyenlitesRes] = await Promise.all([
+    const [osszesitesRes, legacyRes, tetelRes, egyenlitesRes, szinRes] = await Promise.all([
         client.rpc('tartozas_osszesites', { p_group: null }),
         client
             .from('tartozasok')
@@ -33,8 +33,13 @@ export async function tartozasokLekerese(groupCode, groupId) {
                 .order('letrehozva', { ascending: false })
                 .limit(15)
             : Promise.resolve({ data: [], error: null }),
+        // a tagok saját színe (a Tabellával közös, goatgame_szinek); a monogramok ezt használják
+        groupId
+            ? client.from('goatgame_szinek').select('user_id, szin').eq('group_id', groupId)
+            : Promise.resolve({ data: [], error: null }),
     ]);
     if (hibaVan(osszesitesRes.error, 'az összesítés betöltésekor')) return undefined;
+    hibaVan(szinRes.error, 'a tagok színeinek betöltésekor');
     hibaVan(legacyRes.error, 'a régi tartozások betöltésekor');
     hibaVan(tetelRes.error, 'a legutóbbi tételek betöltésekor');
     hibaVan(egyenlitesRes.error, 'az egyenlítések betöltésekor');
@@ -42,6 +47,7 @@ export async function tartozasokLekerese(groupCode, groupId) {
         osszesites: osszesitesRes.data || [],
         legacy: legacyRes.data || [],
         legutobbi: { tetelek: tetelRes.data || [], egyenlitesek: egyenlitesRes.data || [] },
+        szinek: szinRes.data || [],
     };
 }
 

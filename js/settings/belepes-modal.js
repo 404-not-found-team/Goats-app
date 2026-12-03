@@ -1,3 +1,4 @@
+import { ujTagProfilJelol } from './uj-tag-profil.js';
 import { ready, signInWithGoogle, joinGroup, createGroup, getState, onChange, funkcioEngedelyezett } from '../hitelesites.js';
 import { funkcioGombTiltas, TILTVA_SZOVEG } from '../segedek/funkcio-kapcsolo.js';
 import { taroltMeghivo, meghivoTorles, csoportnevKodbol, meghivoMegosztasa } from '../segedek/meghivo.js';
@@ -83,6 +84,7 @@ export function initAuthModal() {
     setStatus(tr('joining', 'Csatlakozás...'), 'info');
     try {
       await joinGroup(code);
+      ujTagProfilJelol(); // az újratöltés után: név és szín beállítása
       meghivoTorles();
       kezdoLepesekIndit();
       setStatus(tr('joined_ok', 'Csatlakoztál a csoporthoz.'), 'ok');
@@ -108,6 +110,7 @@ export function initAuthModal() {
     setStatus(tr('creating_group', 'Új csoport létrehozása...'), 'info');
     try {
       const data = await createGroup(name);
+      ujTagProfilJelol(); // a "Tovább" utáni újratöltéskor: név és szín beállítása
       meghivoTorles();
       kezdoLepesekIndit();
       keszKod = data.join_code;

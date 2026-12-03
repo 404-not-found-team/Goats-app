@@ -241,7 +241,9 @@ function formatSzam(szam) {
 function tagAvatar(member, index) {
     const avatar = document.createElement('span');
     avatar.className = 'tag-avatar';
-    if (index !== -1) avatar.classList.add(szinOsztaly(getMemberColor(index)));
+    const sajatSzin = member && tagSzinek.get(member.user_id);
+    if (sajatSzin) avatar.classList.add(szinOsztaly(sajatSzin));
+    else if (index !== -1) avatar.classList.add(szinOsztaly(getMemberColor(index)));
     avatar.setAttribute('aria-hidden', 'true');
     // monogram: az első két szó kezdőbetűje ("Kiss Ákos" → "KÁ"), egy szónál az első betű
     // (a régi "első két karakter" a "404 not found"-ból "40"-et csinált)
@@ -250,7 +252,11 @@ function tagAvatar(member, index) {
     return avatar;
 }
 
+// A tagok saját színe (Tabella / "Üdv a csoportban" ablak); ha nincs, a sorszám szerinti palettaszín
+let tagSzinek = new Map();
+
 function megjelenitTartozasok(adat) {
+    tagSzinek = new Map((adat.szinek || []).map(s => [s.user_id, s.szin]));
     const members = aktualisTagok();
     osszesitesAdatok = (adat.osszesites || []).filter(s => Number(s.nyitott_osszeg) > 0);
 

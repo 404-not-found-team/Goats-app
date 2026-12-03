@@ -23,6 +23,7 @@ export const UJDONSAGOK = [
             'Ha nincs internet, egy sáv jelzi az oldal tetején, hogy az utoljára látott adatokat látod',
             'Meghívó link: a Csoport adatoknál a „Meghívó küldése” gombbal elküldheted, és aki megnyitja, egy koppintással csatlakozik',
             'Új tagoknak a Főoldalon „Kezdő lépések” lista segít elindulni',
+            'Csatlakozás vagy új csoport után beállíthatod a neved és a színed; a szín a Tabellán és a Tartozásoknál is látszik',
         ],
         en: [
             'Tier list voting: everyone gives their own vote and the group tier is the average; see who voted what on the drink card',
@@ -42,6 +43,7 @@ export const UJDONSAGOK = [
             'Without internet, a bar at the top of the page tells you that you are seeing the last loaded data',
             'Invite link: send it with “Send invite” under Group details, and whoever opens it joins with one tap',
             'New members get a “Getting started” list on the Home page',
+            'After joining or creating a group you can set your name and colour; the colour shows on the Scoreboard and in Debts',
         ],
         de: [
             'Ranglisten-Abstimmung: jeder gibt seine eigene Stimme ab, die Gruppenstufe ist der Durchschnitt; auf der Getränkekarte siehst du, wer wie abgestimmt hat',
@@ -61,6 +63,7 @@ export const UJDONSAGOK = [
             'Ohne Internet zeigt oben auf der Seite ein Hinweis, dass du die zuletzt geladenen Daten siehst',
             'Einladungslink: unter Gruppendaten mit „Einladung senden“ verschicken; wer ihn öffnet, tritt mit einem Tippen bei',
             'Neue Mitglieder sehen auf der Startseite eine Liste „Erste Schritte“',
+            'Nach dem Beitreten oder Erstellen einer Gruppe kannst du Namen und Farbe festlegen; die Farbe erscheint in der Tabelle und bei den Schulden',
         ],
     },
     {
