@@ -1157,5 +1157,19 @@
     "deleted_x": "{name}: törölve.",
     "catalog_empty": "Még nincs jóváhagyott ital.",
     "n_counters": "{n} számláló",
-    "hn_confirm_delete_used": "Törlöd a(z) „{name}” sablont? A belőle készült {n} számláló is törlődik. Ez nem vonható vissza."
+    "hn_confirm_delete_used": "Törlöd a(z) „{name}” sablont? A belőle készült {n} számláló is törlődik. Ez nem vonható vissza.",
+    "rename_group": "Csoport átnevezése",
+    "group_code": "Csoportkód",
+    "leave_or_delete": "Csoport elhagyása",
+    "appearance": "Megjelenés",
+    "theme": "Téma",
+    "language": "Nyelv",
+    "notifications_title": "Értesítések",
+    "push_title": "Push értesítések",
+    "gcal_name": "Google Naptár",
+    "member_actions": "Műveletek: {name}",
+    "remove_from_group": "Eltávolítás a csoportból",
+    "member_removed": "{name} eltávolítva.",
+    "n_members_you_admin": "{n} tag · te vagy az admin",
+    "n_members": "{n} tag"
 }

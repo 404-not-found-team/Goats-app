@@ -9,6 +9,9 @@ const IKON = {
   szem: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 19c-6.5 0-10-7-10-7a18.4 18.4 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c6.5 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="2" y1="2" x2="22" y2="22"/></svg>',
   szemKi: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
   masol: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+  ceruza: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>',
+  frissit: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>',
+  pontok: '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
   pipa: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>',
 };
 export { IKON };
@@ -122,51 +125,49 @@ const PROFIL_MODAL = `
 `;
 
 const CSOPORT_ADATOK_MODAL = `
-  <!-- CSOPORT ADATOK (a közös ablak alapján: telefonon teljes képernyő, gépen középső kártya) -->
+  <!-- CSOPORT ADATOK (a közös ablak alapján: telefonon teljes képernyő, gépen középső kártya).
+       Lapos elrendezés: fejléc (név, létszám, ceruza), meghívó, kód, tagok (⋯ menü adminnak), kilépés/törlés. -->
   <div id="group-details-modal" class="sm-overlay ablak-hatter beall-ablak" hidden>
     <div class="ablak" role="dialog" aria-modal="true" aria-labelledby="group-details-cim">${visszaFejlec(tr('group_details', 'Csoport adatok'), 'group-details-cim', 'close-group-details-btn')}
       <div class="ablak-torzs beall-torzs">
         <p id="group-no-group" class="csoport-nelkul" hidden>${tr('no_group_yet', 'Még nem tartozol csoporthoz.')}</p>
 
         <div id="group-content">
-          <label class="sm-label" for="group-name-display">${tr('group_name', 'Csoport neve')}</label>
-          <div class="beall-doboz beall-mezo-sor">
-            <input type="text" id="group-name-display" class="beall-input" maxlength="40" readonly />
+          <div class="csoport-fej">
+            <span id="csoport-fej-jel" class="csoport-fej-jel" aria-hidden="true"></span>
+            <span class="csoport-fej-szoveg">
+              <b id="csoport-fej-nev" class="csoport-fej-nev"></b>
+              <span id="csoport-fej-info" class="szoveg-kicsi csoport-fej-info"></span>
+            </span>
+            <button id="csoport-atnevez-btn" type="button" class="beall-ikon-gomb lapos" aria-label="${tr('rename_group', 'Csoport átnevezése')}" hidden>${IKON.ceruza}</button>
+          </div>
+          <!-- átnevezés (csak admin, a ceruzára nyílik): gépelés közben automatikusan ment -->
+          <div id="csoport-atnevez" class="beall-doboz beall-mezo-sor csoport-atnevez" hidden>
+            <input type="text" id="group-name-display" class="beall-input" maxlength="40" aria-label="${tr('group_name', 'Csoport neve')}" />
             <span id="group-name-status" class="beall-mezo-allapot" role="status" aria-live="polite"></span>
           </div>
 
-          <label class="sm-label valaszto-kovetkezo" for="group-code-display">${tr('group_code_label', 'Csoportkód (ezzel tudnak csatlakozni)')}</label>
-          <div class="beall-doboz beall-mezo-sor">
-            <input type="password" id="group-code-display" class="beall-input beall-kod" readonly />
-            <button id="toggle-group-code-visibility" type="button" class="beall-ikon-gomb" aria-label="${tr('show_code', 'Kód mutatása')}">${IKON.szem}</button>
-            <button id="copy-group-code-btn" type="button" class="beall-ikon-gomb" aria-label="${tr('copy_code', 'Kód másolása')}">${IKON.masol}</button>
-          </div>
           <!-- Meghívó link (js/segedek/meghivo.js): bárki küldheti a csoportból -->
           <button id="meghivo-kuldes-btn" type="button" class="auth-gomb auth-gomb-fo csoport-meghivo-gomb">${tr('send_invite', 'Meghívó küldése')}</button>
           <p class="szoveg-kicsi beall-leiras">${tr('send_invite_hint', 'A linkkel egy koppintással csatlakoznak, nem kell begépelni a kódot.')}</p>
 
-          <p id="tagok-cim" class="sm-label valaszto-kovetkezo">${tr('members', 'Tagok')}</p>
-          <div id="group-members-list" class="beall-doboz beall-tagok"></div>
-          <div class="beall-linkek">
-            <button id="indit-eltavolitas-btn" type="button" class="beall-link" hidden>${tr('remove_members', 'Tagok eltávolítása')}</button>
-            <button id="indit-atadas-btn" type="button" class="beall-link" hidden>${tr('transfer_admin', 'Admin jog átadása')}</button>
-          </div>
-          <p id="muveletek-sugo" class="szoveg-kicsi beall-leiras" hidden></p>
-          <div class="beall-gombsor">
-            <button id="muveletek-megse-btn" type="button" class="sm-btn" hidden>${tr('cancel', 'Mégse')}</button>
-            <button id="muveletek-vegrehajt-btn" type="button" class="sm-btn sm-btn-save" hidden>${tr('execute', 'Végrehajtás')}</button>
+          <div class="csoport-kod-sor">
+            <label class="csoport-kod-cimke" for="group-code-display">${tr('group_code', 'Csoportkód')}</label>
+            <input type="password" id="group-code-display" class="beall-input beall-kod" readonly />
+            <button id="toggle-group-code-visibility" type="button" class="beall-ikon-gomb lapos" aria-label="${tr('show_code', 'Kód mutatása')}">${IKON.szem}</button>
+            <button id="copy-group-code-btn" type="button" class="beall-ikon-gomb lapos" aria-label="${tr('copy_code', 'Kód másolása')}">${IKON.masol}</button>
+            <button id="regenerate-code-btn" type="button" class="beall-ikon-gomb lapos" aria-label="${tr('regenerate_code', 'Új csoportkód generálása')}" hidden>${IKON.frissit}</button>
           </div>
 
-          <!-- Veszélyes műveletek: a Kilépés mindenkinek látszik, a többi csak adminnak -->
-          <div id="csoport-muveletek-blokk">
-            <p class="sm-label valaszto-kovetkezo">${tr('danger_zone', 'Veszélyes műveletek')}</p>
-            <div class="beall-veszely">
-              <button id="regenerate-code-btn" type="button" class="beall-veszely-gomb" hidden>${tr('regenerate_code', 'Új csoportkód generálása')}</button>
-              <button id="leave-group-btn" type="button" class="beall-veszely-gomb">${tr('leave_group', 'Kilépés a csoportból')}</button>
-              <button id="delete-group-btn" type="button" class="beall-veszely-gomb" hidden>${tr('delete_group', 'Csoport törlése')}</button>
-            </div>
-            <p id="group-details-status" class="sm-status sm-status-small"></p>
+          <h3 id="tagok-cim" class="beall-szakasz">${tr('members', 'Tagok')}</h3>
+          <div id="group-members-list" class="beall-tagok"></div>
+
+          <h3 class="beall-szakasz">${tr('leave_or_delete', 'Csoport elhagyása')}</h3>
+          <div class="beall-lista">
+            <button id="leave-group-btn" type="button" class="beall-sor veszely">${tr('leave_group', 'Kilépés a csoportból')}</button>
+            <button id="delete-group-btn" type="button" class="beall-sor veszely" hidden>${tr('delete_group', 'Csoport törlése')}</button>
           </div>
+          <p id="group-details-status" class="sm-status sm-status-small"></p>
         </div>
       </div>
     </div>
@@ -189,49 +190,56 @@ const TOS_UJRAELFOGADAS_MODAL = `
 `;
 
 const BEALLITASOK_MODAL = `
-  <!-- BEÁLLÍTÁSOK (fiók, téma, nyelv, értesítések; a közös ablak alapján) -->
+  <!-- BEÁLLÍTÁSOK (a közös ablak alapján): Fiók · Megjelenés (téma, nyelv) · Értesítések · Egyéb.
+       Lapos elrendezés: szakaszcím, alatta sorok vékony vonallal; a téma és a nyelv kártyás választó marad. -->
   <div id="settings-modal" class="sm-overlay ablak-hatter beall-ablak" hidden>
     <div class="ablak" role="dialog" aria-modal="true" aria-labelledby="settings-cim">${visszaFejlec(tr('settings', 'Beállítások'), 'settings-cim', 'close-settings-btn')}
       <div class="ablak-torzs beall-torzs">
-        <label class="sm-label" for="own-name-input">${tr('account', 'Fiók')}</label>
+        <h3 class="beall-szakasz elso"><label for="own-name-input">${tr('account', 'Fiók')}</label></h3>
         <div class="beall-doboz beall-mezo-sor">
           <input type="text" id="own-name-input" class="beall-input" maxlength="30" autocomplete="off" aria-describedby="fiok-leiras" />
           <span id="own-name-status" class="beall-mezo-allapot" role="status" aria-live="polite"></span>
         </div>
-        <p id="fiok-leiras" class="szoveg-kicsi beall-leiras">${tr('name_seen_hint', 'Így látnak a csoportod tagjai')}<!-- · <span id="profile-display-email"></span>--></p>
+        <p id="fiok-leiras" class="szoveg-kicsi beall-leiras">${tr('name_seen_hint', 'Így látnak a csoportod tagjai')}</p>
 
-        <p id="tema-cimke" class="sm-label valaszto-kovetkezo">${tr('choose_theme', 'Téma kiválasztása:')}</p>
+        <h3 class="beall-szakasz">${tr('appearance', 'Megjelenés')}</h3>
+        <p id="tema-cimke" class="beall-alcim">${tr('theme', 'Téma')}</p>
         <div id="tema-kartyak" class="valaszto-racs" role="radiogroup" aria-labelledby="tema-cimke"></div>
-
-        <p id="nyelv-cimke" class="sm-label valaszto-kovetkezo">${tr('choose_language', 'Nyelv kiválasztása:')}</p>
+        <p id="nyelv-cimke" class="beall-alcim">${tr('language', 'Nyelv')}</p>
         <div id="nyelv-kartyak" class="valaszto-racs" role="radiogroup" aria-labelledby="nyelv-cimke"></div>
 
-        <div id="ertesites-szakasz" hidden>
-          <p id="ertesites-cimke" class="sm-label valaszto-kovetkezo">${tr('notifications', 'Értesítések:')}</p>
-          <button id="ertesites-kapcsolo" type="button" class="ertesites-kapcsolo" role="switch" aria-checked="false" aria-labelledby="ertesites-cimke">
-            <span class="ertesites-kapcsolo-sav" aria-hidden="true"><span class="ertesites-kapcsolo-gomb"></span></span>
-            <span class="ertesites-kapcsolo-szoveg">${tr('push_off', 'Kikapcsolva')}</span>
-          </button>
-          <p class="szoveg-kicsi ertesites-leiras">${tr('push_desc', 'Értesítést kapsz, ha valaki tartozást ír fel neked, vagy új eseményt vesz fel a naptárba. Eszközönként külön kell bekapcsolni.')}</p>
-          <p id="ertesites-allapot" class="sm-status sm-status-small" role="status" aria-live="polite"></p>
+        <div id="ertesites-blokk">
+          <h3 class="beall-szakasz">${tr('notifications_title', 'Értesítések')}</h3>
+          <div class="beall-lista">
+            <div id="ertesites-szakasz" class="beall-kapcsolo-sor" hidden>
+              <span class="beall-kapcsolo-szoveg">
+                <span id="ertesites-cimke" class="beall-sor-cim">${tr('push_title', 'Push értesítések')}</span>
+                <span id="ertesites-leiras" class="szoveg-kicsi">${tr('push_desc', 'Értesítést kapsz, ha valaki tartozást ír fel neked, vagy új eseményt vesz fel a naptárba. Eszközönként külön kell bekapcsolni.')}</span>
+                <span id="ertesites-allapot" class="sm-status sm-status-small" role="status" aria-live="polite"></span>
+              </span>
+              <button id="ertesites-kapcsolo" type="button" class="ertesites-kapcsolo" role="switch" aria-checked="false" aria-labelledby="ertesites-cimke" aria-describedby="ertesites-leiras">
+                <span class="ertesites-kapcsolo-sav" aria-hidden="true"><span class="ertesites-kapcsolo-gomb"></span></span>
+                <span class="ertesites-kapcsolo-szoveg" hidden>${tr('push_off', 'Kikapcsolva')}</span>
+              </button>
+            </div>
+            <div id="gnaptar-szakasz" class="beall-kapcsolo-sor" hidden>
+              <span class="beall-kapcsolo-szoveg">
+                <span id="gnaptar-cimke" class="beall-sor-cim">${tr('gcal_name', 'Google Naptár')}</span>
+                <span id="gnaptar-leiras" class="szoveg-kicsi">${tr('gcal_desc', 'A csoport eseményei megjelennek a Google Naptáradban, egy külön „ATG” naptárban. Ehhez a naptárt megosztjuk az e-mail címeddel.')}</span>
+                <span id="gnaptar-allapot" class="sm-status sm-status-small" role="status" aria-live="polite"></span>
+              </span>
+              <button id="gnaptar-kapcsolo" type="button" class="ertesites-kapcsolo" role="switch" aria-checked="false" aria-labelledby="gnaptar-cimke" aria-describedby="gnaptar-leiras">
+                <span class="ertesites-kapcsolo-sav" aria-hidden="true"><span class="ertesites-kapcsolo-gomb"></span></span>
+                <span class="ertesites-kapcsolo-szoveg" hidden>${tr('push_off', 'Kikapcsolva')}</span>
+              </button>
+            </div>
+          </div>
         </div>
 
-        <div id="gnaptar-szakasz" hidden>
-          <p id="gnaptar-cimke" class="sm-label valaszto-kovetkezo">${tr('gcal_title', 'Google Naptár:')}</p>
-          <button id="gnaptar-kapcsolo" type="button" class="ertesites-kapcsolo" role="switch" aria-checked="false" aria-labelledby="gnaptar-cimke">
-            <span class="ertesites-kapcsolo-sav" aria-hidden="true"><span class="ertesites-kapcsolo-gomb"></span></span>
-            <span class="ertesites-kapcsolo-szoveg">${tr('push_off', 'Kikapcsolva')}</span>
-          </button>
-          <p class="szoveg-kicsi ertesites-leiras">${tr('gcal_desc', 'A csoport eseményei megjelennek a Google Naptáradban, egy külön „ATG” naptárban. Ehhez a naptárt megosztjuk az e-mail címeddel.')}</p>
-          <p id="gnaptar-allapot" class="sm-status sm-status-small" role="status" aria-live="polite"></p>
-        </div>
-
-        <p class="sm-label valaszto-kovetkezo">${tr('other', 'Egyéb')}</p>
-        <a href="${ut('html/jogi/')}" class="beall-doboz beall-link-sor"><span>${tr('legal_information', 'Jogi információk')}</span><span class="arrow-icon">›</span></a>
-
-        <p class="sm-label valaszto-kovetkezo">${tr('danger_zone', 'Veszélyes műveletek')}</p>
-        <div class="beall-veszely">
-          <button id="delete-account-btn" type="button" class="beall-veszely-gomb">${tr('delete_profile', 'Fiók törlése')}</button>
+        <h3 class="beall-szakasz">${tr('other', 'Egyéb')}</h3>
+        <div class="beall-lista">
+          <a href="${ut('html/jogi/')}" class="beall-sor"><span>${tr('legal_information', 'Jogi információk')}</span><span class="arrow-icon" aria-hidden="true">›</span></a>
+          <button id="delete-account-btn" type="button" class="beall-sor veszely">${tr('delete_profile', 'Fiók törlése')}</button>
         </div>
         <p id="profile-details-status" class="sm-status sm-status-small"></p>
       </div>

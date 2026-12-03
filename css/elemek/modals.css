@@ -761,3 +761,261 @@
 #group-content .csoport-meghivo-gomb + .beall-leiras {
     margin-top: 6px;
 }
+
+/* ==========================================================================
+   Csoport adatok és Beállítások: lapos elrendezés (szakaszcím, alatta sorok vékony vonallal,
+   doboz a dobozban nélkül). A téma- és nyelvválasztó kártyák maradnak (valaszto-kartyak.css).
+   ========================================================================== */
+
+.beall-szakasz {
+    margin: 22px 0 6px;
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+}
+
+.beall-szakasz.elso {
+    margin-top: 4px;
+}
+
+.beall-szakasz label {
+    cursor: default;
+}
+
+.beall-alcim {
+    margin: 10px 0 6px;
+    color: var(--text-secondary);
+    font-size: var(--fs-xs);
+}
+
+/* sorok egymás alatt, köztük vonal */
+.beall-lista {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--border-color);
+}
+
+.beall-sor {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 48px;
+    padding: 10px 0;
+    border: 0;
+    border-bottom: 1px solid var(--border-color);
+    background: none;
+    color: var(--text-primary);
+    font: inherit;
+    font-weight: 600;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.beall-sor[hidden] {
+    display: none;
+}
+
+.beall-sor.veszely {
+    color: var(--hiba-color);
+}
+
+.beall-sor .arrow-icon {
+    color: var(--text-secondary);
+}
+
+.beall-sor:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+    border-radius: 6px;
+}
+
+/* Értesítés / Google Naptár: balra cím és leírás, jobbra a kapcsoló */
+.beall-kapcsolo-sor {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.beall-kapcsolo-sor[hidden] {
+    display: none;
+}
+
+.beall-kapcsolo-szoveg {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    color: var(--text-secondary);
+}
+
+.beall-sor-cim {
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+.beall-kapcsolo-sor .ertesites-kapcsolo {
+    width: auto;
+    margin: 0;
+    padding: 4px;
+    border: 0;
+    background: none;
+}
+
+/* ha egyik kapcsoló sem érhető el ezen az eszközön, a szakasz sem látszik */
+#ertesites-blokk:not(:has(.beall-kapcsolo-sor:not([hidden]))) {
+    display: none;
+}
+
+/* Csoport adatok fejléce: jel, név, létszám, ceruza */
+.csoport-fej {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 4px 0 14px;
+}
+
+.csoport-fej-jel {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--accent-color) 22%, transparent);
+    color: var(--accent-text);
+    font-size: 1.4rem;
+    font-weight: 800;
+}
+
+.csoport-fej-szoveg {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.csoport-fej-nev {
+    overflow: hidden;
+    font-size: var(--fs-lg);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.csoport-fej-info {
+    color: var(--text-secondary);
+}
+
+.csoport-atnevez {
+    margin-bottom: 10px;
+}
+
+/* ikon-gomb keret nélkül (ceruza, szem, másolás, új kód, ⋯) */
+.beall-ikon-gomb.lapos {
+    width: 40px;
+    height: 40px;
+    border-color: transparent;
+    background: transparent;
+    color: var(--text-secondary);
+}
+
+.beall-ikon-gomb.lapos:hover {
+    border-color: transparent;
+    background: var(--inner-bg);
+    color: var(--text-primary);
+}
+
+.beall-ikon-gomb[hidden] {
+    display: none;
+}
+
+/* Csoportkód sor: címke, a (rejtett) kód, gombok */
+.csoport-kod-sor {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-top: 10px;
+    padding: 4px 0;
+    border-top: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.csoport-kod-cimke {
+    flex-shrink: 0;
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+}
+
+.csoport-kod-sor .beall-input {
+    padding: 8px 10px;
+    font-weight: 700;
+}
+
+/* Tagok: lapos lista, adminnak ⋯ menü soronként */
+#group-members-list.beall-tagok {
+    max-height: none;
+    overflow: visible;
+    border-top: 1px solid var(--border-color);
+}
+
+#group-members-list .tag-blokk {
+    border-bottom: 1px solid var(--border-color);
+}
+
+#group-members-list .tag-sor {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 4px 0;
+    border: 0;
+}
+
+#group-members-list .admin-jel {
+    margin-left: auto;
+}
+
+#group-members-list .admin-jel + .tag-menu-gomb,
+#group-members-list .nyujt + .tag-menu-gomb {
+    margin-left: auto;
+}
+
+.tag-menu {
+    display: flex;
+    flex-direction: column;
+    margin: 0 0 10px 38px;
+    padding: 4px;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    background: var(--inner-bg);
+}
+
+.tag-menu[hidden] {
+    display: none;
+}
+
+.tag-menu button {
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--text-primary);
+    font: inherit;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+
+.tag-menu button:hover,
+.tag-menu button:focus-visible {
+    background: var(--card-bg);
+    outline: none;
+}
+
+.tag-menu button.veszely {
+    color: var(--hiba-color);
+}

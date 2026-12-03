@@ -1172,5 +1172,19 @@
     "deleted_x": "{name}: deleted.",
     "catalog_empty": "No approved drinks yet.",
     "n_counters": "{n} counters",
-    "hn_confirm_delete_used": "Delete the \"{name}\" template? The {n} counters made from it will be deleted too. This can't be undone."
+    "hn_confirm_delete_used": "Delete the \"{name}\" template? The {n} counters made from it will be deleted too. This can't be undone.",
+    "rename_group": "Rename group",
+    "group_code": "Group code",
+    "leave_or_delete": "Leave group",
+    "appearance": "Appearance",
+    "theme": "Theme",
+    "language": "Language",
+    "notifications_title": "Notifications",
+    "push_title": "Push notifications",
+    "gcal_name": "Google Calendar",
+    "member_actions": "Actions: {name}",
+    "remove_from_group": "Remove from group",
+    "member_removed": "{name} removed.",
+    "n_members_you_admin": "{n} members · you're the admin",
+    "n_members": "{n} members"
 }

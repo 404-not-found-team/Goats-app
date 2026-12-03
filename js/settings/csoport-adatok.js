@@ -26,8 +26,6 @@ export function initGroupDetails() {
   };
 
   let utolsoMentettCsoportnev = null;
-  // A "Műveletek" blokk kiválasztási módja: null (nincs kiválasztás), 'eltavolitas' vagy 'atadas'
-  let kivalasztasMod = null;
 
   const updateAvatars = () => {
     const { group, displayName } = getState();
@@ -39,32 +37,26 @@ export function initGroupDetails() {
     if (get('profile-group-name')) get('profile-group-name').textContent = group?.group_name || '';
   };
 
-  // Egy tag sora. Kiválasztás módban (admin, nem a saját sor) checkbox vagy rádiógomb jelenik meg
-  // gomb helyett; a tényleges műveletet a "Végrehajtás" gomb indítja a kiválasztott tag(ok)ra.
-  function memberRow(m, me, isAdmin, mod) {
+  // Melyik tag ⋯ menüje van nyitva (egyszerre csak egy)
+  let nyitottMenu = null;
+
+  // Egy tag sora: monogram, név, admin jelvény; adminnak a többiek mellett ⋯ menü
+  // (Admin jog átadása, Eltávolítás a csoportból)
+  function memberRow(m, me, isAdmin) {
+    const wrap = document.createElement('div');
+    wrap.className = 'tag-blokk';
     const row = document.createElement('div');
     row.className = 'tag-sor';
-
-    const valaszthato = isAdmin && m.user_id !== me && mod;
-    if (valaszthato) {
-      const input = document.createElement('input');
-      input.type = mod === 'eltavolitas' ? 'checkbox' : 'radio';
-      input.className = mod === 'eltavolitas' ? 'tag-eltavolitas-cb' : 'tag-atadas-radio';
-      if (mod === 'atadas') input.name = 'tag-atadas-radio';
-      input.value = m.user_id;
-      row.appendChild(input);
-    }
 
     const kor = document.createElement('span');
     kor.className = 'tag-kor';
     kor.setAttribute('aria-hidden', 'true');
     kor.textContent = (m.display_name || '?').charAt(0).toUpperCase();
-    row.appendChild(kor);
 
     const name = document.createElement('span');
     name.className = 'nyujt';
     name.textContent = m.display_name + (m.user_id === me ? ` (${tr('you', 'te')})` : '');
-    row.appendChild(name);
+    row.append(kor, name);
 
     if (m.group_role === 'admin') {
       const badge = document.createElement('span');
@@ -72,20 +64,75 @@ export function initGroupDetails() {
       badge.textContent = 'admin';
       row.appendChild(badge);
     }
+    wrap.appendChild(row);
 
-    return row;
+    if (isAdmin && m.user_id !== me) {
+      const menuId = `tag-menu-${m.user_id}`;
+      const pontok = document.createElement('button');
+      pontok.type = 'button';
+      pontok.className = 'beall-ikon-gomb lapos tag-menu-gomb';
+      pontok.innerHTML = IKON.pontok;
+      pontok.setAttribute('aria-label', tr('member_actions', 'Műveletek: {name}', { name: m.display_name }));
+      pontok.setAttribute('aria-expanded', String(nyitottMenu === m.user_id));
+      pontok.setAttribute('aria-controls', menuId);
+      pontok.addEventListener('click', () => {
+        nyitottMenu = nyitottMenu === m.user_id ? null : m.user_id;
+        renderTagok();
+        if (nyitottMenu) document.getElementById(menuId)?.querySelector('button')?.focus();
+      });
+      row.appendChild(pontok);
+
+      const menu = document.createElement('div');
+      menu.id = menuId;
+      menu.className = 'tag-menu';
+      menu.hidden = nyitottMenu !== m.user_id;
+      const atad = document.createElement('button');
+      atad.type = 'button';
+      atad.textContent = tr('transfer_admin', 'Admin jog átadása');
+      atad.addEventListener('click', () => adminAtadas(m));
+      const eltavolit = document.createElement('button');
+      eltavolit.type = 'button';
+      eltavolit.className = 'veszely';
+      eltavolit.textContent = tr('remove_from_group', 'Eltávolítás a csoportból');
+      eltavolit.addEventListener('click', () => tagEltavolitasa(m));
+      menu.append(atad, eltavolit);
+      wrap.appendChild(menu);
+    }
+    return wrap;
   }
 
-  // A tag-lista frissítése a jelenlegi kiválasztási mód szerint (állapotváltozáskor és módváltáskor is)
   function renderTagok() {
     const { group, groupRole, user, members } = getState();
     const isAdmin = groupRole === 'admin';
+    if (nyitottMenu && !members.some(m => m.user_id === nyitottMenu)) nyitottMenu = null;
     const list = get('group-members-list');
     if (list && group) {
-      list.replaceChildren(...members.map(m => memberRow(m, user?.id, isAdmin, kivalasztasMod)));
+      list.replaceChildren(...members.map(m => memberRow(m, user?.id, isAdmin)));
     }
     const cim = get('tagok-cim');
     if (cim && group) cim.textContent = tr('members_n', 'Tagok · {n}', { n: members.length });
+  }
+
+  async function tagEltavolitasa(m) {
+    const { group } = getState();
+    if (!group) return;
+    if (!await goatsAblak.megerosites(tr('confirm_remove_members', 'Eltávolítod a csoportból: {names}?', { names: m.display_name }), { gomb: tr('btn_remove', 'Eltávolítás'), veszely: true })) return;
+    setStatus(tr('removing', 'Eltávolítás...'), '#3b82f6');
+    const ok = await removeMember(m.user_id, group.id);
+    nyitottMenu = null;
+    setStatus(ok ? tr('member_removed', '{name} eltávolítva.', { name: m.display_name }) : tr('err_members_remove', '{n} tag eltávolítása nem sikerült.', { n: 1 }), ok ? '#10b981' : '#ef4444');
+    renderTagok();
+  }
+
+  async function adminAtadas(m) {
+    const { group } = getState();
+    if (!group) return;
+    if (!await goatsAblak.megerosites(tr('confirm_transfer_admin', 'Átadod az admin jogot neki: {name}? Utána te sima tag leszel.', { name: m.display_name }), { gomb: tr('btn_transfer', 'Átadás') })) return;
+    setStatus(tr('saving', 'Mentés...'), '#3b82f6');
+    const ok = await transferOwnership(m.user_id, group.id);
+    nyitottMenu = null;
+    setStatus(ok ? tr('admin_transferred', 'Az admin jog átadva.') : tr('err_transfer', 'Az átadás nem sikerült.'), ok ? '#10b981' : '#ef4444');
+    renderTagok();
   }
 
   function render() {
@@ -99,27 +146,29 @@ export function initGroupDetails() {
     updateAvatars();
     if (!group) return;
 
+    // Fejléc: név, "4 tag · te vagy az admin", ceruza (csak adminnak)
+    get('csoport-fej-jel').textContent = get('group-avatar-badge')?.textContent || (group.group_name || '?').charAt(0).toUpperCase();
+    get('csoport-fej-nev').textContent = group.group_name || '';
+    get('csoport-fej-info').textContent = isAdmin
+      ? tr('n_members_you_admin', '{n} tag · te vagy az admin', { n: members.length })
+      : tr('n_members', '{n} tag', { n: members.length });
+    get('csoport-atnevez-btn').hidden = !isAdmin;
+    if (!isAdmin) get('csoport-atnevez').hidden = true;
+
     // A név mezőt csak akkor írjuk felül, ha épp nem gépelünk bele
     const nameInput = get('group-name-display');
     if (nameInput && document.activeElement !== nameInput) {
       nameInput.value = group.group_name || '';
       utolsoMentettCsoportnev = group.group_name || '';
     }
-    if (nameInput) nameInput.readOnly = !isAdmin;
 
+    // a kód alapból rejtve (szem gombbal mutatható)
     const codeInput = get('group-code-display');
-    if (codeInput) { codeInput.value = group.group_code; codeInput.type = 'password'; }
-    kodGombAllapot(false);
+    if (codeInput && codeInput.value !== group.group_code) { codeInput.value = group.group_code; codeInput.type = 'password'; kodGombAllapot(false); }
 
-    // A Műveletek blokk mindenkinek látszik (a Kilépés mindig ott van), a tartalma admin-függő
-    const muveletekBlokk = get('csoport-muveletek-blokk');
-    if (muveletekBlokk) muveletekBlokk.hidden = false;
-    if (!isAdmin && kivalasztasMod) zarjMuveletMod();
-    frissitsAdminGombokLathatosagat(isAdmin);
-
+    get('regenerate-code-btn')?.toggleAttribute('hidden', !isAdmin);
+    get('delete-group-btn')?.toggleAttribute('hidden', !isAdmin);
     renderTagok();
-    // Ha az admin jog átkerült máshoz (vagy elfogyott a kiválasztható tag), lépjünk ki a kiválasztásból
-    if (kivalasztasMod && !members.some(m => m.user_id !== getState().user?.id)) zarjMuveletMod();
   }
 
   onChange(render);
@@ -128,7 +177,10 @@ export function initGroupDetails() {
   // Megnyitáskor friss adat a szerverről
   get('open-group-details-btn')?.addEventListener('click', async () => {
     setStatus('');
-    zarjMuveletMod();
+    nyitottMenu = null;
+    get('csoport-atnevez').hidden = true;
+    const kod = get('group-code-display');
+    if (kod) { kod.type = 'password'; kodGombAllapot(false); }
     render();
     await refresh();
   });
@@ -213,83 +265,12 @@ export function initGroupDetails() {
     mentCsoportnevetKesleltetve();
   });
   get('group-name-display')?.addEventListener('blur', () => mentCsoportnevetKesleltetve.flush());
-
-  // ---------- Műveletek blokk: lenyitás, kiválasztásos eltávolítás/átadás ----------
-
-  // Az admin-only gombok láthatósága. Kiválasztás közben az indító gombok amúgy is el vannak
-  // rejtve, azokat ilyenkor nem írjuk felül (a kiválasztás lezárásakor úgyis újrafut).
-  function frissitsAdminGombokLathatosagat(isAdmin) {
-    if (!kivalasztasMod) {
-      get('indit-eltavolitas-btn')?.toggleAttribute('hidden', !isAdmin);
-      get('indit-atadas-btn')?.toggleAttribute('hidden', !isAdmin);
-    }
-    get('regenerate-code-btn')?.toggleAttribute('hidden', !isAdmin);
-    get('delete-group-btn')?.toggleAttribute('hidden', !isAdmin);
-  }
-
-  function zarjMuveletMod() {
-    kivalasztasMod = null;
-    get('muveletek-sugo')?.setAttribute('hidden', '');
-    get('muveletek-vegrehajt-btn')?.setAttribute('hidden', '');
-    get('muveletek-megse-btn')?.setAttribute('hidden', '');
-    frissitsAdminGombokLathatosagat(getState().groupRole === 'admin');
-    renderTagok();
-  }
-
-  function inditsdKivalasztast(mod, sugoSzoveg) {
-    kivalasztasMod = mod;
-    get('indit-eltavolitas-btn')?.setAttribute('hidden', '');
-    get('indit-atadas-btn')?.setAttribute('hidden', '');
-    const sugo = get('muveletek-sugo');
-    if (sugo) { sugo.textContent = sugoSzoveg; sugo.hidden = false; }
-    get('muveletek-vegrehajt-btn')?.removeAttribute('hidden');
-    get('muveletek-megse-btn')?.removeAttribute('hidden');
-    renderTagok();
-  }
-
-  get('indit-eltavolitas-btn')?.addEventListener('click', () => {
-    inditsdKivalasztast('eltavolitas', tr('select_members_remove', 'Jelöld be, kiket távolítasz el a csoportból, majd nyomd meg a Végrehajtást.'));
-  });
-
-  get('indit-atadas-btn')?.addEventListener('click', () => {
-    inditsdKivalasztast('atadas', tr('select_member_transfer', 'Válaszd ki, kire ruházod át az admin jogot, majd nyomd meg a Végrehajtást.'));
-  });
-
-  get('muveletek-megse-btn')?.addEventListener('click', () => zarjMuveletMod());
-
-  get('muveletek-vegrehajt-btn')?.addEventListener('click', async () => {
-    const { group, members } = getState();
-    if (!group) return;
-
-    if (kivalasztasMod === 'eltavolitas') {
-      const kijeloltek = [...document.querySelectorAll('#group-members-list .tag-eltavolitas-cb:checked')]
-        .map(cb => cb.value);
-      if (kijeloltek.length === 0) return setStatus(tr('err_select_one_member', 'Jelölj be legalább egy tagot.'), '#ef4444');
-      const nevek = kijeloltek
-        .map(id => members.find(m => m.user_id === id)?.display_name || id)
-        .join(', ');
-      if (!await goatsAblak.megerosites(tr('confirm_remove_members', 'Eltávolítod a csoportból: {names}?', { names: nevek }), { gomb: tr('btn_remove', 'Eltávolítás'), veszely: true })) return;
-
-      setStatus(tr('removing', 'Eltávolítás...'), '#3b82f6');
-      // Párhuzamosan, nem egyenként: a tagok eltávolítása egymástól független művelet
-      const eredmenyek = await Promise.all(kijeloltek.map(userId => removeMember(userId, group.id)));
-      const hibaDb = eredmenyek.filter(ok => !ok).length;
-      setStatus(hibaDb === 0 ? tr('members_removed', 'A kiválasztott tagok eltávolítva.') : tr('err_members_remove', '{n} tag eltávolítása nem sikerült.', { n: hibaDb }), hibaDb === 0 ? '#10b981' : '#ef4444');
-      zarjMuveletMod();
-      return;
-    }
-
-    if (kivalasztasMod === 'atadas') {
-      const kijelolt = document.querySelector('#group-members-list .tag-atadas-radio:checked');
-      if (!kijelolt) return setStatus(tr('err_select_member', 'Válassz ki egy tagot.'), '#ef4444');
-      const nev = members.find(m => m.user_id === kijelolt.value)?.display_name || '';
-      if (!await goatsAblak.megerosites(tr('confirm_transfer_admin', 'Átadod az admin jogot neki: {name}? Utána te sima tag leszel.', { name: nev }), { gomb: tr('btn_transfer', 'Átadás') })) return;
-
-      setStatus(tr('saving', 'Mentés...'), '#3b82f6');
-      const ok = await transferOwnership(kijelolt.value, group.id);
-      setStatus(ok ? tr('admin_transferred', 'Az admin jog átadva.') : tr('err_transfer', 'Az átadás nem sikerült.'), ok ? '#10b981' : '#ef4444');
-      zarjMuveletMod();
-    }
+  // ceruza: az átnevező mező ki/be
+  get('csoport-atnevez-btn')?.addEventListener('click', () => {
+    const mezo = get('csoport-atnevez');
+    mezo.hidden = !mezo.hidden;
+    get('csoport-atnevez-btn').setAttribute('aria-expanded', String(!mezo.hidden));
+    if (!mezo.hidden) get('group-name-display')?.focus();
   });
 
   // Új kód (admin)

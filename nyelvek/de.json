@@ -1172,5 +1172,19 @@
     "deleted_x": "{name}: gelöscht.",
     "catalog_empty": "Noch keine freigegebenen Getränke.",
     "n_counters": "{n} Zähler",
-    "hn_confirm_delete_used": "Vorlage „{name}“ löschen? Die {n} daraus erstellten Zähler werden auch gelöscht. Das kann nicht rückgängig gemacht werden."
+    "hn_confirm_delete_used": "Vorlage „{name}“ löschen? Die {n} daraus erstellten Zähler werden auch gelöscht. Das kann nicht rückgängig gemacht werden.",
+    "rename_group": "Gruppe umbenennen",
+    "group_code": "Gruppencode",
+    "leave_or_delete": "Gruppe verlassen",
+    "appearance": "Darstellung",
+    "theme": "Design",
+    "language": "Sprache",
+    "notifications_title": "Benachrichtigungen",
+    "push_title": "Push-Benachrichtigungen",
+    "gcal_name": "Google Kalender",
+    "member_actions": "Aktionen: {name}",
+    "remove_from_group": "Aus der Gruppe entfernen",
+    "member_removed": "{name} entfernt.",
+    "n_members_you_admin": "{n} Mitglieder · du bist Admin",
+    "n_members": "{n} Mitglieder"
 }
