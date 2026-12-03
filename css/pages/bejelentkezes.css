@@ -452,3 +452,104 @@
     text-align: center;
     text-decoration: none;
 }
+
+/* Kezdő lépések (új csoporttagnak, js/pages/app/kezdo-lepesek-kartya.js) */
+.kezdo-lepesek {
+    padding: 14px 16px 6px;
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    background: var(--card-bg);
+}
+
+.kezdo-fejlec {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.kezdo-fejlec h2 {
+    margin: 0;
+    font-size: var(--fs-base);
+}
+
+.kezdo-allas {
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+}
+
+.kezdo-bezar {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    margin-left: auto;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+}
+
+.kezdo-bezar:hover {
+    background: var(--inner-bg);
+}
+
+.kezdo-lista {
+    margin: 6px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.kezdo-lista li + li {
+    border-top: 1px solid var(--border-color);
+}
+
+.kezdo-elem {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 48px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text-primary);
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+/* üres kör, kész lépésnél kitöltött pipa */
+.kezdo-jel {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border: 2px solid var(--border-color);
+    border-radius: 50%;
+    color: transparent;
+}
+
+.kezdo-szoveg {
+    flex: 1;
+    padding: 8px 0;
+    font-size: var(--fs-sm);
+}
+
+.kezdo-nyil {
+    flex-shrink: 0;
+    color: var(--text-secondary);
+}
+
+.kesz .kezdo-jel {
+    border-color: var(--ok-color);
+    background: var(--ok-color);
+    color: var(--on-ok);
+}
+
+.kesz .kezdo-szoveg {
+    color: var(--text-secondary);
+    text-decoration: line-through;
+}

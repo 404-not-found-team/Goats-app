@@ -50,6 +50,16 @@ const BELEPES_MODAL = `
         <div id="auth-step-group" hidden>
           <p id="auth-user-line" class="auth-user-line"></p>
 
+          <!-- Meghívó linkkel érkezett (js/segedek/meghivo.js): egy koppintásos csatlakozás a meghívó csoportjába -->
+          <div id="auth-meghivo" class="auth-meghivo" hidden>
+            <span id="auth-meghivo-betu" class="meghivo-betu" aria-hidden="true"></span>
+            <p class="meghivo-kicsi">${tr('invite_you_were_invited', 'Meghívtak ide:')}</p>
+            <p id="auth-meghivo-nev" class="meghivo-nev"></p>
+            <button id="auth-meghivo-csatlakozas" type="button" class="auth-gomb auth-gomb-fo">${tr('join_btn', 'Csatlakozás')}</button>
+            <button id="auth-meghivo-elvetes" type="button" class="beall-link">${tr('invite_decline', 'Inkább másik csoport vagy új csoport')}</button>
+          </div>
+
+          <div id="auth-csoport-urlap">
           <label class="sm-label" for="auth-group-code-input">${tr('join_group_title', 'Csatlakozás egy csoporthoz')}</label>
           <div class="beall-doboz beall-mezo-sor">
             <input type="text" id="auth-group-code-input" class="beall-input beall-kod" placeholder="${tr('group_code_placeholder', 'Csoportkód')}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="auth-kod-sugo" />
@@ -65,16 +75,17 @@ const BELEPES_MODAL = `
           </div>
           <p id="auth-uj-sugo" class="szoveg-kicsi beall-leiras">${tr('new_group_hint', 'Te leszel a csoport adminja. Utána kapsz egy kódot, amivel a többiek csatlakozhatnak.')}</p>
           <button id="create-group-btn" type="button" class="auth-gomb">${tr('create_btn', 'Csoport létrehozása')}</button>
+          </div>
         </div>
 
         <!-- 3. lépés: kész az új csoport, a kód megosztása -->
         <div id="auth-step-kesz" class="auth-kesz" hidden>
           <span class="auth-kesz-ikon" aria-hidden="true">${IKON.pipa}</span>
           <p class="auth-kesz-cim">${tr('group_ready_title', 'Kész a csoport')}</p>
-          <p class="szoveg-kicsi beall-leiras">${tr('group_ready_text', 'Ezzel a kóddal tudnak csatlakozni a többiek. Később a Csoport adatoknál is megtalálod.')}</p>
+          <p class="szoveg-kicsi beall-leiras">${tr('group_ready_text_invite', 'Küldj meghívót a többieknek: a linkkel egy koppintással csatlakoznak. A kódot később a Csoport adatoknál is megtalálod.')}</p>
           <p id="auth-kesz-kod" class="auth-kesz-kod"></p>
           <div class="auth-gombsor">
-            <button id="auth-kod-masol-btn" type="button" class="auth-gomb">${tr('copy_code', 'Kód másolása')}</button>
+            <button id="auth-kod-masol-btn" type="button" class="auth-gomb">${tr('send_invite', 'Meghívó küldése')}</button>
             <button id="auth-tovabb-btn" type="button" class="auth-gomb auth-gomb-fo">${tr('continue', 'Tovább')}</button>
           </div>
         </div>
@@ -130,6 +141,9 @@ const CSOPORT_ADATOK_MODAL = `
             <button id="toggle-group-code-visibility" type="button" class="beall-ikon-gomb" aria-label="${tr('show_code', 'Kód mutatása')}">${IKON.szem}</button>
             <button id="copy-group-code-btn" type="button" class="beall-ikon-gomb" aria-label="${tr('copy_code', 'Kód másolása')}">${IKON.masol}</button>
           </div>
+          <!-- Meghívó link (js/segedek/meghivo.js): bárki küldheti a csoportból -->
+          <button id="meghivo-kuldes-btn" type="button" class="auth-gomb auth-gomb-fo csoport-meghivo-gomb">${tr('send_invite', 'Meghívó küldése')}</button>
+          <p class="szoveg-kicsi beall-leiras">${tr('send_invite_hint', 'A linkkel egy koppintással csatlakoznak, nem kell begépelni a kódot.')}</p>
 
           <p id="tagok-cim" class="sm-label valaszto-kovetkezo">${tr('members', 'Tagok')}</p>
           <div id="group-members-list" class="beall-doboz beall-tagok"></div>

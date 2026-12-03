@@ -55,6 +55,15 @@
         </div>
 
         <section class="belepes-kartya" aria-labelledby="belepes-cim">
+            <!-- Meghívó link (?meghivo=KÓD) esetén látszik: a csoport neve a meghivo_csoportnev RPC-ből
+                 (js/pages/bejelentkezes/bejelentkezes-oldal.js). Ilyenkor a nyitó cím és a képek elrejtve. -->
+            <div id="meghivo-resz" class="meghivo-resz" hidden>
+                <span id="meghivo-betu" class="meghivo-betu" aria-hidden="true"></span>
+                <p class="meghivo-kicsi" data-i18n="invite_you_were_invited">Meghívtak ide:</p>
+                <p id="meghivo-nev" class="meghivo-nev"></p>
+                <p class="meghivo-kicsi" data-i18n="invite_login_hint">Lépj be Google-fiókkal, utána egy koppintással csatlakozol.</p>
+            </div>
+            <p id="meghivo-ervenytelen" class="meghivo-ervenytelen" role="status" hidden data-i18n="invite_invalid">Ez a meghívó link már nem érvényes. Kérj újat attól, aki küldte, vagy lépj be, és add meg a csoportkódot.</p>
             <h2 id="belepes-cim" data-i18n="landing_login_title">Belépés</h2>
             <button id="google-login-btn" class="gomb-uj-ital gomb-google">
                 <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google logo"

@@ -23,8 +23,8 @@
 
     <script type="module" src="../../js/main.js"></script>
     <script type="module" src="../../js/pages/app/app-orzo.js"></script>
-    <script type="module" src="../../js/pages/app/ujdonsag-kepernyo.js"></script>
     <script type="module" src="../../js/pages/hanynapja/hanynapja-fooldal.js"></script>
+    <script type="module" src="../../js/pages/app/kezdo-lepesek-kartya.js"></script>
 
     <script src="../../js/segedek/csoport-kod.js"></script>
     <script defer src="../../js/pages/app/galeria.js"></script>
@@ -41,6 +41,29 @@
         <h1 data-i18n="app_title">Főoldal</h1>
     </div>
     <div class="hatter">
+        <!-- Kezdő lépések: csak új csoporttagnak (js/pages/app/kezdo-lepesek-kartya.js, js/segedek/kezdo-lepesek.js) -->
+        <section id="kezdo-lepesek" class="kezdo-lepesek" aria-labelledby="kezdo-cim" hidden>
+            <div class="kezdo-fejlec">
+                <h2 id="kezdo-cim" data-i18n="getting_started">Kezdő lépések</h2>
+                <span id="kezdo-allas" class="kezdo-allas"></span>
+                <button type="button" id="kezdo-bezar" class="kezdo-bezar" aria-label="Bezárás" data-i18n-attr="aria-label:close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+            </div>
+            <ol class="kezdo-lista">
+                <li data-lepes="meghivo">
+                    <button type="button" id="kezdo-meghivo" class="kezdo-elem"><span class="kezdo-jel" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L19 7"></path></svg></span><span class="kezdo-szoveg" data-i18n="gs_invite">Hívd meg a többieket</span><svg class="kezdo-nyil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></button>
+                </li>
+                <li data-lepes="tartozas">
+                    <a href="tartozasok.html" class="kezdo-elem"><span class="kezdo-jel" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L19 7"></path></svg></span><span class="kezdo-szoveg" data-i18n="gs_debt">Írjátok fel az első közös költséget</span><svg class="kezdo-nyil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></a>
+                </li>
+                <li data-lepes="ital">
+                    <a href="ranglista.html" class="kezdo-elem"><span class="kezdo-jel" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L19 7"></path></svg></span><span class="kezdo-szoveg" data-i18n="gs_drink">Tegyetek be egy italt a ranglistára</span><svg class="kezdo-nyil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></a>
+                </li>
+                <li data-lepes="program">
+                    <a href="tervek.html" class="kezdo-elem"><span class="kezdo-jel" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L19 7"></path></svg></span><span class="kezdo-szoveg" data-i18n="gs_plan">Vegyetek fel egy tervet vagy programot</span><svg class="kezdo-nyil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></a>
+                </li>
+            </ol>
+        </section>
+
 
         <div class="kepek">
             <!-- Feltöltés, törlés, jelentés: a Képek oldalon (csak ha a csoportnál engedélyezett) -->
@@ -120,4 +143,4 @@
     <script src="../../js/segedek/sw-regisztracio.js" defer></script>
 </body>
 
-</html>
+</html>

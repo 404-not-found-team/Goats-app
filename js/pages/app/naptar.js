@@ -216,6 +216,7 @@ async function mentUjEsemeny() {
     if (window.goatsHiba.hibaVan(error, 'az esemény mentésekor', tr('err_saving', 'Nem sikerült menteni. Próbáld újra.'))) return;
 
     if (data) esemenyekListaja.push(data[0]);
+    window.goatsKezdoLepesKesz?.('program');
 
     cimInput.value = '';
     datumInput.value = '';

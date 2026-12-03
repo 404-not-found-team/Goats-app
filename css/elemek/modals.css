@@ -519,7 +519,6 @@
 /* ===========================================================================
    FELTÉTELEK ÚJRAELFOGADÁSA – ünnepélyes, teljes képernyős elfogadó (blokkoló,
    bezáró gomb nélkül). Telefonon teljes képernyő, gépen középre zárt kártya.
-   Ugyanaz a nyelv, mint az „Új az appban" képernyőé (ujdonsag-kepernyo.css).
    =========================================================================== */
 .tos-ujra {
     position: fixed;
@@ -739,4 +738,26 @@
 
 .auth-allapot:empty {
     display: none;
+}
+
+/* Meghívó a belépés ablakban (meghívó linkkel érkezett) és a Csoport adatok "Meghívó küldése" gombja */
+.auth-meghivo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+    text-align: center;
+}
+
+.auth-meghivo .auth-gomb {
+    margin-top: 14px;
+}
+
+.csoport-meghivo-gomb {
+    margin-top: 12px;
+}
+
+#group-content .csoport-meghivo-gomb + .beall-leiras {
+    margin-top: 6px;
 }

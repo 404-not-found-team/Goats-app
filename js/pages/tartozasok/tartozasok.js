@@ -8,6 +8,7 @@ import {
     beallit as elosztasBeallit, formatFt, kijeloltResztvevok, osszegErtek,
     frissitOsszesen, frissitKozosKoltseg, tartozasSorok, tartozasHiba,
 } from './tartozasok-elosztas.js';
+import { kezdoLepesKesz } from '../../segedek/kezdo-lepesek.js';
 
 // Egy tartozás-sor (egy főre jutó rész) felső határa Ft-ban – az adatbázis is ezt kényszeríti ki
 const MAX_TARTOZAS_FORE = 100000000;
@@ -713,6 +714,7 @@ async function addTartozas() {
         return;
     }
 
+    kezdoLepesKesz('tartozas');
     document.getElementById('miertInput').value = '';
     document.getElementById('mennyiertInput').value = '';
 

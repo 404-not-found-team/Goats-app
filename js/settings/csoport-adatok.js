@@ -6,6 +6,8 @@ import {
 import { debounce } from '../segedek/keslelteto.js';
 import { IKON } from './beallitasok-sablonok.js';
 import { ut } from '../segedek/utvonal.js';
+import { meghivoMegosztasa } from '../segedek/meghivo.js';
+import { kezdoLepesKesz } from '../segedek/kezdo-lepesek.js';
 
 // Csoport nélkül (kilépés, törlés után) a Főoldalra megyünk, ahol a beallitasok-modal.js azonnal
 // megnyitja a csatlakozás / új csoport ablakot (a "már megkínáltuk" jelzőt ezért töröljük)
@@ -146,6 +148,15 @@ export function initGroupDetails() {
     gomb.setAttribute('aria-pressed', String(lathato));
   }
   let masolasIdozito = null;
+  // Meghívó küldése: telefonon megosztás (Messenger, WhatsApp...), máshol a link a vágólapra
+  get('meghivo-kuldes-btn')?.addEventListener('click', async () => {
+    const { group } = getState();
+    if (!group) return;
+    const eredmeny = await meghivoMegosztasa(group.group_code, group.group_name);
+    if (eredmeny === 'masolva') setStatus(tr('invite_link_copied', 'A meghívó link a vágólapra került.'), '#10b981');
+    if (eredmeny === 'hiba') setStatus(tr('err_copy', 'A másolás nem sikerült, jelöld ki kézzel.'), '#ef4444');
+    if (eredmeny === 'masolva' || eredmeny === 'megosztva') kezdoLepesKesz('meghivo');
+  });
   document.addEventListener('click', async (e) => {
     if (e.target.closest?.('#toggle-group-code-visibility')) {
       const input = get('group-code-display');
@@ -283,7 +294,7 @@ export function initGroupDetails() {
 
   // Új kód (admin)
   get('regenerate-code-btn')?.addEventListener('click', async () => {
-    if (!await goatsAblak.megerosites(tr('confirm_new_code', 'Új csoportkódot generálsz. A régi kód azonnal érvénytelen lesz, a meglévő tagok bent maradnak. Az új kódot MEG KELL OSZTANOD a tagokkal, mert a régivel már nem tudnak csatlakozni. A csoport képei nem változnak. Folytatod?'), { gomb: tr('btn_new_code', 'Új kód') })) return;
+    if (!await goatsAblak.megerosites(tr('confirm_new_code', 'Új csoportkódot generálsz. A régi kód és a vele küldött meghívó linkek azonnal érvénytelenek lesznek, a meglévő tagok bent maradnak. Aki ezután csatlakozna, annak az új kódot vagy egy új meghívót kell küldened. A csoport képei nem változnak. Folytatod?'), { gomb: tr('btn_new_code', 'Új kód') })) return;
     const code = await regenerateGroupCode(getState().group.id);
     if (code) setStatus(tr('new_group_code', 'Új csoportkód: {code}', { code }), '#10b981');
   });

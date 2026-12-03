@@ -174,3 +174,33 @@
 .belepes-kartya .sm-status:empty {
     display: none;
 }
+
+/* Meghívó link (?meghivo=KÓD): a nyitó cím, alcím és a képek helyett a meghívó a belépés kártyában */
+.meghivo-mod .nyito h1,
+.meghivo-mod .nyito-szoveg,
+.meghivo-mod .nyito-kepek,
+.meghivo-mod #belepes-cim {
+    display: none;
+}
+
+.meghivo-mod .belepes-kartya {
+    padding-top: 22px;
+    text-align: center;
+}
+
+.meghivo-resz {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+}
+
+.meghivo-ervenytelen {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--figyel-color) 12%, var(--card-bg));
+    color: var(--text-primary);
+    font-size: var(--fs-sm);
+}

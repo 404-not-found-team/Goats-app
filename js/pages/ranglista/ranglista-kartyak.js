@@ -87,17 +87,61 @@ const TIEREK = [
     { kod: 'D', osztaly: 'megjobbansoha' },
 ];
 
+// Szintenként egy "sáv": balra a színes betű, jobbra fölül "5 ital" és a "Mind" gomb, alatta az italok egy
+// oldalra görgethető sorban. A "Mind" kinyitja a sávot (minden ital látszik, több sorban); csak akkor
+// látszik, ha nem fér ki minden egy sorba (frissitsSavokat).
 export function epitTierek() {
     const kontener = document.getElementById('kategoriak-kontener');
     if (!kontener) return;
     kontener.replaceChildren(...TIEREK.map(tier => {
-        const sor = ujElem('div', 'kategoria-kontener');
-        const cimke = ujElem('h3', `cimke ${tier.osztaly} dark`, tier.kod);
+        const sor = ujElem('section', 'kategoria-kontener rl-sav');
+        sor.dataset.tier = tier.kod;
+        sor.setAttribute('aria-label', tr('tier_n', '{tier} szint', { tier: tier.kod }));
+        const cimke = ujElem('h3', `cimke ${tier.osztaly}`, tier.kod);
+        cimke.setAttribute('aria-hidden', 'true');
+
         const kartyaHely = ujElem('div', 'ranglista-dropzone');
         kartyaHely.dataset.tier = tier.kod;
-        sor.append(cimke, kartyaHely);
+        kartyaHely.id = `rl-sav-${tier.kod}`;
+
+        const fej = ujElem('div', 'rl-sav-fej');
+        const db = ujElem('span', 'rl-sav-db');
+        const mind = ujElem('button', 'rl-sav-mind', tr('show_all', 'Mind'));
+        mind.type = 'button';
+        mind.hidden = true;
+        mind.setAttribute('aria-expanded', 'false');
+        mind.setAttribute('aria-controls', kartyaHely.id);
+        mind.addEventListener('click', () => {
+            const nyitva = sor.classList.toggle('kinyitva');
+            mind.setAttribute('aria-expanded', String(nyitva));
+            mind.textContent = nyitva ? tr('show_less', 'Kevesebb') : tr('show_all', 'Mind');
+        });
+        fej.append(db, mind);
+
+        const test = ujElem('div', 'rl-sav-test');
+        test.append(fej, kartyaHely);
+        sor.append(cimke, test);
         return sor;
     }));
+    if (!atmeretezesFigyelve) {
+        atmeretezesFigyelve = true;
+        window.addEventListener('resize', () => frissitsSavokat());
+    }
+}
+let atmeretezesFigyelve = false;
+
+// A sávok fejléce: hány (szűrő szerint látható) ital van benne, és kell-e a "Mind" gomb.
+// A ranglista-szuro.js hívja minden szűrés / áthelyezés után.
+export function frissitsSavokat() {
+    document.querySelectorAll('.rl-sav').forEach(sor => {
+        const hely = sor.querySelector('.ranglista-dropzone');
+        const n = hely.querySelectorAll('.ital-kartya:not([hidden])').length;
+        sor.querySelector('.rl-sav-db').textContent = n ? tr('drinks_count', '{n} ital', { n }) : tr('tier_empty', 'Még üres');
+        sor.classList.toggle('ures', n === 0);
+        const mind = sor.querySelector('.rl-sav-mind');
+        const nyitva = sor.classList.contains('kinyitva');
+        mind.hidden = !nyitva && hely.scrollWidth <= hely.clientWidth + 2;
+    });
 }
 
 // Egy alkategória-csoport a forrásdobozban: csík a nevével, alatta a kártyák helye
@@ -117,17 +161,27 @@ export function epitForrasDobozok() {
     kontener.replaceChildren(...K().fo.map(fo => {
         const doboz = ujElem('div', 'forras-doboz csukva');
         doboz.dataset.kategoria = fo.kod;
+        // fejléc: név · "43 hátra" · nyíl, alatta egy sáv, ami mutatja, mennyit tettetek már be (frissitsSzamlalokat)
         const fejlec = ujElem('div', 'forras-fejlec');
         fejlec.setAttribute('aria-expanded', 'false');
         billentyuvelKattinthato(fejlec, () => {
             const csukva = doboz.classList.toggle('csukva');
             fejlec.setAttribute('aria-expanded', String(!csukva));
         });
-        const cim = ujElem('h3');
-        cim.append(document.createTextNode(`${K().nevForditva(fo)} `));
-        cim.appendChild(ujElem('span', 'nyil-ikon', '▼'));
-        const szamlalo = ujElem('span', 'ital-szamlalo', '0 / 0');
-        fejlec.append(cim, szamlalo);
+        const cim = ujElem('h3', '', K().nevForditva(fo));
+        const szamlalo = ujElem('span', 'ital-szamlalo', '');
+        const nyil = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        nyil.setAttribute('class', 'forras-nyil');
+        nyil.setAttribute('viewBox', '0 0 24 24');
+        nyil.setAttribute('aria-hidden', 'true');
+        const ut = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        ut.setAttribute('d', 'M9 6l6 6-6 6');
+        nyil.appendChild(ut);
+        const haladas = ujElem('progress', 'forras-haladas');
+        haladas.max = 1;
+        haladas.value = 0;
+        haladas.setAttribute('aria-hidden', 'true');
+        fejlec.append(cim, szamlalo, nyil, haladas);
 
         const lista = ujElem('div', 'ital-lista');
         lista.dataset.kategoria = fo.kod;

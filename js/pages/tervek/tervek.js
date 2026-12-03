@@ -1,5 +1,6 @@
 import { betolt } from "../../segedek/adat-gyorsitotar.js";
 import { tervekLekerese, tervHozzaadasa, tervTorlese, tervAllapotMentese } from './tervek-adat.js';
+import { kezdoLepesKesz } from '../../segedek/kezdo-lepesek.js';
 import { listaKirajzolasa } from './tervek-megjelenites.js';
 
 window.addEventListener('load', async function () {
@@ -28,6 +29,7 @@ async function add() {
 
     if (szoveg === '') return;
     if (!await tervHozzaadasa(aktualisGroupCode(), szoveg)) return;
+    kezdoLepesKesz('program');
 
     zardUjTervModal();
     loadTervek();
@@ -75,4 +77,4 @@ function ujTervAblakBekotese() {
 // a HTML data-katt attribútumai (js/segedek/html-esemenyek.js) a window-on keresik a függvényeket
 Object.assign(window, {
     nyisdUjTervModal, zardUjTervModal, add
-});
+});

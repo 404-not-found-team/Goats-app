@@ -16,14 +16,6 @@ const $ = (id) => document.getElementById(id);
 const KAPCSOLOK = [
     ...OLDALAK.filter(o => o.kapcsolo).map(o => ({ kulcs: o.kapcsolo, nev: o.nev, leiras: null, csoport: 'adminOldalak' })),
     ...FUNKCIOK.map(f => ({ kulcs: f.kulcs, nev: f.nev, leiras: f.leiras, csoport: 'adminFunkciok' })),
-    // Beállítás (alapból ki): mindenkinek egységes, a superadminoknak is (a ranglista közvetlenül az értéket olvassa)
-    {
-        kulcs: 'ranglista_uj_kinezet',
-        nev: tr('sw_tierlist_new_look', 'Új ranglista-kinézet'),
-        leiras: tr('sw_tierlist_new_look_desc', 'Bekapcsolva a tier betűje a sor bal szélén van, és soronként több, kisebb ital fér el. Mindenkinek egyszerre vált, a superadminoknak is.'),
-        csoport: 'adminBeallitasok',
-        figyelmeztet: false,
-    },
 ];
 
 let ertekek = {}; // kulcs -> boolean (a szerver szerinti állapot)
@@ -93,7 +85,6 @@ function sor(k) {
 function kirajzolas() {
     $('adminOldalak').replaceChildren(...KAPCSOLOK.filter(k => k.csoport === 'adminOldalak').map(sor));
     $('adminFunkciok').replaceChildren(...KAPCSOLOK.filter(k => k.csoport === 'adminFunkciok').map(sor));
-    $('adminBeallitasok').replaceChildren(...KAPCSOLOK.filter(k => k.csoport === 'adminBeallitasok').map(sor));
     figyelmeztetesFrissites();
 }
 
