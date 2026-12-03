@@ -60,10 +60,8 @@
     flex-direction: column;
     gap: 10px;
     min-width: 200px;
-    padding: 16px 18px;
-    border-radius: 16px;
-    border: 1px solid var(--border-color);
-    background: var(--inner-bg);
+    padding: 0 0 0 18px;
+    border-left: 1px solid var(--border-color);
 }
 
 .to-cel div {
@@ -127,6 +125,34 @@
     margin-top: 18px;
 }
 
+/* Doboz a dobozban nélkül: a kártyán belül nincs keretes doboz, a részeket vonal választja el.
+   A lépések és a sávok közös kinézete (css/elemek/telepites.css) itt, a .to-n belül laposabb. */
+.to .tl-lepesek {
+    gap: 0;
+}
+
+.to .tl-lepes {
+    padding: 14px 0;
+    border: 0;
+    border-top: 1px solid var(--border-color);
+    border-radius: 0;
+    background: none;
+}
+
+.to .tl-sav {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+}
+
+/* a "ne töröld" figyelmeztetés kiemelve marad, de csak bal oldali sávval */
+.to .tl-sav.to-figyelem {
+    padding: 10px 14px;
+    border-left: 3px solid var(--hiba-color);
+    background: color-mix(in srgb, var(--hiba-color) 8%, transparent);
+}
+
 .to-ketto {
     display: grid;
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
@@ -148,7 +174,7 @@
 .to-feladatok {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    gap: 0 16px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -161,10 +187,8 @@
     display: flex;
     gap: 10px;
     align-items: flex-start;
-    padding: 10px;
-    border-radius: 12px;
-    border: 1px solid var(--border-color);
-    background: var(--inner-bg);
+    padding: 10px 0;
+    border-top: 1px solid var(--border-color);
     font-size: var(--fs-sm);
     line-height: 1.4;
 }
@@ -182,10 +206,8 @@
 .to-csatorna {
     display: flex;
     gap: 12px;
-    padding: 14px;
-    border-radius: 14px;
-    border: 1px solid var(--border-color);
-    background: var(--inner-bg);
+    padding: 12px 0;
+    border-top: 1px solid var(--border-color);
 }
 
 .to-csatorna p {
@@ -308,6 +330,9 @@
         flex-direction: row;
         justify-content: space-around;
         width: 100%;
+        padding: 12px 0 0;
+        border-top: 1px solid var(--border-color);
+        border-left: 0;
         box-sizing: border-box;
     }
 
