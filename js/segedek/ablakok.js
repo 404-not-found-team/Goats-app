@@ -72,7 +72,7 @@ function ablak({ ikon, veszely, cim, szoveg, tartalom, gombok, alapFokusz, kerde
         const elozoFokusz = document.activeElement;
         const hatter = elem('div', 'sm-overlay app-ablak-hatter');
         // kerdes: igen/nem kérdés → kis középső ablak, a gombok soronként (lásd ablakok.css, .app-ablak-kerdes)
-        const kartya = elem('div', `sm-card app-ablak${kerdes ? ' app-ablak-kerdes' : ''}`);
+        const kartya = elem('div', `app-ablak${kerdes ? ' app-ablak-kerdes' : ''}`);
         kartya.setAttribute('role', 'alertdialog');
         kartya.setAttribute('aria-modal', 'true');
         const cimId = `app-ablak-cim-${Date.now()}`;

@@ -1094,5 +1094,8 @@
     "group_ready_title": "Your group is ready",
     "group_ready_text": "Others can join with this code. You can also find it later under Group details.",
     "continue": "Continue",
-    "copy_failed": "Couldn't copy. Write the code down."
+    "copy_failed": "Couldn't copy. Write the code down.",
+    "group_debts_others": "Other debts in the group",
+    "n_open": "{n} open",
+    "all_settled": "all settled"
 }

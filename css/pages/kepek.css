@@ -64,12 +64,12 @@
 
 .kepek-allapot.allapot-hiba {
     background: rgba(127, 29, 29, 0.9);
-    color: #ffffff;
+    color: var(--fenykep-szoveg);
 }
 
 .kepek-allapot.allapot-ok {
     background: rgba(20, 83, 45, 0.9);
-    color: #ffffff;
+    color: var(--fenykep-szoveg);
 }
 
 .kepek-elonezet {
@@ -203,7 +203,7 @@
 }
 
 .kepek-menupont.veszelyes {
-    color: #ef4444;
+    color: var(--hiba-color);
 }
 
 /* Jelentés- és kivágó ablak: natív <dialog>, a közös ablak (.ablak, css/elemek/ablak.css) kinézetével.

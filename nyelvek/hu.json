@@ -1079,5 +1079,8 @@
     "group_ready_title": "Kész a csoport",
     "group_ready_text": "Ezzel a kóddal tudnak csatlakozni a többiek. Később a Csoport adatoknál is megtalálod.",
     "continue": "Tovább",
-    "copy_failed": "Nem sikerült másolni, írd le a kódot."
+    "copy_failed": "Nem sikerült másolni, írd le a kódot.",
+    "group_debts_others": "A csoport többi tartozása",
+    "n_open": "{n} nyitott",
+    "all_settled": "mind rendezve"
 }

@@ -1,0 +1,21 @@
+#!/bin/sh
+# CACHE_NEV automatikus emelése (sw.js): ha a commitban az app fájljai változtak, de a CACHE_NEV nem,
+# eggyel megemeli (goats-v163 → goats-v164) és a sw.js-t is hozzáadja a commithoz.
+# Bekapcsolás egyszer, a repó mappájában:   git config core.hooksPath .githooks
+# (Windows-on is megy: a Git for Windows sh-ja futtatja.)
+
+valtozott=$(git diff --cached --name-only --diff-filter=ACMRD | grep -vE '(\.md$|^\.github/|^\.githooks/|^eszkozok/|^dokumentacio/|^supabase/|^package(-lock)?\.json$|^eslint\.config\.js$|^\.stylelintrc\.json$|^\.gitignore$|^\.gitattributes$)')
+[ -z "$valtozott" ] && exit 0
+
+# ha a CACHE_NEV-et már kézzel emelted, nincs dolgunk
+git diff --cached -U0 -- sw.js | grep -q '^+const CACHE_NEV' && exit 0
+
+szam=$(sed -n "s/^const CACHE_NEV = 'goats-v\([0-9]*\)';.*/\1/p" sw.js)
+if [ -z "$szam" ]; then
+    echo "pre-commit: nem találom a CACHE_NEV sort a sw.js-ben, kézzel emeld meg." >&2
+    exit 1
+fi
+uj=$((szam + 1))
+sed -i "s/^const CACHE_NEV = 'goats-v$szam';/const CACHE_NEV = 'goats-v$uj';/" sw.js
+git add sw.js
+echo "pre-commit: CACHE_NEV goats-v$szam -> goats-v$uj"

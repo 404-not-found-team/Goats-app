@@ -48,7 +48,9 @@ Néhány külön fájl:
 | `ranglista/ranglista-urlap.js` | Új ital / szerkesztés ablak: kategória, kinézet, hozzávalók, mentés |
 | `ranglista/ranglista-adat.js` | Adatréteg: minden Supabase-hívás |
 | `ranglista/ital-kep.js` | Italkép egy helyen: színezett forma (rétegek), márkakép, kategória-ikon. Itt van a `FORMAK`, `MINTAK` lista és a `KEP_VERZIO` (lásd `img/README.md`) |
-| `tartozasok/tartozasok-egyenlites.js` | Lenyíló részletek, kölcsönös egyenlítés, visszavonás |
+| `tartozasok/tartozasok-egyenlites.js` | Egy pár tételei, kölcsönös egyenlítés |
+| `tartozasok/tartozasok-elosztas.js` | Közös költség elosztása az Új tartozás ablakban (egyenlő / egyedi összegek, előnézet) |
+| `jatekszabalyok/jatekszabalyok-szoveg.js` | A lépések szövegének felbontása, visszaépítése, HTML-be írása; keresés |
 | `hanynapja/hanynapja-fooldal.js` | A főoldali Hány napja sáv |
 | `kepek/kepek-kivago.js` | Négyzetes kivágás feltöltés előtt |
 | `tesztelok/tesztelok-ujdonsagok.js` | **Az újdonságok listája** (a tesztelő és az Újdonságok oldal is ezt mutatja) |
@@ -73,6 +75,7 @@ Néhány külön fájl:
 | `modal-fokusz.js` | Megnyíló ablak kapja a fókuszt |
 | `keslelteto.js` | Debounce |
 | `sw-regisztracio.js` | Service worker regisztrálása |
+| `esc.js` | `esc()`: HTML-escape felhasználói szöveghez, ha sablon-stringbe (innerHTML) kerül. Ahol lehet, inkább `textContent`. |
 | `gyors-atiranyitas.js` | Kezdőlap: bejelentkezve azonnal az appba |
 | `regi-cim.js` | 404-oldal: régi címek továbbküldése |
 | `teljesitmeny.js` | Betöltési mérés `?perf=1`-gyel |

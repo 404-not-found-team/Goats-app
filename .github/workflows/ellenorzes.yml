@@ -1,0 +1,32 @@
+# Minden push és pull request után lefut: ESLint, Stylelint és a saját ellenőrzések (eszkozok/ellenorzes.mjs).
+# Ha valami hibás, a commit mellett piros X jelenik meg a GitHubon, és e-mailt is kapsz róla.
+name: Ellenőrzés
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  ellenorzes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: ESLint (JS)
+        run: npm run lint:js
+      - name: Stylelint (CSS)
+        run: npm run lint:css
+      - name: Saját ellenőrzések (nyelvi kulcsok, inline stílus, sw.js, CACHE_NEV)
+        run: node eszkozok/ellenorzes.mjs
+        env:
+          ALAP_COMMIT: ${{ github.event_name == 'push' && github.event.before || github.event.pull_request.base.sha }}

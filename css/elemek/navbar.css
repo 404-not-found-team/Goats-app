@@ -13,7 +13,7 @@
     ::view-transition-group(*),
     ::view-transition-old(*),
     ::view-transition-new(*) {
-        animation: none !important;
+        animation: none;
     }
 }
 
@@ -254,6 +254,63 @@ ul#navBar .teljes-szoveg {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+/* Menüikonok: a nav-bar.js a .nav-ikon-<név> osztályt adja, az aktív menüpontnál (li.active) a kitöltött változat */
+.nav-ikon-home {
+    --ikon: url("../../img/nav/home.webp");
+}
+
+.active .nav-ikon-home {
+    --ikon: url("../../img/nav/home_filled.webp");
+}
+
+.nav-ikon-debts {
+    --ikon: url("../../img/nav/debts.webp");
+}
+
+.active .nav-ikon-debts {
+    --ikon: url("../../img/nav/debts_filled.webp");
+}
+
+.nav-ikon-drinks {
+    --ikon: url("../../img/nav/drinks.webp");
+}
+
+.active .nav-ikon-drinks {
+    --ikon: url("../../img/nav/drinks_filled.webp");
+}
+
+.nav-ikon-plans {
+    --ikon: url("../../img/nav/plans.webp");
+}
+
+.active .nav-ikon-plans {
+    --ikon: url("../../img/nav/plans_filled.webp");
+}
+
+.nav-ikon-games {
+    --ikon: url("../../img/nav/games.webp");
+}
+
+.active .nav-ikon-games {
+    --ikon: url("../../img/nav/games_filled.webp");
+}
+
+.nav-ikon-testers {
+    --ikon: url("../../img/nav/testers.webp");
+}
+
+.active .nav-ikon-testers {
+    --ikon: url("../../img/nav/testers_filled.webp");
+}
+
+.nav-ikon-admin {
+    --ikon: url("../../img/nav/admin.webp");
+}
+
+.active .nav-ikon-admin {
+    --ikon: url("../../img/nav/admin_filled.webp");
 }
 
 ul#navBar .nav-ikon {

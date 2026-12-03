@@ -1,0 +1,16 @@
+{
+  "name": "goats-app",
+  "private": true,
+  "description": "Fejlesztői ellenőrzések (ESLint, Stylelint, saját szabályok). Az app nem használja: build nincs, ezek csak a kódot nézik át.",
+  "type": "module",
+  "scripts": {
+    "ellenorzes": "npm run lint:js && npm run lint:css && node eszkozok/ellenorzes.mjs",
+    "lint:js": "eslint js sw.js",
+    "lint:css": "stylelint \"css/**/*.css\""
+  },
+  "devDependencies": {
+    "eslint": "^9.39.0",
+    "globals": "^16.5.0",
+    "stylelint": "^16.26.0"
+  }
+}

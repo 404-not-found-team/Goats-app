@@ -1,0 +1,53 @@
+{
+  "rules": {
+    "declaration-no-important": [
+      true,
+      {
+        "message": "Nincs !important: egyszerűsítsd a szelektort (az egyetlen kivétel a [hidden] a visszaallitas.css-ben)."
+      }
+    ],
+    "color-no-hex": [
+      true,
+      {
+        "message": "Ne égess be színt: használd a css/base/valtozok.css változóit (pl. var(--accent-color)). Szándékos kivételnél: stylelint-disable-next-line + indoklás."
+      }
+    ],
+    "color-no-invalid-hex": true,
+    "block-no-empty": true,
+    "declaration-block-no-duplicate-properties": [
+      true,
+      {
+        "ignore": [
+          "consecutive-duplicates-with-different-values"
+        ]
+      }
+    ],
+    "no-duplicate-at-import-rules": true,
+    "selector-pseudo-element-no-unknown": true,
+    "property-no-unknown": [
+      true,
+      {
+        "ignoreProperties": [
+          "anchor-name",
+          "position-anchor"
+        ]
+      }
+    ],
+    "unit-no-unknown": true,
+    "function-calc-no-unspaced-operator": true,
+    "no-invalid-double-slash-comments": true
+  },
+  "overrides": [
+    {
+      "files": [
+        "css/base/valtozok.css"
+      ],
+      "rules": {
+        "color-no-hex": null
+      }
+    }
+  ],
+  "ignoreFiles": [
+    "css/kulso/**"
+  ]
+}

@@ -14,6 +14,8 @@
     <link rel="manifest" href="../../manifest.json">
     <link rel="stylesheet" href="../../css/main.css">
     <link rel="stylesheet" href="../../css/pages/jatekszabalyok.css">
+    <link rel="stylesheet" href="../../css/pages/jatekszabalyok-szerkeszto.css">
+    <link rel="stylesheet" href="../../css/pages/jatekszabalyok-jatekmod.css">
 
     <link rel="preconnect" href="https://bvositlxbeqztnhdembx.supabase.co" crossorigin>
     <link rel="modulepreload" href="../../js/main.js">
@@ -182,7 +184,7 @@
             <span id="jm-jatek" class="jm-jatek"></span>
             <span id="jm-szamlalo" class="jm-szamlalo"></span>
         </div>
-        <div class="jm-halad"><i id="jm-halad"></i></div>
+        <progress id="jm-halad" class="jm-halad" max="1" value="0"></progress>
         <div class="jm-kozep">
             <button type="button" id="jm-elozo-nyil" class="jm-nyil jsz-csak-gep" aria-label="Előző szabály" data-i18n-attr="aria-label:previous_rule">‹</button>
             <div id="jm-lap" class="jm-lap" aria-live="polite"></div>

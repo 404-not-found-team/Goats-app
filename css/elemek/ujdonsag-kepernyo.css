@@ -49,7 +49,7 @@ body.ujd-kepernyo-nyitva {
     height: 76px;
     border-radius: 22px;
     background: var(--accent-color);
-    color: #000;
+    color: var(--on-accent);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -136,7 +136,7 @@ body.ujd-kepernyo-nyitva {
     border: 0;
     border-radius: 14px;
     background: var(--accent-color);
-    color: #000;
+    color: var(--on-accent);
     font: inherit;
     font-size: 16px;
     font-weight: 700;

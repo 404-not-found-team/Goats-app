@@ -1,6 +1,6 @@
 // Cache verzió: minden éles kiadás után EMELD (pl. 'goats-v8'), hogy a felhasználók
 // eszközén a régi, lecserélt fájlok biztosan frissüljenek.
-const CACHE_NEV = 'goats-v163';
+const CACHE_NEV = 'goats-v164';
 
 // Az italok rétegképei (a ?v= verzióval együtt) külön, tartós tárba kerülnek: onnan azonnal jönnek,
 // nem kérjük le őket újra minden megnyitáskor, és a CACHE_NEV emelésekor sem törlődnek (az activate a
@@ -96,6 +96,7 @@ const KOZOS_JS = [
     'js/segedek/teljesitmeny.js',
     'js/segedek/tema.js',
     'js/segedek/ures-allapot.js',
+    'js/segedek/esc.js',
     'js/segedek/utvonal.js',
 ];
 
@@ -134,6 +135,7 @@ const FOOLDAL = [
 const RANGLISTA = [
     'html/pages/ranglista.html',
     'css/pages/ranglista.css',
+    'css/pages/ranglista-ablakok.css',
     'js/pages/ranglista/ranglista.js',
     'js/pages/ranglista/ranglista-adat.js',
     'js/pages/ranglista/ital-kep.js',
@@ -149,6 +151,7 @@ const TARTOZASOK = [
     'html/pages/tartozasok.html',
     'css/pages/tartozasok.css',
     'js/pages/tartozasok/tartozasok.js',
+    'js/pages/tartozasok/tartozasok-elosztas.js',
     'js/pages/tartozasok/tartozasok-adat.js',
     'js/pages/tartozasok/tartozasok-egyenlites.js',
 ];
@@ -191,7 +194,10 @@ const GOATSGAME = [
 const JATEKSZABALYOK = [
     'html/pages/jatekszabalyok.html',
     'css/pages/jatekszabalyok.css',
+    'css/pages/jatekszabalyok-szerkeszto.css',
+    'css/pages/jatekszabalyok-jatekmod.css',
     'js/pages/jatekszabalyok/jatekszabalyok.js',
+    'js/pages/jatekszabalyok/jatekszabalyok-szoveg.js',
     'js/pages/jatekszabalyok/jatekszabalyok-adat.js',
 ];
 

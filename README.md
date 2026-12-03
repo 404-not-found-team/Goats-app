@@ -52,9 +52,19 @@ python -m http.server 8099   # vagy: npx serve .
 
 Utána: http://localhost:8099/index.html
 
+### Ellenőrzések
+Minden push után a GitHub lefuttatja ([`.github/workflows/ellenorzes.yml`](.github/workflows/ellenorzes.yml)):
+ESLint a JS-re, Stylelint a CSS-re (nincs `!important`, nincs beégetett szín a `valtozok.css`-en kívül), és az
+[`eszkozok/ellenorzes.mjs`](eszkozok/ellenorzes.mjs) (a három nyelvi fájl kulcsai egyeznek, nincs inline stílus
+vagy `onclick`, a `sw.js` listáiban minden fájl létezik, és a `CACHE_NEV` megemelkedett). Hibánál piros X a commit mellett.
+
+Helyben (egyszer `npm install`, utána): `npm run ellenorzes`
+
 ### Kiadás
-- Minden kiadásnál emeld a `sw.js` tetején a `CACHE_NEV` értékét (pl. `goats-v156` → `goats-v157`), különben a telepített appok a régi fájlokat kapják.
-- A `nyelvek/hu.json`, `en.json` és `de.json` kulcsai legyenek szinkronban.
+- A `sw.js` tetején a `CACHE_NEV`-et minden kiadásnál emelni kell, különben a telepített appok a régi fájlokat kapják.
+  Ezt a `.githooks/pre-commit` magától megcsinálja, ha egyszer bekapcsolod a repó mappájában:
+  `git config core.hooksPath .githooks`
+- A `nyelvek/hu.json`, `en.json` és `de.json` kulcsai legyenek szinkronban (az ellenőrzés szól, ha nem).
 - Új vagy átrajzolt italkép: `python eszkozok/kepek_kicsinyitese.py`, és a `KEP_VERZIO` emelése a `js/pages/ranglista/ital-kep.js`-ben (lásd [`img/README.md`](img/README.md)).
 - Újdonság a tesztelőknek: `js/pages/tesztelok/tesztelok-ujdonsagok.js` (a lista elejére).
 

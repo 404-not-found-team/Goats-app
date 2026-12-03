@@ -6,19 +6,13 @@ import { fokuszAllit } from '../segedek/modal-fokusz.js';
 import { leiratkozas } from './ertesitesek.js';
 import { ut } from '../segedek/utvonal.js';
 
-// A profil menü a profilgomb alatt nyílik le (gépen az oldalsáv profilkártyája, telefonon a jobb felső
-// kör): a helyét a gomb képernyőn lévő helyéből számoljuk (CSS változók, lásd modals.css .profil-lenyilo).
+// A profil menü a fejléc profilgombja alatt nyílik le. A helyét a CSS adja (modals.css .profil-lenyilo:
+// anchor positioning a gombhoz, ahol nincs, ott a fejléc helyéből számolt fix pozíció).
 // A Beállítások / Profil adatok / Csoport adatok ‹ gombja is ezzel nyitja vissza (beallitasok-modal.js).
 export function profilMenuNyitas() {
   const modal = document.getElementById('profile-modal');
   const gomb = document.getElementById('open-profile-modal-btn');
   if (!modal) return;
-  if (gomb) {
-    const r = gomb.getBoundingClientRect();
-    modal.style.setProperty('--profil-felul', `${Math.round(r.bottom + 8)}px`);
-    modal.style.setProperty('--profil-jobbra', `${Math.max(8, Math.round(window.innerWidth - r.right))}px`);
-    modal.style.setProperty('--profil-szeles', `${Math.round(Math.max(r.width, 260))}px`);
-  }
   // az oldalsávos (asztali) profilkártya már mutatja a nevet: ott a menü fejléce rejtve
   modal.dataset.oldalsav = gomb?.closest('.sav-profil') && gomb.offsetWidth > 100 ? 'igen' : '';
   modal.hidden = false;

@@ -10,6 +10,8 @@ import { betolt } from '../../segedek/adat-gyorsitotar.js';
 // az adatréteg (jatekszabalyok-adat.js): minden Supabase-hívás ott van; "adat." előtaggal hívjuk,
 // mert több függvény neve egyezik az itteni (felületi) függvényekével, pl. jatekMentese, jatekTorlese
 import * as adat from './jatekszabalyok-adat.js';
+import { esc } from '../../segedek/esc.js';
+import { egyszerusit, lepesSzovegFelbont, lepesSzovegEpit, lepesSzovegHTML } from './jatekszabalyok-szoveg.js';
 
 let jatekok = [];
 let szuro = 'mind';
@@ -26,17 +28,8 @@ let betoltve = false;
 
 const $ = (id) => document.getElementById(id);
 
-function esc(s) {
-    return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-}
-
 function sajatJatekE(jatek) {
     return !!jatek && jatek.group_id === getState().group?.id;
-}
-
-// kereséshez: kisbetű, ékezet nélkül
-function egyszerusit(s) {
-    return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 }
 
 function lepesSzam(jatek) {
@@ -277,53 +270,6 @@ function menuBezarasa(fokuszVissza = false) {
     if (fokuszVissza) $('jsz-menu-gomb').focus();
 }
 
-// Egy lépés szövegét (a tárolt sortördelt formátumot) értelmezi: a "-"-tal kezdődő sorok
-// elágazások, a többi a felvezető szöveg. Egy elágazás: "-feltétel → következmény". A régebbi
-// mentésekben nincs nyíl, ott az első "?" választja el őket ("-Ha nem iszik? Dupla adag").
-// Ugyanezt a formátumot építi vissza a szerkesztő (lásd lepesSzovegEpit).
-function lepesSzovegFelbont(szoveg) {
-    const sorok = String(szoveg || '').split('\n').map(s => s.trim()).filter(Boolean);
-    const bekezdes = [];
-    const kimenetek = [];
-    sorok.forEach(sor => {
-        if (!sor.startsWith('-')) { bekezdes.push(sor); return; }
-        const tartalom = sor.slice(1).trim();
-        const nyil = tartalom.indexOf('→');
-        if (nyil !== -1) {
-            kimenetek.push({ feltetel: tartalom.slice(0, nyil).trim(), kovetkezmeny: tartalom.slice(nyil + 1).trim() });
-            return;
-        }
-        const i = tartalom.indexOf('?');
-        kimenetek.push(i === -1
-            ? { feltetel: '', kovetkezmeny: tartalom }
-            : { feltetel: tartalom.slice(0, i + 1), kovetkezmeny: tartalom.slice(i + 1).trim() });
-    });
-    return { bekezdes: bekezdes.join('\n'), kimenetek };
-}
-
-// A szerkesztő mezőiből (felvezető szöveg + feltétel/következmény párok) visszaépíti a tárolt
-// sortördelt szöveget - ugyanazt a formátumot, amit a lepesSzovegFelbont vár.
-function lepesSzovegEpit(bekezdes, kimenetek) {
-    const sorok = String(bekezdes || '').split('\n').map(s => s.trim()).filter(Boolean);
-    kimenetek.forEach(({ feltetel, kovetkezmeny }) => {
-        const f = (feltetel || '').trim();
-        const k = (kovetkezmeny || '').trim();
-        // feltétellel nyíl választja el (így a kérdőjel nélküli feltétel sem csúszik át a következménybe)
-        if (f) sorok.push(`-${f} → ${k}`.trimEnd());
-        else if (k) sorok.push(`-${k}`);
-    });
-    return sorok.join('\n');
-}
-
-function lepesSzovegHTML(szoveg) {
-    const { bekezdes, kimenetek } = lepesSzovegFelbont(szoveg);
-    let html = '';
-    if (bekezdes) html += `<p>${esc(bekezdes).replace(/\n/g, '<br>')}</p>`;
-    html += kimenetek.map(({ feltetel, kovetkezmeny }) =>
-        `<p class="jsz-elagazas">${feltetel ? `<b>${esc(feltetel)}</b> ` : ''}${esc(kovetkezmeny)}</p>`).join('');
-    return html || `<p>${esc(szoveg)}</p>`;
-}
-
 // ---------- Játék mód ----------
 
 function aktivLepesek() {
@@ -355,7 +301,9 @@ function kirajzolasJatekMod() {
     jmIndex = Math.max(0, Math.min(jmIndex, lepesek.length - 1));
     const lepes = lepesek[jmIndex];
     $('jm-szamlalo').textContent = `${jmIndex + 1} / ${lepesek.length}`;
-    $('jm-halad').style.width = `${((jmIndex + 1) / lepesek.length) * 100}%`;
+    const halad = $('jm-halad'); // <progress>: a kitöltést a böngésző rajzolja, nem kell stílust írni JS-ből
+    halad.max = lepesek.length;
+    halad.value = jmIndex + 1;
     $('jm-lap').innerHTML = `
         <div class="jm-sorszam">${tr('rule_n', '{n}. szabály', { n: jmIndex + 1 })}</div>
         ${lepes.cim ? `<h2 class="jm-cim">${esc(lepes.cim)}</h2>` : ''}

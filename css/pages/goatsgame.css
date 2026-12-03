@@ -250,8 +250,8 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    min-height: var(--modal-bezar-meret);
-    padding-right: calc(var(--modal-bezar-meret) + 8px);
+    min-height: 32px;
+    padding-right: 40px; /* a jobb felső X gomb helye */
     margin-bottom: 18px;
     border-bottom: 1px solid var(--border-color);
     padding-bottom: 12px;
@@ -442,7 +442,7 @@
 /* Játékos- és játékszín: a --szin változót a szinOsztaly() osztálya adja (nincs inline stílus) */
 .szines-hatter {
     /* halvány árnyalat: a játékos színe felismerhető, a szöveg jól olvasható marad */
-    background-color: color-mix(in srgb, var(--szin, #4caf50) 24%, transparent);
+    background-color: color-mix(in srgb, var(--szin, var(--ok-color)) 24%, transparent);
 }
 
 .ures-uzenet {

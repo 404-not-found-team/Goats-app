@@ -9,7 +9,7 @@ import {
 } from './goatsgame-adat.js';
 import {
     ALAP_SZIN, jatekosSzine, jatekosSzinFrissitese, tablaKirajzolasa, jatekListaKirajzolasa,
-    ujJatekModalNyitasa, ujJatekModalZarasa,
+    ujJatekModalZarasa,
 } from './goatsgame-megjelenites.js';
 
 const SZIN_MINTA = /^#[0-9a-f]{6}$/i;
@@ -229,12 +229,6 @@ function ujJatekAblakBekotese() {
     document.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape' || ablak.hidden || e.defaultPrevented) return;
         e.preventDefault();
-        const nyitottGomb = ablak.querySelector('.ablak-lenyilo-gomb[aria-expanded="true"]');
-        if (nyitottGomb) {
-            lenyilokZarasa();
-            nyitottGomb.focus();
-            return;
-        }
         zardUjJatekModal();
     });
 }

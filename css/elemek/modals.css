@@ -1,27 +1,12 @@
-/* Globális modal háttér overlay */
-.sm-overlay {
-    display: flex;
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.75);
-    justify-content: center;
-    align-items: center;
-    z-index: 10000;
-    backdrop-filter: blur(4px);
-}
+/* Beállítás-ablakok: profil menü, belépés/csoport, Csoport adatok, Beállítások, ÁSZF újraelfogadás.
+   A közös keret máshol van: css/elemek/ablak.css (teljes képernyős / középső ablak), és
+   css/elemek/ablakok.css (háttér-overlay, toast, megerősítő ablak). */
 
-/* A modal programozott fókuszt kap (váltáskor), de ne jelenjen meg rajta a teljes képernyős
-   overlay köré húzott böngésző-alap fókuszkeret */
-.sm-overlay:focus {
-    outline: none;
-}
-
-/* Egységes kártyaméret minden modal ablaknak (a magasság: --modal-height, alapból 480px) */
-.sm-card,
+/* Profil menü kártyája (a helye lent, a "Profil menü" résznél) */
 .google-profile-card {
     width: 380px;
     max-width: 92vw;
-    height: var(--modal-height, 480px);
+    height: 480px;
     max-height: 85vh;
     padding: 20px 24px;
     border-radius: 24px;
@@ -37,110 +22,10 @@
     position: relative;
 }
 
-.sm-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 15px;
-    /* hely a sarokban ülő X-nek, hogy a cím ne fusson alá */
-    min-height: var(--modal-bezar-meret);
-    padding-right: calc(var(--modal-bezar-meret) + 8px);
-}
-
-.sm-header h3 {
-    margin: 0;
-    color: var(--text-primary);
-}
-
-/* Egységes bezáró (X) gomb MINDEN modalban: ugyanott (a kártya jobb felső sarkában) és ugyanakkora.
-   A méretet és a helyet itt, egy helyen lehet állítani. A kártyának position: relative kell. */
-:root {
-    --modal-bezar-meret: 32px;
-    --modal-bezar-tav: 16px;      /* a kártya felső és jobb szélétől */
-    --modal-bezar-betu: 1.25rem;
-}
-
-.sm-close-btn,
-.google-close-btn,
-.goatsgame-modal-close {
-    position: absolute;
-    top: var(--modal-bezar-tav);
-    right: var(--modal-bezar-tav);
-    z-index: 2;
-    width: var(--modal-bezar-meret);
-    height: var(--modal-bezar-meret);
-    padding: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: none;
-    border-radius: 8px;
-    background: none;
-    color: var(--text-secondary);
-    font-size: var(--modal-bezar-betu);
-    line-height: 1;
-    cursor: pointer;
-    transition: color 0.2s ease;
-}
-
-.sm-close-btn:hover,
-.google-close-btn:hover,
-.goatsgame-modal-close:hover {
-    color: var(--text-primary);
-}
-
-.sm-close-btn:focus-visible,
-.google-close-btn:focus-visible,
-.goatsgame-modal-close:focus-visible {
-    outline: 2px solid var(--accent-color);
-    outline-offset: 2px;
-}
-
 /* Fülek */
-.sm-tabs {
-    display: flex;
-    gap: 8px;
-    margin-bottom: 18px;
-    border-bottom: 1px solid var(--border-color);
-    padding-bottom: 8px;
-}
-
-.sm-tab-btn {
-    flex: 1;
-    background: transparent;
-    color: var(--text-secondary);
-    border: none;
-    padding: 8px;
-    font-size: var(--fs-sm);
-    font-weight: 600;
-    border-radius: 6px;
-    cursor: pointer;
-}
-
-.sm-tab-btn.active {
-    color: var(--on-accent);
-    background: var(--accent-color);
-}
 
 /* Sok fülnél (pl. admin oldal) keskeny képernyőn nem férnek ki egyenlő szélességgel:
    vízszintesen görgethető sorrá válik, a gombok a saját szövegük szélességét veszik fel */
-@media (max-width: 600px) {
-    .sm-tabs {
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
-    }
-
-    .sm-tabs::-webkit-scrollbar {
-        display: none;
-    }
-
-    .sm-tab-btn {
-        flex: none;
-        white-space: nowrap;
-    }
-}
 
 .sm-tab-content {
     display: none;
@@ -148,23 +33,6 @@
 
 .sm-tab-content.active {
     display: block;
-}
-
-.sm-body {
-    flex: 1;
-    overflow-y: auto;
-    padding-right: 4px;
-    margin-top: 10px;
-    margin-bottom: 10px;
-}
-
-.sm-body::-webkit-scrollbar {
-    width: 6px;
-}
-
-.sm-body::-webkit-scrollbar-thumb {
-    background: var(--border-color);
-    border-radius: 4px;
 }
 
 .sm-label {
@@ -185,12 +53,6 @@
     box-sizing: border-box;
 }
 
-.sm-notice {
-    font-size: var(--fs-xs);
-    color: #eab308;
-    margin: -5px 0 15px;
-}
-
 .sm-btn {
     width: 100%;
     padding: 12px;
@@ -206,55 +68,11 @@
 }
 
 .sm-btn-save {
-    background: #22c55e;
-    color: #111111; /* rögzített zöld/piros háttér: a fehér szöveg 2,3:1 volt */
+    background: var(--ok-color);
+    color: var(--on-ok);
 }
 
-.sm-btn-logout {
-    display: none;
-    width: 100%;
-    margin-top: 10px;
-    background: #ef4444;
-    color: #111111; /* rögzített zöld/piros háttér: a fehér szöveg 2,3:1 volt */
-}
-
-/* Egymás melletti gombok (pl. Módosítás / Törlés): egyforma magasak, egy vonalban.
-   A .sm-btn-logout saját felső margója itt nem kell (különben lejjebb csúszna, a szomszédja pedig megnyúlna). */
-.gomb-sor > .sm-btn {
-    margin-top: 0;
-}
-
-/* A kártya már flex oszlop, ezért a footer nem kell hogy absolute legyen */
-.sm-footer {
-    padding-top: 10px;
-    border-top: 1px solid var(--border-color);
-}
-
-#settings-status {
-    font-size: var(--fs-sm);
-    text-align: center;
-    margin: 0 0 6px 0;
-}
-
-/* Használati feltételek (TOS)
-   Az #id-s szelektor (1,0,0) / (1,1,0) magától felülírja az .sm-overlay / .sm-card
-   osztályokat, nincs szükség !important-ra. */
-#tos-modal,
-.tos-modal-overlay {
-    z-index: 999999;
-    background: rgba(0, 0, 0, 0.85);
-    backdrop-filter: blur(8px);
-}
-
-#tos-modal .tos-modal-card {
-    width: 420px;
-    max-width: 90vw;
-}
-
-.tos-modal-header {
-    font-size: var(--fs-lg);
-    color: var(--text-primary);
-}
+/* Használati feltételek szövege (újraelfogadás ablak) */
 
 .tos-modal-body {
     flex: 1;
@@ -281,36 +99,6 @@
     margin-bottom: 0;
 }
 
-.tos-modal-btn {
-    margin-top: auto;
-}
-
-/* TOS checkbox */
-.tos-wrapper {
-    margin-top: 10px;
-    margin-bottom: 20px;
-    font-size: var(--fs-xs);
-    color: var(--text-secondary);
-    text-align: left;
-}
-
-.tos-label {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    cursor: pointer;
-}
-
-.tos-checkbox {
-    margin-top: 2px;
-    accent-color: var(--accent-color);
-}
-
-.tos-link {
-    color: var(--accent-text);
-    text-decoration: underline;
-}
-
 /* Google-stílusú elemek */
 .google-user-header {
     display: flex;
@@ -334,51 +122,12 @@
     font-weight: bold;
 }
 
-.google-menu-list {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    height: 100%;
-}
-
-.google-menu-list .google-menu-btn:last-child {
-    margin-top: auto;
-}
-
-.google-menu-btn {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    width: 100%;
-    padding: 12px 16px;
-    background: var(--inner-bg);
-    color: var(--text-primary);
-    border: 1px solid var(--border-color);
-    border-radius: 12px;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.google-menu-btn.danger {
-    color: var(--hiba-color);
-    border-color: rgba(239, 68, 68, 0.3);
-}
-
 /* --------------------------------------------------------------------------
    A settings-templates.js által használt, de eddig stílus nélküli osztályok
    -------------------------------------------------------------------------- */
 
 /* Gomb, ami szövegként/linkként viselkedik (a böngésző alap gombkinézete nélkül).
-   A színt, vastagságot, hátteret az inline style adja meg, az felülírja ezt. */
-.google-mini-edit-btn {
-    background: none;
-    border: none;
-    padding: 0;
-    font-family: inherit;
-    font-size: var(--fs-sm);
-    text-align: left;
-    cursor: pointer;
-}
+   A színt, vastagságot, hátteret a módosító osztályok adják. */
 
 .google-avatar-circle.large {
     width: 56px;
@@ -392,59 +141,15 @@
     color: var(--text-primary);
 }
 
-.google-email-row {
-    font-size: var(--fs-xs);
-    color: var(--text-secondary);
-    word-break: break-all;
-}
-
-.google-plus-badge {
-    display: inline-block;
-    margin-top: 6px;
-    padding: 2px 8px;
-    border-radius: 10px;
-    font-size: var(--fs-xs);
-    color: var(--accent-text);
-    background: var(--inner-bg);
-    border: 1px solid var(--border-color);
-}
-
 .arrow-icon {
     font-size: var(--fs-lg);
     color: var(--text-primary);
-}
-
-.google-menu-btn.danger-dark {
-    justify-content: center;
-    color: var(--hiba-color);
-    background: rgba(239, 68, 68, 0.1);
-    border-color: rgba(239, 68, 68, 0.3);
 }
 
 /* --------------------------------------------------------------------------
    settings-templates.js sablon-osztályai (korábban inline style-ok voltak)
    A módosítók az alapszabályok UTÁN állnak, azonos specificitásnál ők nyernek.
    -------------------------------------------------------------------------- */
-
-/* Beviteli mezők, gombok */
-.sm-input-flush {
-    margin-bottom: 0;
-}
-
-.sm-input-spaced {
-    margin-bottom: 20px;
-}
-
-.sm-input-code {
-    text-align: center;
-    font-size: var(--fs-lg);
-    letter-spacing: 4px;
-}
-
-.sm-btn-lg {
-    font-size: var(--fs-base);
-    border-radius: 12px;
-}
 
 /* Státusz sorok */
 .sm-status {
@@ -460,105 +165,9 @@
     min-height: 0;
 }
 
-.sm-status-verify {
-    margin: 0 0 12px 0;
-    min-height: 0;
-}
-
-/* Belépő ablak */
-.request-code-btn {
-    color: var(--accent-text);
-    font-weight: bold;
-    margin-bottom: 12px;
-    display: block;
-}
-
-.request-code-box {
-    background: var(--inner-bg);
-    padding: 12px;
-    border-radius: 12px;
-    border: 1px solid var(--border-color);
-    margin-bottom: 15px;
-}
-
-.auth-footer {
-    margin-top: auto;
-    padding-top: 15px;
-    border-top: 1px solid var(--border-color);
-}
-
-.tos-text {
-    font-size: var(--fs-sm);
-}
-
-/* Csoport adatok ablak */
-.info-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background: var(--inner-bg);
-    padding: 10px 14px;
-    border-radius: 10px;
-    border: 1px solid var(--border-color);
-    margin-bottom: 15px;
-}
-
-.info-row-value {
-    font-size: var(--fs-sm);
-    font-weight: bold;
-    color: var(--text-primary);
-}
-
-.mini-btn-accent {
-    background: var(--accent-color);
-    color: var(--on-accent);
-    padding: 4px 8px;
-    border-radius: 6px;
-}
-
-.input-with-toggle {
-    position: relative;
-    display: flex;
-    align-items: center;
-    margin-bottom: 15px;
-}
-
-.input-with-toggle .sm-input {
-    margin-bottom: 0;
-    padding-right: 40px;
-    opacity: 0.9;
-}
-
-.input-toggle-btn {
-    position: absolute;
-    right: 10px;
-    background: none;
-    border: none;
-    cursor: pointer;
-    font-size: var(--fs-base);
-}
-
-.emoji-picker {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-bottom: 15px;
-}
-
-.google-menu-btn.danger-dark {
-    margin-top: 10px;
-}
-
-a.google-menu-btn{
-    text-decoration: none;
-    font-weight: 600;
-    font-size: .8rem;
-}
-
-
 /* ==========================================================================
-   Profil menü: lenyíló menü a profilgomb alatt (a helyét a profil-modal.js
-   profilMenuNyitas() adja a --profil-felul / --profil-jobbra / --profil-szeles változókkal)
+   Profil menü: lenyíló menü a fejléc profilgombja alatt. Ahol a böngésző tudja (anchor positioning),
+   pontosan a gombhoz igazodik; máshol a fejléc helyéből: a 640 px-es oszlop jobb felső sarka alatt.
    ========================================================================== */
 
 #profile-modal.profil-lenyilo {
@@ -568,12 +177,12 @@ a.google-menu-btn{
 
 #profile-modal .google-profile-card {
     position: fixed;
-    top: var(--profil-felul, 70px);
-    right: var(--profil-jobbra, 12px);
-    width: var(--profil-szeles, 280px);
+    top: calc(env(safe-area-inset-top, 0px) + 64px);
+    right: max(8px, calc((100vw - 640px) / 2 + 8px));
+    width: 280px;
     max-width: calc(100vw - 16px);
     height: auto;
-    max-height: calc(100vh - var(--profil-felul, 70px) - 16px);
+    max-height: calc(100vh - 80px);
     padding: 8px;
     border-radius: 16px;
     /* nem átlátszó: egyes témákban a --card-bg félig átlátszó, és alatta a menü szövege áttűnne */
@@ -582,6 +191,18 @@ a.google-menu-btn{
     overflow-y: auto;
     box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
     animation: profil-lenyilas 0.14s ease-out;
+}
+
+@supports (position-anchor: --a) {
+    .nav-profile-btn {
+        anchor-name: --profil-gomb;
+    }
+
+    #profile-modal .google-profile-card {
+        position-anchor: --profil-gomb;
+        top: calc(anchor(bottom) + 8px);
+        right: max(8px, anchor(right));
+    }
 }
 
 @keyframes profil-lenyilas {
@@ -693,16 +314,6 @@ a.google-menu-btn{
     border-radius: 12px;
     background: var(--inner-bg);
     box-sizing: border-box;
-}
-
-.beall-ertek {
-    padding: 12px 14px;
-    font-size: var(--fs-base);
-    overflow-wrap: anywhere;
-}
-
-.beall-ertek.halvany {
-    color: var(--text-secondary);
 }
 
 .beall-mezo-sor {
@@ -938,7 +549,7 @@ a.google-menu-btn{
     height: 76px;
     border-radius: 22px;
     background: var(--accent-color);
-    color: #000;
+    color: var(--on-accent);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -970,7 +581,7 @@ a.google-menu-btn{
     border: 0;
     border-radius: 14px;
     background: var(--accent-color);
-    color: #000;
+    color: var(--on-accent);
     font: inherit;
     font-size: 16px;
     font-weight: 700;

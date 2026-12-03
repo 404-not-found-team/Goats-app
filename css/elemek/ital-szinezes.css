@@ -20,7 +20,7 @@
 .reteg-szin,
 .reteg-sav,
 .reteg-minta {
-    background-color: var(--szin, #cccccc);
+    background-color: var(--szin, var(--ital-alapszin));
     background-image: var(--reteg-kep);
     background-position: center;
     background-size: contain;

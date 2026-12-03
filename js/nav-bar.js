@@ -124,9 +124,9 @@ function rajzol() {
             // a kép csak maszk (forma); a színét a CSS adja a link színéből (currentColor),
             // így minden témán jól látszik
             const ikon = document.createElement('span');
-            ikon.className = 'nav-ikon';
+            // a képet az osztály választja ki (navbar.css: .nav-ikon-<név>), aktív oldalon a _filled változatot
+            ikon.className = `nav-ikon nav-ikon-${ikonAlap}`;
             ikon.setAttribute('aria-hidden', 'true');
-            ikon.style.setProperty('--ikon', `url("${ut(`img/nav/${ikonAlap}${aktivE ? '_filled' : ''}.webp`)}")`);
             emojiNev.appendChild(ikon);
         } else {
             emojiNev.textContent = o.emoji; // tartalek, ha az oldalhoz nincs nav-kep
@@ -263,4 +263,4 @@ let lapozasFolyamatban = false;
 window.addEventListener('pageswap', (e) => {
     if (!lapozasFolyamatban) e.viewTransition?.skipTransition();
     lapozasFolyamatban = false;
-});
+});

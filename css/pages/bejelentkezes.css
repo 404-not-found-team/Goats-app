@@ -64,7 +64,7 @@
     top: 10px;
     right: 12px;
     z-index: 100;
-    color: #fff;
+    color: var(--fenykep-szoveg);
     font-size: var(--fs-sm);
     font-weight: 500;
     text-decoration: none;
@@ -94,7 +94,7 @@
     border: 0;
     border-radius: 50%;
     background: rgba(0, 0, 0, 0.5);
-    color: #fff;
+    color: var(--fenykep-szoveg);
     cursor: pointer;
     transition: background-color 0.2s ease;
 }

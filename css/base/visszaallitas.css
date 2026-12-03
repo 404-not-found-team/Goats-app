@@ -45,10 +45,6 @@ h1 {
     text-align: center;
 }
 
-.hidden {
-    display: none !important;
-}
-
 /* Gördítősávok egységesítése */
 ::-webkit-scrollbar {
     width: 8px;
@@ -79,7 +75,11 @@ input[type="radio"] {
     outline-offset: 2px;
 }
 
-/* A hidden attribútum mindig elrejt, a komponens-display nem írhatja felül */
+/* A hidden attribútum mindig elrejt, a komponens-display nem írhatja felül.
+   Ez az EGYETLEN megengedett !important az appban: a [hidden] specificitása (0,1,0), így
+   nélküle bármelyik később betöltött `.osztaly { display: flex }` megjelenítené az elrejtett elemet.
+   A Stylelint minden más !important-ot hibának jelez. */
 [hidden] {
+    /* stylelint-disable-next-line declaration-no-important */
     display: none !important;
 }

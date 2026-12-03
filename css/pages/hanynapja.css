@@ -86,21 +86,21 @@
 
 /* dobogó: arany, ezüst, bronz */
 .hn-hely-1 .hn-top-hely {
-    background: #f5c542;
-    border-color: #f5c542;
-    color: #1a1400;
+    background: var(--arany);
+    border-color: var(--arany);
+    color: var(--on-arany);
 }
 
 .hn-hely-2 .hn-top-hely {
-    background: #c9ced6;
-    border-color: #c9ced6;
-    color: #15181d;
+    background: var(--ezust);
+    border-color: var(--ezust);
+    color: var(--on-ezust);
 }
 
 .hn-hely-3 .hn-top-hely {
-    background: #d08a4e;
-    border-color: #d08a4e;
-    color: #1d1006;
+    background: var(--bronz);
+    border-color: var(--bronz);
+    color: var(--on-bronz);
 }
 
 .hn-top-nev {
@@ -154,12 +154,12 @@
 }
 
 .hn-top-alcim-arany {
-    color: #f5c542;
+    color: var(--arany);
 }
 
 /* soha-sor a toplistán: arany korong + név + SOHA felirat */
 .hn-top-sor.hn-soha {
-    background: color-mix(in srgb, #f5c542 12%, var(--inner-bg));
+    background: color-mix(in srgb, var(--arany) 12%, var(--inner-bg));
 }
 
 .hn-soha-ikon {
@@ -169,8 +169,8 @@
     display: grid;
     place-items: center;
     border-radius: 50%;
-    background: color-mix(in srgb, #f5c542 22%, transparent);
-    color: #f5c542;
+    background: color-mix(in srgb, var(--arany) 22%, transparent);
+    color: var(--arany);
 }
 
 .hn-soha-ikon svg {
@@ -181,7 +181,7 @@
 .hn-soha-cimke {
     font-weight: 800;
     font-size: var(--fs-sm);
-    color: #f5c542;
+    color: var(--arany);
     white-space: nowrap;
 }
 
@@ -207,8 +207,8 @@
     display: grid;
     place-items: center;
     border-radius: 50%;
-    background: color-mix(in srgb, #f5c542 20%, transparent);
-    color: #f5c542;
+    background: color-mix(in srgb, var(--arany) 20%, transparent);
+    color: var(--arany);
 }
 
 .hn-soha-korong svg {
@@ -219,7 +219,7 @@
 .hn-soha-szoveg {
     font-size: var(--fs-lg);
     font-weight: 800;
-    color: #f5c542;
+    color: var(--arany);
 }
 
 /* "Sosem csináltam" / "Leszoktam" kapcsoló az új számláló űrlapon: a közös szegmens-kapcsoló

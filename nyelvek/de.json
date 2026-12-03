@@ -1094,5 +1094,8 @@
     "group_ready_title": "Die Gruppe ist fertig",
     "group_ready_text": "Mit diesem Code können die anderen beitreten. Du findest ihn später auch unter Gruppendaten.",
     "continue": "Weiter",
-    "copy_failed": "Kopieren fehlgeschlagen. Schreib dir den Code auf."
+    "copy_failed": "Kopieren fehlgeschlagen. Schreib dir den Code auf.",
+    "group_debts_others": "Weitere Schulden der Gruppe",
+    "n_open": "{n} offen",
+    "all_settled": "alles beglichen"
 }

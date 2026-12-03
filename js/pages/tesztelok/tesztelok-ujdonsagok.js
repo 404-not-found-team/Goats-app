@@ -4,6 +4,24 @@
 // Ugyanezt a listát mutatja a nyilvános Újdonságok oldal is (ujdonsagok.html, js/pages/tesztelok/ujdonsagok.js).
 export const UJDONSAGOK = [
     {
+        datum: '2026-12-03',
+        hu: [
+            'Ranglista: tompítottabb, egymáshoz illő színek az S–D szinteken',
+            'Tartozások: a csoport többi tartozása összecsukható, a saját sorod csak fent, Az én egyenlegem kártyán van',
+            'A Sötét téma is lila kiemelőszínt kapott, mint az app többi része',
+        ],
+        en: [
+            'Tier list: softer colours for the S–D tiers that go well together',
+            'Debts: the rest of the group’s debts can be collapsed, and your own row is only shown at the top, on the My balance card',
+            'The Dark theme now uses the purple accent too, like the rest of the app',
+        ],
+        de: [
+            'Rangliste: gedämpftere, aufeinander abgestimmte Farben für die Stufen S–D',
+            'Schulden: die übrigen Schulden der Gruppe lassen sich einklappen, deine eigene Zeile steht nur oben auf der Karte „Mein Saldo“',
+            'Auch das Design Dunkel hat jetzt die lila Akzentfarbe wie der Rest der App',
+        ],
+    },
+    {
         datum: '2026-12-02',
         hu: [
             'Új kinézet: letisztultabb oldalak, gépen is egy oszlopban, alul feliratos menüvel, a profilod a fejléc jobb oldalán',
