@@ -63,12 +63,14 @@ export function torol(nev) {
  * @param {string} nev a bejegyzés neve (pl. 'tervek')
  * @param {() => Promise<any>} lekero a friss adat; hibánál undefined-ot adjon (a tárolt nézet marad)
  * @param {(adat: any, tarolt: boolean) => void} megjelenito
- * @param {{ taroltElobb?: boolean }} [beallitas] taroltElobb: false egy módosítás utáni újratöltésnél
- *   (ott már a friss állapot látszik, a régi tárolt adat felvillanna)
+ * @param {{ taroltElobb?: boolean, csakHaValtozott?: boolean }} [beallitas]
+ *   taroltElobb: false egy módosítás utáni újratöltésnél (ott már a friss állapot látszik, a régi tárolt adat
+ *   felvillanna). csakHaValtozott: háttérfrissítésnél a tárolt adatot nem rajzolja ki, és csak akkor rajzol
+ *   újra, ha a friss eltér tőle.
  */
-export async function betolt(nev, lekero, megjelenito, { taroltElobb = true } = {}) {
+export async function betolt(nev, lekero, megjelenito, { taroltElobb = true, csakHaValtozott = false } = {}) {
     const tarolt = olvas(nev);
-    if (tarolt !== null && taroltElobb) megjelenito(tarolt, true);
+    if (tarolt !== null && taroltElobb && !csakHaValtozott) megjelenito(tarolt, true);
 
     let friss;
     try {
@@ -78,7 +80,7 @@ export async function betolt(nev, lekero, megjelenito, { taroltElobb = true } = 
         return;
     }
     if (friss === undefined) return;
-    if (taroltElobb && tarolt !== null && JSON.stringify(tarolt) === JSON.stringify(friss)) return;
+    if ((taroltElobb || csakHaValtozott) && tarolt !== null && JSON.stringify(tarolt) === JSON.stringify(friss)) return;
     ir(nev, friss);
     megjelenito(friss, false);
 }

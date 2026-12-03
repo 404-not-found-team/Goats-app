@@ -33,10 +33,25 @@ async function inicializalas() {
     // (js/segedek/adat-gyorsitotar.js); kijelentkezve nincs tárolás, ott csak a friss adat
     if (window.goatsAuth?.getState()?.user) {
         await betolt('ranglista', lekero, teljesKirajzolas);
+        hatterFrissitesIndit(lekero);
     } else {
         const adat = await lekero();
         if (adat !== undefined) teljesKirajzolas(adat);
     }
+}
+
+// Háttérfrissítés: amíg az oldal látszik, félpercenként (és amikor visszaváltasz rá) újra lekéri az adatot,
+// és csak akkor rajzol újra, ha változott (adat-gyorsitotar.js). Így ha valaki más szavaz vagy visszavonja
+// a szavazatát (és egy italon nem marad szavazat), az ital oldalfrissítés nélkül kerül a helyére.
+// Nyitott ablaknál kihagyja a kört, hogy ne mozduljon el semmi a kezed alatt.
+const FRISSITES_IDO = 30 * 1000;
+function hatterFrissitesIndit(lekero) {
+    const frissit = () => {
+        if (document.hidden || document.querySelector('.ablak-hatter:not([hidden])')) return;
+        betolt('ranglista', lekero, teljesKirajzolas, { csakHaValtozott: true });
+    };
+    setInterval(frissit, FRISSITES_IDO);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) frissit(); });
 }
 
 // Az egész oldal felépítése egy adatcsomagból (tárolt vagy friss). Újrarajzoláskor a nyitott
