@@ -517,3 +517,68 @@
     color: var(--text-secondary);
     font-size: var(--fs-sm);
 }
+
+/* ---------- Blokkok a játék nézetben (jatekszabalyok-blokkok.js, nezetHTML) ----------
+   Szöveg, tábla, pontozás, időzítő: kártya címmel; a lépések (jsz-lepesek) számozott listája köztük. */
+.jsz-blokkok {
+    display: grid;
+    gap: 10px;
+}
+
+.jsz-blokk {
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid var(--border-color);
+    background: var(--card-bg);
+}
+
+.jsz-blokk-cim {
+    margin: 0 0 6px;
+    font-size: var(--fs-base);
+}
+
+.jsz-blokk p {
+    margin: 4px 0 0;
+    line-height: 1.5;
+}
+
+.jsz-blokk-meta {
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+}
+
+/* "ha → akkor" tábla: bal oszlopban a lap/dobás, jobbra a teendő */
+.jsz-tabla {
+    display: grid;
+    grid-template-columns: minmax(48px, max-content) minmax(0, 1fr);
+    gap: 6px 12px;
+    margin: 0;
+}
+
+.jsz-tabla dt {
+    padding: 2px 8px;
+    border-radius: 8px;
+    background: var(--inner-bg);
+    font-weight: 700;
+    text-align: center;
+    align-self: start;
+}
+
+.jsz-tabla dd {
+    margin: 0;
+    line-height: 1.45;
+}
+
+.jsz-idozitok {
+    display: block;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    list-style: none;
+}
+
+.jsz-idozitok li {
+    padding: 2px 0;
+}

@@ -1,6 +1,6 @@
 // Cache verzió: minden éles kiadás után EMELD (pl. 'goats-v8'), hogy a felhasználók
 // eszközén a régi, lecserélt fájlok biztosan frissüljenek.
-const CACHE_NEV = 'goats-v189';
+const CACHE_NEV = 'goats-v190';
 
 // Az italok rétegképei (a ?v= verzióval együtt) külön, tartós tárba kerülnek: onnan azonnal jönnek,
 // nem kérjük le őket újra minden megnyitáskor, és a CACHE_NEV emelésekor sem törlődnek (az activate a
@@ -209,6 +209,7 @@ const JATEKSZABALYOK = [
     'css/pages/jatekszabalyok-jatekmod.css',
     'js/pages/jatekszabalyok/jatekszabalyok.js',
     'js/pages/jatekszabalyok/jatekszabalyok-szoveg.js',
+    'js/pages/jatekszabalyok/jatekszabalyok-blokkok.js',
     'js/pages/jatekszabalyok/jatekszabalyok-adat.js',
 ];
 

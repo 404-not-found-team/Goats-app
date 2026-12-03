@@ -96,7 +96,8 @@
 
                 <h3 id="jsz-szabalyok-cim" class="jsz-szakaszcim"></h3>
                 <p id="jatek-lepesek-ures" class="jsz-ures" hidden data-i18n="no_sections_yet">Ehhez a játékhoz még nincs felvéve szabály.</p>
-                <ol id="jsz-lepesek" class="jsz-lepesek"></ol>
+                <!-- a blokkok: szöveg, lépések (számozott lista), tábla, pontozás, időzítő (jatekszabalyok-blokkok.js) -->
+                <div id="jsz-lepesek" class="jsz-blokkok"></div>
 
                 <div class="jsz-kieg">
                     <button type="button" id="jsz-kieg-gomb" class="jsz-kieg-fej" aria-expanded="false" aria-controls="jsz-kieg-tartalom">
@@ -133,19 +134,42 @@
                     <textarea id="jatek-leiras-input" class="floating-input floating-textarea" placeholder=" " maxlength="500" rows="3"></textarea>
                     <label class="floating-label" for="jatek-leiras-input" data-i18n="short_description">Rövid leírás (opcionális)</label>
                 </div>
-                <div class="jsz-ket-mezo">
+                <label class="jsz-mezo-cimke" for="jatek-tipus-input" data-i18n="game_type">Milyen játék?</label>
+                <select id="jatek-tipus-input" class="jsz-mezo jsz-tipus-valaszto">
+                    <option value="" data-i18n="gt_none">Nincs megadva</option>
+                    <option value="kartyas" data-i18n="gt_cards">Kártyás</option>
+                    <option value="kockas" data-i18n="gt_dice">Kockás</option>
+                    <option value="ugyessegi" data-i18n="gt_skill">Ügyességi</option>
+                    <option value="beszelgetos" data-i18n="gt_talk">Beszélgetős</option>
+                    <option value="csapatos" data-i18n="gt_team">Csapatos</option>
+                    <option value="varosi" data-i18n="gt_city">Városi / szabadtéri</option>
+                    <option value="egyeb" data-i18n="gt_other">Egyéb</option>
+                </select>
+                <div class="jsz-harom-mezo">
                     <div class="jsz-lepteto">
                         <label for="jatek-min-jatekosok-input" data-i18n="min_people">Min. fő</label>
                         <div class="jsz-lepteto-sor">
-                            <button type="button" class="jsz-lepteto-gomb" data-lep="-1" aria-label="Kevesebb" data-i18n-attr="aria-label:less">−</button>
+                            <button type="button" class="jsz-lepteto-gomb" data-lep="-1" data-mezo="jatek-min-jatekosok-input" aria-label="Kevesebb" data-i18n-attr="aria-label:less">−</button>
                             <input type="number" id="jatek-min-jatekosok-input" inputmode="numeric" min="1" max="99" placeholder="–">
-                            <button type="button" class="jsz-lepteto-gomb" data-lep="1" aria-label="Több" data-i18n-attr="aria-label:more">+</button>
+                            <button type="button" class="jsz-lepteto-gomb" data-lep="1" data-mezo="jatek-min-jatekosok-input" aria-label="Több" data-i18n-attr="aria-label:more">+</button>
                         </div>
                     </div>
-                    <div class="floating-group">
-                        <input type="text" id="jatek-eszkozok-input" class="floating-input" placeholder=" " maxlength="300">
-                        <label class="floating-label" for="jatek-eszkozok-input" data-i18n="what_is_needed">Mi kell hozzá?</label>
+                    <div class="jsz-lepteto">
+                        <label for="jatek-max-jatekosok-input" data-i18n="max_people">Max. fő</label>
+                        <div class="jsz-lepteto-sor">
+                            <button type="button" class="jsz-lepteto-gomb" data-lep="-1" data-mezo="jatek-max-jatekosok-input" aria-label="Kevesebb" data-i18n-attr="aria-label:less">−</button>
+                            <input type="number" id="jatek-max-jatekosok-input" inputmode="numeric" min="1" max="99" placeholder="–">
+                            <button type="button" class="jsz-lepteto-gomb" data-lep="1" data-mezo="jatek-max-jatekosok-input" aria-label="Több" data-i18n-attr="aria-label:more">+</button>
+                        </div>
                     </div>
+                    <div class="jsz-lepteto">
+                        <label for="jatek-idotartam-input" data-i18n="duration_min">Idő (perc)</label>
+                        <input type="number" id="jatek-idotartam-input" class="jsz-mezo jsz-ido-mezo" inputmode="numeric" min="1" max="1440" placeholder="–">
+                    </div>
+                </div>
+                <div class="floating-group">
+                    <input type="text" id="jatek-eszkozok-input" class="floating-input" placeholder=" " maxlength="300">
+                    <label class="floating-label" for="jatek-eszkozok-input" data-i18n="what_is_needed">Mi kell hozzá?</label>
                 </div>
 
                 <h3 class="jsz-szakaszcim" id="jsz-lathato-cim" data-i18n="who_can_see">Ki láthatja?</h3>
@@ -166,7 +190,14 @@
             <div class="jsz-panel">
                 <h3 class="jsz-szakaszcim" data-i18n="rules">Szabályok</h3>
                 <ol id="jatek-lepesek-szerkeszto" class="jsz-szerk-lepesek"></ol>
-                <button type="button" id="jatek-uj-lepes-gomb" class="jsz-szaggatott" data-i18n="new_rule_btn">+ Új szabály</button>
+                <!-- új blokk: a típusa szerint (jatekszabalyok-blokkok.js) -->
+                <div class="jsz-uj-blokkok">
+                    <button type="button" id="jatek-uj-lepes-gomb" class="jsz-szaggatott" data-i18n="add_step">+ Lépés / kör</button>
+                    <button type="button" class="jsz-szaggatott jsz-uj-blokk" data-blokk="szoveg" data-i18n="add_text_block">+ Szöveg</button>
+                    <button type="button" class="jsz-szaggatott jsz-uj-blokk" data-blokk="tabla" data-i18n="add_table_block">+ Ha → akkor tábla</button>
+                    <button type="button" class="jsz-szaggatott jsz-uj-blokk" data-blokk="pontozas" data-i18n="add_score_block">+ Pontozás</button>
+                    <button type="button" class="jsz-szaggatott jsz-uj-blokk" data-blokk="idozito" data-i18n="add_timer_block">+ Időzítő</button>
+                </div>
             </div>
 
             <div class="jsz-szerk-also">

@@ -43,6 +43,10 @@ export async function jatekMentese(p) {
         p_group_id: p.groupId,
         p_csoport_nev: p.csoportNev,
         p_lepesek: p.lepesek,
+        p_tipus: p.tipus,
+        p_max_jatekosok: p.maxJatekosok,
+        p_idotartam_perc: p.idotartam,
+        p_uj_mezok: true,
     });
     hibaVan(error, 'a játék mentésekor');
     return { data, error };

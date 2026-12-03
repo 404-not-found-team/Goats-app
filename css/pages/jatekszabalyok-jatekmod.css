@@ -171,3 +171,111 @@ body.jatekmod-nyitva {
     font-size: var(--fs-xs);
     text-align: center;
 }
+
+/* ---------- Interaktív lapok (jatekszabalyok-blokkok.js, jatekModLapHTML) ---------- */
+
+/* Húzás / dobás: a kihúzott "lap" nagyban */
+.jm-huzott {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 200px;
+    padding: 20px;
+    border-radius: 20px;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    text-align: center;
+}
+
+.jm-huzott b {
+    color: var(--accent-text);
+    font-size: 2.6rem;
+    line-height: 1.1;
+}
+
+.jm-huzott span {
+    font-size: var(--fs-xl);
+    line-height: 1.35;
+}
+
+.jm-huzott.ures span {
+    color: var(--text-secondary);
+    font-size: var(--fs-base);
+}
+
+.jm-marad {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+    text-align: center;
+}
+
+.jm-huz {
+    align-self: center;
+    min-width: 200px;
+}
+
+/* Pontozás: soronként név · − · érték · + */
+.jm-pontozas,
+.jm-idozitok {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    list-style: none;
+}
+
+.jm-pontozas li,
+.jm-idozitok li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 0;
+    border-top: 1px solid var(--border-color);
+}
+
+.jm-pont-nev,
+.jm-ido-nev {
+    flex: 1;
+    min-width: 0;
+    font-size: var(--fs-lg);
+    font-weight: 600;
+}
+
+.jm-pont-ertek {
+    min-width: 56px;
+    font-size: 2rem;
+    text-align: center;
+}
+
+.jm-pont-gomb {
+    width: 48px;
+    height: 48px;
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    background: var(--inner-bg);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 1.5rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.jm-nullaz {
+    align-self: center;
+}
+
+/* Időzítő: nagy mm:ss, lejártkor piros */
+.jm-ido {
+    font-size: 1.8rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.jm-idozitok li.lejart .jm-ido {
+    color: var(--hiba-color);
+}

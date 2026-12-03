@@ -355,3 +355,79 @@
 .jsz-allapot:empty {
     display: none;
 }
+
+/* ---------- Blokkok a szerkesztőben ---------- */
+
+.jsz-mezo-cimke {
+    display: block;
+    margin: 12px 0 4px;
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+}
+
+/* Min. fő · Max. fő egymás mellett, alattuk az Idő (perc); széles képernyőn mind egy sorban */
+.jsz-harom-mezo {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 12px 0;
+}
+
+@media (min-width: 700px) {
+    .jsz-harom-mezo {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.jsz-ido-mezo {
+    width: 100%;
+    box-sizing: border-box;
+    text-align: center;
+}
+
+/* Új blokk gombok: a "Lépés / kör" teljes szélességben, alatta a többi kettesével */
+.jsz-uj-blokkok {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.jsz-uj-blokkok > :first-child {
+    grid-column: 1 / -1;
+}
+
+.jsz-uj-blokkok .jsz-szaggatott {
+    padding: 10px;
+    font-size: var(--fs-sm);
+}
+
+/* Két- vagy egymezős, törölhető sorok (tábla, pontozás résztvevői, időzítők) */
+.jsz-elagazas-sor.jsz-par-sor {
+    grid-template-columns: minmax(0, 1fr) auto;
+}
+
+/* tábla sora: mint az elágazás, fent a "ha" és a törlés, alatta az "akkor" */
+.jsz-par-sor .jsz-tabla-ha {
+    grid-column: 1;
+    grid-row: 1;
+}
+
+.jsz-par-sor:has(.jsz-tabla-ha) .jsz-elagazas-torles {
+    grid-column: 2;
+    grid-row: 1;
+}
+
+.jsz-par-sor .jsz-tabla-akkor {
+    grid-column: 1 / -1;
+    grid-row: 2;
+}
+
+.jsz-par-sor:has(.jsz-idozito-perc) {
+    grid-template-columns: minmax(0, 1fr) 70px auto;
+}
+
+.jsz-tabla-mod,
+.jsz-pont-irany,
+.jsz-pont-kezdo {
+    margin-top: 8px;
+}

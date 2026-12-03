@@ -11,7 +11,11 @@ import { betolt } from '../../segedek/adat-gyorsitotar.js';
 // mert több függvény neve egyezik az itteni (felületi) függvényekével, pl. jatekMentese, jatekTorlese
 import * as adat from './jatekszabalyok-adat.js';
 import { esc } from '../../segedek/esc.js';
-import { egyszerusit, lepesSzovegFelbont, lepesSzovegEpit, lepesSzovegHTML } from './jatekszabalyok-szoveg.js';
+import { egyszerusit, lepesSzovegFelbont, lepesSzovegEpit } from './jatekszabalyok-szoveg.js';
+import {
+    blokkNev, nezetHTML, blokkTestEpit, blokkOsszefoglalo, blokkOsszegyujt,
+    jatekModLapHTML, jatekModLapBekotes, jatekModAlaphelyzet,
+} from './jatekszabalyok-blokkok.js';
 
 let jatekok = [];
 let szuro = 'mind';
@@ -34,6 +38,26 @@ function sajatJatekE(jatek) {
 
 function lepesSzam(jatek) {
     return jatek.jatek_lepesek?.[0]?.count ?? null;
+}
+
+// A játék típusa (kártyás, kockás...) és a hozzá tartozó felirat
+const JATEK_TIPUSOK = () => ({
+    kartyas: tr('gt_cards', 'Kártyás'),
+    kockas: tr('gt_dice', 'Kockás'),
+    ugyessegi: tr('gt_skill', 'Ügyességi'),
+    beszelgetos: tr('gt_talk', 'Beszélgetős'),
+    csapatos: tr('gt_team', 'Csapatos'),
+    varosi: tr('gt_city', 'Városi / szabadtéri'),
+    egyeb: tr('gt_other', 'Egyéb'),
+});
+
+// "4–10 fő", "min. 4 fő", "max. 10 fő"
+function letszamSzoveg(jatek) {
+    const min = jatek.min_jatekosok, max = jatek.max_jatekosok;
+    if (min && max) return min === max ? tr('n_people', '{n} fő', { n: min }) : tr('players_range', '{min}–{max} fő', { min, max });
+    if (min) return tr('min_players_n', 'min. {n} fő', { n: min });
+    if (max) return tr('max_players_n', 'max. {n} fő', { n: max });
+    return '';
 }
 
 // ---------- Nézetek és címsor ----------
@@ -113,7 +137,8 @@ function kartyaHTML(jatek) {
     const sajat = sajatJatekE(jatek);
     const n = lepesSzam(jatek);
     const meta = [];
-    if (jatek.min_jatekosok) meta.push(`<span>${tr('min_players_n', 'min. {n} fő', { n: esc(jatek.min_jatekosok) })}</span>`);
+    if (jatek.tipus) meta.push(`<span>${esc(JATEK_TIPUSOK()[jatek.tipus] || '')}</span>`);
+    if (letszamSzoveg(jatek)) meta.push(`<span>${esc(letszamSzoveg(jatek))}</span>`);
     if (n !== null) meta.push(`<span>${tr('rules_n', '{n} szabály', { n })}</span>`);
     if (sajat && jatek.publikus) meta.push(`<span class="jsz-chip kicsi publikus">${tr('public', 'Publikus')}</span>`);
     if (!sajat) meta.push(`<span>${esc(jatek.csoport_nev || tr('other_group', 'másik csoport'))}</span>`);
@@ -196,7 +221,9 @@ function kirajzolasJatek(jatek, lepesek, javaslatok) {
     $('jsz-jatek-cim').textContent = jatek.cim;
 
     const chipek = [];
-    if (jatek.min_jatekosok) chipek.push(`<span class="jsz-chip">${tr('min_players_n', 'min. {n} fő', { n: esc(jatek.min_jatekosok) })}</span>`);
+    if (jatek.tipus) chipek.push(`<span class="jsz-chip publikus">${esc(JATEK_TIPUSOK()[jatek.tipus] || '')}</span>`);
+    if (letszamSzoveg(jatek)) chipek.push(`<span class="jsz-chip">${esc(letszamSzoveg(jatek))}</span>`);
+    if (jatek.idotartam_perc) chipek.push(`<span class="jsz-chip">${esc(tr('about_min', '~{n} perc', { n: jatek.idotartam_perc }))}</span>`);
     chipek.push(jatek.publikus
         ? `<span class="jsz-chip publikus">${tr('public', 'Publikus')}</span>`
         : `<span class="jsz-chip">${tr('group_only', 'Csak a csoportnak')}</span>`);
@@ -215,15 +242,9 @@ function kirajzolasJatek(jatek, lepesek, javaslatok) {
     $('jsz-inditas-gep').hidden = !vanLepes;
     $('jatek-lepesek-ures').hidden = vanLepes;
     $('jsz-szabalyok-cim').textContent = `${tr('rules', 'Szabályok')} · ${lepesek.length}`;
-    $('jsz-lepesek').innerHTML = lepesek.map((lepes, i) => `
-        <li class="jsz-lepes">
-            <span class="jsz-szam" aria-hidden="true">${i + 1}</span>
-            <div class="jsz-lepes-tartalom">
-                ${lepes.cim ? `<h4>${esc(lepes.cim)}</h4>` : ''}
-                ${lepesSzovegHTML(lepes.szoveg)}
-            </div>
-        </li>
-    `).join('');
+    // a blokkok (szöveg, lépések, tábla, pontozás, időzítő) a jatekszabalyok-blokkok.js szerint; minden
+    // felhasználói szöveg ott esc()-en megy át
+    $('jsz-lepesek').innerHTML = `${nezetHTML(lepesek)}`;
 
     // Kiegészítések: más csoportok javaslatai; a saját játéknál elfogadhatók, másénál újat lehet küldeni
     const fuggo = javaslatok.filter(j => !j.elfogadva).length;
@@ -281,6 +302,7 @@ function jatekModMegnyitasa() {
     if ($('jsz-jatekmod').hidden) {
         jmElozoFokusz = document.activeElement;
         jmIndex = 0;
+        jatekModAlaphelyzet(); // új játék: a húzások, pontok, időzítők elölről
     }
     $('jm-jatek').textContent = aktivJatek.cim;
     $('jsz-jatekmod').hidden = false;
@@ -290,6 +312,7 @@ function jatekModMegnyitasa() {
 }
 
 function jatekModBezarasa() {
+    jatekModAlaphelyzet(); // a futó időzítők leállnak
     $('jsz-jatekmod').hidden = true;
     document.body.classList.remove('jatekmod-nyitva');
     (jmElozoFokusz && document.contains(jmElozoFokusz) ? jmElozoFokusz : $('jsz-inditas'))?.focus?.();
@@ -304,11 +327,12 @@ function kirajzolasJatekMod() {
     const halad = $('jm-halad'); // <progress>: a kitöltést a böngésző rajzolja, nem kell stílust írni JS-ből
     halad.max = lepesek.length;
     halad.value = jmIndex + 1;
-    $('jm-lap').innerHTML = `
-        <div class="jm-sorszam">${tr('rule_n', '{n}. szabály', { n: jmIndex + 1 })}</div>
-        ${lepes.cim ? `<h2 class="jm-cim">${esc(lepes.cim)}</h2>` : ''}
-        <div class="jm-szoveg">${lepesSzovegHTML(lepes.szoveg)}</div>
-    `;
+    // a lépések saját sorszáma (a többi blokk nem számít bele)
+    const lepesSorszam = lepesek.slice(0, jmIndex + 1).filter(l => (l.blokk || 'lepes') === 'lepes').length;
+    const lap = $('jm-lap');
+    lap.dataset.blokk = lepes.blokk || 'lepes';
+    lap.innerHTML = `${jatekModLapHTML(lepes, jmIndex, lepesSorszam)}`;
+    jatekModLapBekotes(lap, lepes, jmIndex, kirajzolasJatekMod);
     $('jm-pontok').innerHTML = lepesek.map((_, i) => `<i${i === jmIndex ? ' class="aktiv"' : ''}></i>`).join('');
     const elso = jmIndex === 0;
     const utolso = jmIndex === lepesek.length - 1;
@@ -352,24 +376,29 @@ function szerkesztoMegnyitasa(jatek) {
     $('jatek-leiras-input').value = jatek?.leiras || '';
     $('jatek-min-jatekosok-input').value = jatek?.min_jatekosok || '';
     $('jatek-eszkozok-input').value = jatek?.eszkozok || '';
+    $('jatek-max-jatekosok-input').value = jatek?.max_jatekosok || '';
+    $('jatek-idotartam-input').value = jatek?.idotartam_perc || '';
+    $('jatek-tipus-input').value = jatek?.tipus || '';
     document.querySelector(`input[name="jsz-lathato"][value="${jatek?.publikus ? 'mindenki' : 'csoport'}"]`).checked = true;
     $('jatek-szerkeszto-allapot').textContent = '';
 
     const kontener = $('jatek-lepesek-szerkeszto');
     kontener.innerHTML = '';
     const lepesek = jatek ? (reszletek.get(jatek.id)?.lepesek || []) : [];
-    (lepesek.length ? lepesek : [{}]).forEach(l => szabalySorHozzaadasa(l.cim || '', l.szoveg || '', false));
+    (lepesek.length ? lepesek : [{}]).forEach(l => szabalySorHozzaadasa(l.blokk || 'lepes', l, false));
     // új játéknál az egyetlen üres szabály nyitva, szerkesztésnél mind csukva (egy sorban a cím)
     if (!lepesek.length) szabalyNyitas(kontener.firstElementChild, true, false);
     szamozas();
     $('jatek-cim-input').focus({ preventScroll: true });
 }
 
-function szabalySorHozzaadasa(cim = '', szoveg = '', nyitva = true) {
+// Egy blokk sora a szerkesztőben: fejléc (fogó, sorszám/típus, felirat, kuka) és a lenyitható test.
+// A "lepes" teste itt készül (felvezető szöveg + elágazások), a többi típusé a jatekszabalyok-blokkok.js-ben.
+function szabalySorHozzaadasa(blokk = 'lepes', l = {}, nyitva = true) {
     const kontener = $('jatek-lepesek-szerkeszto');
-    const { bekezdes, kimenetek } = lepesSzovegFelbont(szoveg);
     const sor = document.createElement('li');
     sor.className = 'jsz-szk';
+    sor.dataset.blokk = blokk;
     sor.innerHTML = `
         <div class="jsz-szk-fej">
             <button type="button" class="jsz-fogo" aria-label="${tr('drag_rule', 'Áthelyezés (húzd, vagy a fel/le nyíllal)')}">⋮⋮</button>
@@ -377,28 +406,34 @@ function szabalySorHozzaadasa(cim = '', szoveg = '', nyitva = true) {
             <button type="button" class="jsz-szk-cim" aria-expanded="false"></button>
             <button type="button" class="jsz-szk-torles" aria-label="${tr('rule_delete', 'Szabály törlése')}"><span class="rajz-ikon rajz-kuka" aria-hidden="true"></span></button>
         </div>
-        <div class="jsz-szk-test" hidden>
+        <div class="jsz-szk-test" hidden></div>
+    `;
+    const test = sor.querySelector('.jsz-szk-test');
+    if (blokk === 'lepes') {
+        const { bekezdes, kimenetek } = lepesSzovegFelbont(l.szoveg || '');
+        test.innerHTML = `
             <input type="text" class="jsz-mezo jatek-lepes-cim-input" maxlength="80" placeholder="${tr('rule_title_ph', 'Szabály címe (pl. Ász – vízesés)')}" aria-label="${tr('rule_title', 'Szabály címe')}">
             <textarea class="jsz-mezo jatek-lepes-szoveg-input" maxlength="2000" rows="3" placeholder="${tr('rule_text_ph', 'Mi a szabály?')}" aria-label="${tr('rule_text', 'Szabály szövege')}"></textarea>
             <div class="jsz-elagazasok"></div>
             <button type="button" class="jsz-link jsz-uj-elagazas">+ ${tr('add_branch', 'Elágazás (Ha… → akkor…)')}</button>
-        </div>
-    `;
-    sor.querySelector('.jatek-lepes-cim-input').value = cim;
-    sor.querySelector('.jatek-lepes-szoveg-input').value = bekezdes;
-    const elagazasok = sor.querySelector('.jsz-elagazasok');
-    kimenetek.forEach(k => elagazasHozzaadasa(elagazasok, k.feltetel, k.kovetkezmeny));
+        `;
+        test.querySelector('.jatek-lepes-cim-input').value = l.cim || '';
+        test.querySelector('.jatek-lepes-szoveg-input').value = bekezdes;
+        const elagazasok = test.querySelector('.jsz-elagazasok');
+        kimenetek.forEach(k => elagazasHozzaadasa(elagazasok, k.feltetel, k.kovetkezmeny));
+        test.querySelector('.jsz-uj-elagazas').addEventListener('click', () => elagazasHozzaadasa(elagazasok, '', '', true));
+    } else {
+        blokkTestEpit(test, blokk, l);
+    }
 
-    sor.querySelector('.jsz-uj-elagazas').addEventListener('click', () => elagazasHozzaadasa(elagazasok, '', '', true));
-    sor.querySelector('.jsz-szk-cim').addEventListener('click', () => szabalyNyitas(sor, sor.querySelector('.jsz-szk-test').hidden));
+    sor.querySelector('.jsz-szk-cim').addEventListener('click', () => szabalyNyitas(sor, test.hidden));
     sor.querySelector('.jsz-szk-torles').addEventListener('click', () => {
         const kovetkezo = sor.nextElementSibling || sor.previousElementSibling;
         sor.remove();
         szamozas();
         (kovetkezo?.querySelector('.jsz-szk-cim') || $('jatek-uj-lepes-gomb')).focus();
     });
-    sor.querySelector('.jatek-lepes-cim-input').addEventListener('input', () => cimFrissites(sor));
-    sor.querySelector('.jatek-lepes-szoveg-input').addEventListener('input', () => cimFrissites(sor));
+    test.addEventListener('input', () => cimFrissites(sor));
     fogoBekotese(sor);
     kontener.appendChild(sor);
     cimFrissites(sor);
@@ -417,20 +452,36 @@ function szabalyNyitas(sor, nyitva, fokusz = true) {
     sor.classList.toggle('nyitva', nyitva);
     sor.querySelector('.jsz-szk-test').hidden = !nyitva;
     sor.querySelector('.jsz-szk-cim').setAttribute('aria-expanded', String(nyitva));
-    if (nyitva && fokusz) sor.querySelector('.jatek-lepes-cim-input').focus();
+    if (nyitva && fokusz) sor.querySelector('.jsz-szk-test input, .jsz-szk-test textarea')?.focus();
 }
 
 function cimFrissites(sor) {
+    const gomb = sor.querySelector('.jsz-szk-cim');
+    if (sor.dataset.blokk !== 'lepes') {
+        const { szoveg, halvany } = blokkOsszefoglalo(sor, sor.dataset.blokk);
+        gomb.textContent = szoveg;
+        gomb.classList.toggle('halvany', halvany);
+        return;
+    }
     const cim = sor.querySelector('.jatek-lepes-cim-input').value.trim();
     const szoveg = sor.querySelector('.jatek-lepes-szoveg-input').value.trim().split('\n')[0];
-    const gomb = sor.querySelector('.jsz-szk-cim');
     gomb.textContent = cim || szoveg || tr('untitled_rule', 'Új szabály');
     gomb.classList.toggle('halvany', !cim);
 }
 
+// a lépések sorszámot kapnak, a többi blokk a típusa első betűjét/ikonját (a felirat a típus neve)
 function szamozas() {
-    $('jatek-lepesek-szerkeszto').querySelectorAll('.jsz-szk').forEach((sor, i) => {
-        sor.querySelector('.jsz-szam').textContent = i + 1;
+    let n = 0;
+    $('jatek-lepesek-szerkeszto').querySelectorAll('.jsz-szk').forEach((sor) => {
+        const jel = sor.querySelector('.jsz-szam');
+        if (sor.dataset.blokk === 'lepes') {
+            n += 1;
+            jel.textContent = n;
+            jel.removeAttribute('title');
+        } else {
+            jel.textContent = { szoveg: '¶', tabla: '⇄', pontozas: '±', idozito: '⏱' }[sor.dataset.blokk] || '•';
+            jel.title = blokkNev(sor.dataset.blokk);
+        }
     });
 }
 
@@ -491,23 +542,23 @@ function fogoBekotese(sor) {
     });
 }
 
-function leptetes(irany) {
-    const mezo = $('jatek-min-jatekosok-input');
+function leptetes(irany, mezoId = 'jatek-min-jatekosok-input') {
+    const mezo = $(mezoId);
     const ertek = parseInt(mezo.value, 10) || (irany > 0 ? 1 : 2);
     mezo.value = Math.max(1, Math.min(99, ertek + irany));
 }
 
 function szerkesztoLepesekOsszegyujtese() {
     return Array.from(document.querySelectorAll('#jatek-lepesek-szerkeszto .jsz-szk')).map(sor => {
+        if (sor.dataset.blokk !== 'lepes') return blokkOsszegyujt(sor, sor.dataset.blokk);
         const kimenetek = Array.from(sor.querySelectorAll('.jsz-elagazas-sor')).map(ks => ({
             feltetel: ks.querySelector('.jatek-kimenet-feltetel-input').value.trim(),
             kovetkezmeny: ks.querySelector('.jatek-kimenet-kovetkezmeny-input').value.trim(),
         })).filter(k => k.feltetel || k.kovetkezmeny);
-        return {
-            cim: sor.querySelector('.jatek-lepes-cim-input').value.trim() || null,
-            szoveg: lepesSzovegEpit(sor.querySelector('.jatek-lepes-szoveg-input').value, kimenetek),
-        };
-    }).filter(l => l.szoveg.length > 0).map((l, idx) => ({ sorrend: idx, ...l }));
+        const szoveg = lepesSzovegEpit(sor.querySelector('.jatek-lepes-szoveg-input').value, kimenetek);
+        if (!szoveg) return null;
+        return { blokk: 'lepes', cim: sor.querySelector('.jatek-lepes-cim-input').value.trim() || null, szoveg, adat: null };
+    }).filter(Boolean).map((l, idx) => ({ sorrend: idx, ...l }));
 }
 
 let mentesFolyamatban = false;
@@ -526,6 +577,12 @@ async function jatekMentese() {
     const minJatekosokRaw = $('jatek-min-jatekosok-input').value;
     const minJatekosok = minJatekosokRaw ? Math.max(1, Math.min(99, parseInt(minJatekosokRaw, 10) || 1)) : null;
     const eszkozok = $('jatek-eszkozok-input').value.trim() || null;
+    const maxRaw = $('jatek-max-jatekosok-input').value;
+    let maxJatekosok = maxRaw ? Math.max(1, Math.min(99, parseInt(maxRaw, 10) || 1)) : null;
+    if (minJatekosok && maxJatekosok && maxJatekosok < minJatekosok) maxJatekosok = minJatekosok;
+    const idoRaw = $('jatek-idotartam-input').value;
+    const idotartam = idoRaw ? Math.max(1, Math.min(1440, parseInt(idoRaw, 10) || 1)) : null;
+    const tipus = $('jatek-tipus-input').value || null;
     const publikus = $('jatek-publikus-input').checked;
     const lepesek = szerkesztoLepesekOsszegyujtese();
 
@@ -547,6 +604,7 @@ async function jatekMentese() {
         const { data: jatekId, error } = await adat.jatekMentese({
             jatekId: szerkesztettJatekId,
             cim, leiras, minJatekosok, eszkozok, publikus, lepesek,
+            tipus, maxJatekosok, idotartam,
             groupId: sajatGroup.id,
             csoportNev: sajatGroup.group_name,
         });
@@ -658,8 +716,9 @@ function esemenyekBekotese() {
     $('szerk-megse-gomb').addEventListener('click', vissza);
     $('szerk-mentes-gomb').addEventListener('click', jatekMentese);
     $('szerk-mentes-also').addEventListener('click', jatekMentese);
-    $('jatek-uj-lepes-gomb').addEventListener('click', () => szabalySorHozzaadasa());
-    document.querySelectorAll('.jsz-lepteto-gomb').forEach(g => g.addEventListener('click', () => leptetes(Number(g.dataset.lep))));
+    $('jatek-uj-lepes-gomb').addEventListener('click', () => szabalySorHozzaadasa('lepes'));
+    document.querySelectorAll('.jsz-uj-blokk').forEach(g => g.addEventListener('click', () => szabalySorHozzaadasa(g.dataset.blokk)));
+    document.querySelectorAll('.jsz-lepteto-gomb').forEach(g => g.addEventListener('click', () => leptetes(Number(g.dataset.lep), g.dataset.mezo)));
 
     $('jm-bezar').addEventListener('click', vissza);
     $('jm-elozo').addEventListener('click', () => jmLep(-1));
