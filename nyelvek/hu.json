@@ -1277,5 +1277,16 @@
     "idea_hike": "Kirándulás",
     "idea_movie": "Moziest",
     "idea_trip": "Közös utazás",
-    "your_color_hint": "Ezzel a színnel látszol a Tabellán és a Tartozásoknál."
+    "your_color_hint": "Ezzel a színnel látszol a Tabellán és a Tartozásoknál.",
+    "all_day": "Egész nap",
+    "multi_day": "Több napos",
+    "first_day": "Első nap",
+    "last_day": "Utolsó nap",
+    "time_label": "Időpont",
+    "start_time": "Kezdés",
+    "end_time": "Vége",
+    "ongoing": "Most zajlik",
+    "err_last_day": "Az utolsó nap legyen későbbi az elsőnél.",
+    "err_start_time": "Adj meg kezdési időt.",
+    "err_end_time": "A vége legyen későbbi a kezdésnél."
 }

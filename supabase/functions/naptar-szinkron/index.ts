@@ -13,7 +13,8 @@
 //   Új megosztásnál a Google e-mailt küld neki, abban egyszer hozzá kell adnia a naptárt.
 // - "esemeny": új eseménynél felveszi a Google-naptárba (és visszaírja az esemenyek.google_esemeny_id-t),
 //   módosításnál frissíti, törlésnél törli.
-// - Az események egész naposak (az esemenyek.datum csak dátum).
+// - Egy esemény egész napos (csak datum), vagy időpontos (kezdo_ido, opcionálisan veg_ido);
+//   több napos, ha van veg_datum (az utolsó nap, beleértve).
 // Titkos beállítás: GOOGLE_SERVICE_ACCOUNT (a robotfiók JSON-kulcsának teljes tartalma).
 // Telepítés: supabase functions deploy naptar-szinkron --no-verify-jwt
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -124,15 +125,39 @@ async function csoportNaptar(cs: Csoport): Promise<string> {
 async function jovobeliEsemenyekFeltoltese(cs: Csoport) {
     const ma = new Intl.DateTimeFormat('sv-SE', { timeZone: IDOZONA }).format(new Date());
     const { data } = await admin.from('esemenyek')
-        .select('id, cim, datum, felvette_id, google_esemeny_id')
-        .eq('group_code', cs.group_code).gte('datum', ma).is('google_esemeny_id', null);
+        .select('id, cim, datum, veg_datum, kezdo_ido, veg_ido, felvette_id, google_esemeny_id')
+        .eq('group_code', cs.group_code).or(`datum.gte.${ma},veg_datum.gte.${ma}`).is('google_esemeny_id', null);
     for (const e of data || []) await esemenyFelvetele(cs, e);
 }
 
 // ---------------------------------------------------------------------------
 // Események
 // ---------------------------------------------------------------------------
-type Esemeny = { id: number; cim: string; datum: string; felvette_id: string | null; google_esemeny_id: string | null };
+type Esemeny = {
+    id: number; cim: string; datum: string; veg_datum: string | null;
+    kezdo_ido: string | null; veg_ido: string | null;
+    felvette_id: string | null; google_esemeny_id: string | null;
+};
+
+// "18:00" + 1 óra -> "19:00" (éjfél után a következő nap); [datum, ido]
+const egyOraMulva = (datum: string, ido: string): [string, string] => {
+    const [o, p] = ido.split(':').map(Number);
+    if (o + 1 < 24) return [datum, `${String(o + 1).padStart(2, '0')}:${String(p).padStart(2, '0')}`];
+    return [kovetkezoNap(datum), `00:${String(p).padStart(2, '0')}`];
+};
+
+// Google-naptár kezdés/vége: egész napos -> date (a vége kizárólagos, ezért +1 nap);
+// időpontos -> dateTime a csoport időzónájában (vége nélkül 1 órás)
+function idotartam(e: Esemeny) {
+    const utolso = e.veg_datum || e.datum;
+    if (!e.kezdo_ido) return { start: { date: e.datum }, end: { date: kovetkezoNap(utolso) } };
+    const kezdo = e.kezdo_ido.slice(0, 5);
+    const [vegNap, vegIdo] = e.veg_ido ? [utolso, e.veg_ido.slice(0, 5)] : egyOraMulva(utolso, kezdo);
+    return {
+        start: { dateTime: `${e.datum}T${kezdo}:00`, timeZone: IDOZONA },
+        end: { dateTime: `${vegNap}T${vegIdo}:00`, timeZone: IDOZONA },
+    };
+}
 
 const kovetkezoNap = (datum: string) => {
     const d = new Date(`${datum}T00:00:00Z`);
@@ -149,8 +174,7 @@ async function esemenyTorzs(e: Esemeny) {
     return {
         summary: e.cim,
         description: leiras,
-        start: { date: e.datum },
-        end: { date: kovetkezoNap(e.datum) },   // egész napos esemény: a vége a következő nap (kizárólagos)
+        ...idotartam(e),
         transparency: 'transparent',            // ne foglalja el a naptárat ("szabad" marad)
     };
 }
@@ -178,7 +202,7 @@ async function esemenyMuvelet(adat: { id?: number; torolve?: boolean; group_code
     }
 
     const { data: e } = await admin.from('esemenyek')
-        .select('id, cim, datum, felvette_id, google_esemeny_id').eq('id', adat.id).maybeSingle();
+        .select('id, cim, datum, veg_datum, kezdo_ido, veg_ido, felvette_id, google_esemeny_id').eq('id', adat.id).maybeSingle();
     if (!e) return { kihagyva: 'az esemény már nincs meg' };
     if (!e.google_esemeny_id) {
         await esemenyFelvetele(cs, e);

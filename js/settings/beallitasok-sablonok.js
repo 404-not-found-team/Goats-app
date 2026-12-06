@@ -17,14 +17,14 @@ const IKON = {
 export { IKON };
 
 // Az al-ablakok (Csoport adatok, Beállítások) fejléce a közös ablak (css/elemek/ablak.css) sávja:
-// balra ‹ vissza a profil menübe, középen a cím, jobbra × bezárás
+// balra × bezárás (mint minden ablakban), középen a cím
 //const NYIL_VISSZA = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>';
 const X_IKON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>';
 const visszaFejlec = (cim, cimId, bezarId) => `
       <div class="ablak-fej">
-        <p></p>
+        <button type="button" id="${bezarId}" class="ablak-bezar" aria-label="${tr('close', 'Bezárás')}">${X_IKON}</button>
         <h2 id="${cimId}" class="ablak-cim">${cim}</h2>
-        <button type="button" id="${bezarId}" class="ablak-bezar ablak-bezar-jobbra" aria-label="${tr('close', 'Bezárás')}">${X_IKON}</button>
+        <p></p>
       </div>`;
 
 const BELEPES_MODAL = `

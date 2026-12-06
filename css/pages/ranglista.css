@@ -748,59 +748,6 @@
     cursor: default;
 }
 
-/* Kapcsoló (a 2. szín be/ki) */
-.kapcsolo {
-    position: relative;
-    flex-shrink: 0;
-    width: 40px;
-    height: 24px;
-    cursor: pointer;
-}
-
-.kapcsolo input {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    opacity: 0;
-    cursor: pointer;
-}
-
-.kapcsolo-csuszka {
-    position: absolute;
-    inset: 0;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--text-secondary) 45%, var(--inner-bg));
-    pointer-events: none;
-    transition: background 0.15s ease;
-}
-
-.kapcsolo-csuszka::after {
-    content: '';
-    position: absolute;
-    top: 3px;
-    left: 3px;
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    background: var(--kapcsolo-gomb);
-    transition: transform 0.15s ease;
-}
-
-.kapcsolo input:checked + .kapcsolo-csuszka {
-    background: var(--accent-color);
-}
-
-.kapcsolo input:checked + .kapcsolo-csuszka::after {
-    transform: translateX(16px);
-}
-
-.kapcsolo input:focus-visible + .kapcsolo-csuszka {
-    outline: 2px solid var(--accent-text);
-    outline-offset: 2px;
-}
-
 /* Forma: vízszintesen görgethető csempék, a kiválasztott kiemelés színű kerettel */
 .forma-valaszto {
     display: flex;

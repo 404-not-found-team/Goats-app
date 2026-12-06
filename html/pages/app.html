@@ -140,7 +140,18 @@
                 <div class="ablak-torzs">
                     <div class="ablak-csoport">
                         <label class="ablak-sor"><span class="ablak-cimke" data-i18n="name">Név</span><input type="text" id="esemeny-cim-input" class="ablak-mezo" maxlength="80" autocomplete="off" data-i18n-attr="placeholder:event_name" placeholder="Esemény neve" /></label>
-                        <label class="ablak-sor"><span class="ablak-cimke" data-i18n="when_short">Mikor?</span><input type="date" id="esemeny-datum-input" class="ablak-mezo" /></label>
+                        <label class="ablak-sor"><span id="esemeny-datum-cimke" class="ablak-cimke" data-i18n="when_short">Mikor?</span><input type="date" id="esemeny-datum-input" class="ablak-mezo" /></label>
+                        <label id="esemeny-veg-sor" class="ablak-sor" hidden><span class="ablak-cimke" data-i18n="last_day">Utolsó nap</span><input type="date" id="esemeny-veg-datum" class="ablak-mezo" /></label>
+                        <div id="esemeny-ido-sor" class="ablak-sor esemeny-ido-sor" hidden>
+                            <span class="ablak-cimke" data-i18n="time_label">Időpont</span>
+                            <input type="time" id="esemeny-kezdo-ido" class="ablak-mezo" aria-label="Kezdés" data-i18n-attr="aria-label:start_time" />
+                            <span class="esemeny-ido-kotojel" aria-hidden="true">–</span>
+                            <input type="time" id="esemeny-veg-ido" class="ablak-mezo" aria-label="Vége" data-i18n-attr="aria-label:end_time" />
+                        </div>
+                    </div>
+                    <div class="ablak-csoport">
+                        <label class="ablak-sor"><span class="ablak-sor-szoveg" data-i18n="all_day">Egész nap</span><span class="kapcsolo"><input type="checkbox" id="esemeny-egesz" checked /><span class="kapcsolo-csuszka" aria-hidden="true"></span></span></label>
+                        <label class="ablak-sor"><span class="ablak-sor-szoveg" data-i18n="multi_day">Több napos</span><span class="kapcsolo"><input type="checkbox" id="esemeny-tobb" /><span class="kapcsolo-csuszka" aria-hidden="true"></span></span></label>
                     </div>
                 </div>
             </div>
@@ -157,7 +168,18 @@
                 <div class="ablak-torzs">
                     <div class="ablak-csoport">
                         <label class="ablak-sor"><span class="ablak-cimke" data-i18n="name">Név</span><input type="text" id="szerkeszt-esemeny-cim" class="ablak-mezo" maxlength="80" autocomplete="off" /></label>
-                        <label class="ablak-sor"><span class="ablak-cimke" data-i18n="when_short">Mikor?</span><input type="date" id="szerkeszt-esemeny-datum" class="ablak-mezo" /></label>
+                        <label class="ablak-sor"><span id="szerkeszt-esemeny-datum-cimke" class="ablak-cimke" data-i18n="when_short">Mikor?</span><input type="date" id="szerkeszt-esemeny-datum" class="ablak-mezo" /></label>
+                        <label id="szerkeszt-esemeny-veg-sor" class="ablak-sor" hidden><span class="ablak-cimke" data-i18n="last_day">Utolsó nap</span><input type="date" id="szerkeszt-esemeny-veg-datum" class="ablak-mezo" /></label>
+                        <div id="szerkeszt-esemeny-ido-sor" class="ablak-sor esemeny-ido-sor" hidden>
+                            <span class="ablak-cimke" data-i18n="time_label">Időpont</span>
+                            <input type="time" id="szerkeszt-esemeny-kezdo-ido" class="ablak-mezo" aria-label="Kezdés" data-i18n-attr="aria-label:start_time" />
+                            <span class="esemeny-ido-kotojel" aria-hidden="true">–</span>
+                            <input type="time" id="szerkeszt-esemeny-veg-ido" class="ablak-mezo" aria-label="Vége" data-i18n-attr="aria-label:end_time" />
+                        </div>
+                    </div>
+                    <div class="ablak-csoport">
+                        <label class="ablak-sor"><span class="ablak-sor-szoveg" data-i18n="all_day">Egész nap</span><span class="kapcsolo"><input type="checkbox" id="szerkeszt-esemeny-egesz" checked /><span class="kapcsolo-csuszka" aria-hidden="true"></span></span></label>
+                        <label class="ablak-sor"><span class="ablak-sor-szoveg" data-i18n="multi_day">Több napos</span><span class="kapcsolo"><input type="checkbox" id="szerkeszt-esemeny-tobb" /><span class="kapcsolo-csuszka" aria-hidden="true"></span></span></label>
                     </div>
                     <button type="button" id="torol-esemeny-btn" class="ablak-veszely-gomb" data-i18n="delete">Törlés</button>
                 </div>

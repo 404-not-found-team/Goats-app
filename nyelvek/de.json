@@ -1292,5 +1292,16 @@
     "idea_hike": "Ausflug",
     "idea_movie": "Filmabend",
     "idea_trip": "Gemeinsame Reise",
-    "your_color_hint": "Mit dieser Farbe erscheinst du in der Tabelle und bei den Schulden."
+    "your_color_hint": "Mit dieser Farbe erscheinst du in der Tabelle und bei den Schulden.",
+    "all_day": "Ganztägig",
+    "multi_day": "Mehrtägig",
+    "first_day": "Erster Tag",
+    "last_day": "Letzter Tag",
+    "time_label": "Uhrzeit",
+    "start_time": "Beginn",
+    "end_time": "Ende",
+    "ongoing": "Läuft gerade",
+    "err_last_day": "Der letzte Tag muss nach dem ersten liegen.",
+    "err_start_time": "Gib eine Startzeit an.",
+    "err_end_time": "Das Ende muss nach dem Beginn liegen."
 }
