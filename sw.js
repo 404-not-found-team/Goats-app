@@ -1,6 +1,6 @@
 // Cache verzió: minden éles kiadás után EMELD (pl. 'goats-v8'), hogy a felhasználók
 // eszközén a régi, lecserélt fájlok biztosan frissüljenek.
-const CACHE_NEV = 'goats-v197';
+const CACHE_NEV = 'goats-v198';
 
 // Az italok rétegképei (a ?v= verzióval együtt) külön, tartós tárba kerülnek: onnan azonnal jönnek,
 // nem kérjük le őket újra minden megnyitáskor, és a CACHE_NEV emelésekor sem törlődnek (az activate a
@@ -140,7 +140,7 @@ const BEJELENTKEZES = [
 ];
 
 const FOOLDAL = [
-    'html/pages/app.html',
+    'app/',
     'css/pages/fooldal.css',
     'js/pages/app/app-orzo.js',
     'js/pages/app/galeria.js',
@@ -148,7 +148,7 @@ const FOOLDAL = [
 ];
 
 const RANGLISTA = [
-    'html/pages/ranglista.html',
+    'ranglista/',
     'css/pages/ranglista.css',
     'css/pages/ranglista-ablakok.css',
     'js/pages/ranglista/ranglista.js',
@@ -164,7 +164,7 @@ const RANGLISTA = [
 ];
 
 const TARTOZASOK = [
-    'html/pages/tartozasok.html',
+    'tartozasok/',
     'css/pages/tartozasok.css',
     'js/pages/tartozasok/tartozasok.js',
     'js/pages/tartozasok/tartozasok-elosztas.js',
@@ -173,7 +173,7 @@ const TARTOZASOK = [
 ];
 
 const TERVEK = [
-    'html/pages/tervek.html',
+    'tervek/',
     'css/pages/tervek.css',
     'js/pages/tervek/tervek.js',
     'js/pages/tervek/tervek-adat.js',
@@ -181,7 +181,7 @@ const TERVEK = [
 ];
 
 const KEPEK = [
-    'html/pages/kepek.html',
+    'kepek/',
     'css/pages/kepek.css',
     'js/pages/kepek/kepek.js',
     'js/pages/kepek/kepek-adat.js',
@@ -190,7 +190,7 @@ const KEPEK = [
 ];
 
 const HANYNAPJA = [
-    'html/pages/hanynapja.html',
+    'hanynapja/',
     'css/pages/hanynapja.css',
     'js/pages/hanynapja/hanynapja.js',
     'js/pages/hanynapja/hanynapja-adat.js',
@@ -200,7 +200,7 @@ const HANYNAPJA = [
 ];
 
 const GOATSGAME = [
-    'html/pages/goatsgame.html',
+    'goatsgame/',
     'css/pages/goatsgame.css',
     'js/pages/goatsgame/goatsgame.js',
     'js/pages/goatsgame/goatsgame-adat.js',
@@ -208,7 +208,7 @@ const GOATSGAME = [
 ];
 
 const JATEKSZABALYOK = [
-    'html/pages/jatekszabalyok.html',
+    'jatekszabalyok/',
     'css/pages/jatekszabalyok.css',
     'css/pages/jatekszabalyok-szerkeszto.css',
     'css/pages/jatekszabalyok-jatekmod.css',
@@ -219,7 +219,7 @@ const JATEKSZABALYOK = [
 ];
 
 const ADMIN = [
-    'html/pages/admin.html',
+    'admin/',
     'css/pages/admin.css',
     'js/pages/admin/admin.js',
     'js/pages/admin/admin-adat.js',
@@ -229,23 +229,23 @@ const ADMIN = [
 ];
 
 const TESZTELOK = [
-    'html/pages/tesztelok.html',
+    'tesztelok/',
     'css/pages/tesztelok.css',
     'js/pages/tesztelok/tesztelok.js',
     'js/pages/tesztelok/tesztelok-ujdonsagok.js',
 ];
 
 const UJDONSAGOK = [
-    'html/pages/ujdonsagok.html',
+    'ujdonsagok/',
     'js/pages/tesztelok/ujdonsagok.js',
 ];
 
 const JOGI = [
-    'html/jogi/',
-    'html/jogi/privacy.html',
-    'html/jogi/felhasznalasi-feltetelek.html',
-    'html/jogi/fiok-torles.html',
-    'html/jogi/impresszum.html',
+    'jogi/',
+    'jogi/privacy/',
+    'jogi/felhasznalasi-feltetelek/',
+    'jogi/fiok-torles/',
+    'jogi/impresszum/',
     'css/pages/jogi.css',
 ];
 
@@ -373,12 +373,14 @@ self.addEventListener('fetch', (event) => {
 
 // ---------- Push-értesítések (supabase/functions/push-kuldes küldi) ----------
 // A tartalom JSON: { cim, szoveg, url, tag }. Az url az app egyik oldala, a gyökérhez viszonyítva
-// (pl. "html/pages/tartozasok.html"). A régebbi alakok is működnek: a mappa nélküli
-// ("tartozasok.html") és az oldalak/ mappás ("oldalak/tartozasok.html") cím is a html/pages/-be kerül
-// (a push-kuldes függvény és a régi értesítések még így küldhetik).
+// (pl. "tartozasok/" vagy "admin/#jelentesek"). A régebbi alakokat is az új helyre fordítjuk: a mappa
+// nélküli ("tartozasok.html"), az oldalak/ és a html/pages/ mappás ("oldalak/tartozasok.html") cím is
+// a "tartozasok/" oldalra visz (a push-kuldes függvény és a régi értesítések még így küldhetik).
 const ertesitesCel = (url) => {
-    const ut = (url || 'html/pages/app.html').replace(/^oldalak\//, 'html/pages/');
-    return ut.includes('/') ? ut : 'html/pages/' + ut;
+    const [, utvonal, tobbi] = (url || 'app/').match(/^([^?#]*)(.*)$/);
+    const nev = utvonal.replace(/^(html\/pages\/|oldalak\/)/, '').replace(/\.html$/, '');
+    if (!nev || nev === 'index') return './' + tobbi;
+    return (nev.endsWith('/') ? nev : nev + '/') + tobbi;
 };
 
 self.addEventListener('push', (event) => {

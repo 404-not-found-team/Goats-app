@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="hu">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; worker-src 'self' blob:; style-src 'self'; style-src-attr 'none'; img-src 'self' data: blob: https:; font-src 'self'; connect-src 'self' https://bvositlxbeqztnhdembx.supabase.co wss://bvositlxbeqztnhdembx.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self';">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <!-- Bejelentkezés mögötti oldal: ne kerüljön a keresőkbe -->
+    <meta name="robots" content="noindex">
+    <title data-i18n="title_debts">ATG - Tartozások</title>
+    <link rel="icon" href="../favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="192x192" href="../img/favicon-192.png">
+    <link rel="manifest" href="../manifest.json">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/pages/tartozasok.css">
+    <link rel="stylesheet" href="../css/elemek/tartozasok-egyenlitese.css">
+
+    <link rel="preconnect" href="https://bvositlxbeqztnhdembx.supabase.co" crossorigin>
+    <link rel="modulepreload" href="../js/main.js">
+    <script src="../js/segedek/nyelv.js"></script>
+    <script src="../js/kulso/supabase-js-2.117.2.js"></script>
+
+    <script type="module" src="../js/main.js"></script>
+    <script src="../js/segedek/szin-osztaly.js"></script>
+    <script src="../js/segedek/csoport-kod.js"></script>
+    <script type="module" src="../js/pages/tartozasok/tartozasok.js"></script>
+    <script src="../js/segedek/html-esemenyek.js" defer></script>
+</head>
+
+<body data-oldal="tartozasok">
+    <div class="jobb-sav">
+        <div class="jobb-kontenet">
+            <ul id="navBar"></ul>
+        </div>
+
+    <div class="fejlec-gombok-tarolo">
+        <h1 data-i18n="debts_title">Tartozások</h1>
+        <div class="fejlec-gombok">
+            <button type="button" id="uj-tartozas-gomb" class="fejlec-gomb csak-teljes" data-katt="nyisdUjTartozasModal" data-i18n="new_debt">Új tartozás</button>
+            <button type="button" id="uj-tartozas-gomb-rovid" class="fejlec-gomb csak-rovid" data-katt="nyisdUjTartozasModal" data-i18n-attr="aria-label:new_debt" aria-label="Új tartozás"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+        </div>
+    </div>
+
+    <!-- Bal oldalt a saját egyenleg, jobbra a csoport: tagonként címkék ("+3 000 Ákostól", "−500 Ferinek").
+         Egy címkére koppintva nyílik a pár tételeinek panelje (telefonon alulról felcsúszó lap). A tartozasok.js tölti. -->
+    <div class="container-tartozasok tartozas-elrendezes">
+        <section id="sajat-egyenleg" class="sajat-egyenleg" aria-labelledby="sajat-egyenleg-cim" hidden>
+            <h2 id="sajat-egyenleg-cim" data-i18n="my_balance">Az én egyenlegem</h2>
+            <b id="egyenleg-netto" class="egyenleg-netto">0 Ft</b>
+            <div id="egyenleg-sorok" class="egyenleg-sorok"></div>
+        </section>
+
+        <div class="tartozas-jobb">
+            <!-- A saját sor fent, Az én egyenlegem kártyán van; itt a többiek, mindig nyitva.
+                 Akinek nincs nyitott tartozása, annál egy sorban a neve mellett: "rendezve". -->
+            <section class="csoport-tartozasok" aria-labelledby="csoport-tartozasok-cim">
+                <div class="csoport-osszegzo">
+                    <h2 id="csoport-tartozasok-cim" class="csoport-osszegzo-cim" data-i18n="group_debts_others">A csoport többi tartozása</h2>
+                    <span id="csoport-db" class="csoport-db"></span>
+                </div>
+                <div id="csoport-sorok" class="csoport-sorok"></div>
+                <div id="regi-tetelek" class="regi-tetelek" hidden></div>
+            </section>
+
+            <!-- Legutóbbi tételek: az utolsó tartozások és egyenlítések időrendben (tartozasok.js, rajzolLegutobbit) -->
+            <section id="legutobbi" class="csoport-tartozasok legutobbi" aria-labelledby="legutobbi-cim" hidden>
+                <div class="csoport-osszegzo">
+                    <h2 id="legutobbi-cim" class="csoport-osszegzo-cim" data-i18n="recent_items">Legutóbbi tételek</h2>
+                </div>
+                <div id="legutobbi-sorok" class="legutobbi-sorok"></div>
+                <button type="button" id="legutobbi-tobb" class="legutobbi-tobb" aria-controls="legutobbi-sorok" hidden></button>
+            </section>
+        </div>
+    </div>
+
+    <!-- A pár-panel asztali nézeten külön kártya a fő konténer ALATT (nem benne); telefonon alulról felcsúszó lap.
+         A .jobb-sav rácsa a tartalom-oszlopba sorolja, a szélessége a konténerével egyezik. -->
+    <div id="par-hatter" class="par-hatter" hidden></div>
+    <section id="par-reszletek" class="par-reszletek" aria-labelledby="par-cim" hidden>
+        <!-- fejléc a közös ablak sávja: × · "Zalán → Feri" -->
+        <div class="par-fejlec ablak-fej">
+            <button type="button" id="par-bezar" class="ablak-bezar" data-i18n-attr="aria-label:close" aria-label="Bezárás"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+            <h3 id="par-cim" class="ablak-cim par-cim" tabindex="-1"></h3>
+        </div>
+        <div class="par-torzs">
+            <!-- a nyitott összeg nagyban, alatta egy mondatban, ki kinek tartozik -->
+            <div class="par-hos">
+                <span id="par-osszeg" class="par-osszeg"></span>
+                <span id="par-alcim" class="par-alcim"></span>
+            </div>
+            <div id="par-egyenlites" class="par-egyenlites ablak-csoport" hidden></div>
+            <!-- tételek és előzmények: a tartozasok-egyenlites.js tölti -->
+            <div id="par-tetelek" class="par-tetelek"></div>
+        </div>
+        <!-- alul: az összes nyitott tétel kifizetése egyszerre -->
+        <div id="par-lab" class="par-lab" hidden>
+            <button type="button" id="par-mind-kifizetve" class="par-mind-gomb"></button>
+        </div>
+    </section>
+
+    <!-- Új tartozás felvétele (a fejléc "Új tartozás" gombjára nyílik) -->
+    <!-- Új tartozás (a fejléc "Új tartozás" / "+" gombjára nyílik). A közös ablak (css/elemek/ablak.css):
+         telefonon teljes képernyő, gépen középső kártya; felül × · cím · Hozzáad. -->
+    <div id="uj-tartozas-modal" class="ablak-hatter" hidden>
+        <div class="ablak" role="dialog" aria-modal="true" aria-labelledby="uj-tartozas-cim">
+            <div class="ablak-fej">
+                <button type="button" class="ablak-bezar" data-katt="zardUjTartozasModal" aria-label="Bezárás" data-i18n-attr="aria-label:close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+                <h2 id="uj-tartozas-cim" class="ablak-cim" data-i18n="new_debt">Új tartozás</h2>
+                <button type="button" id="tartozasHozzaadGomb" class="ablak-fo" data-katt="addTartozas" data-i18n="add_btn">Hozzáad</button>
+            </div>
+            <div class="ablak-torzs">
+                <label class="ablak-osszeg">
+                    <span class="ablak-szakasz" data-i18n="how_much">Mennyivel?</span>
+                    <span class="ablak-osszeg-sor">
+                        <input type="number" min="1" id="mennyiertInput" inputmode="numeric" placeholder="0" />
+                        <span class="ablak-osszeg-egyseg" aria-hidden="true">Ft</span>
+                    </span>
+                </label>
+
+                <!-- Miért, Kinek, Ki tartozik egy csoportban; a két utóbbi lenyíló sor (a lista a sor alatt nyílik) -->
+                <div class="ablak-csoport">
+                    <label class="ablak-sor"><span class="ablak-cimke" data-i18n="why">Miért?</span><input type="text" id="miertInput" class="ablak-mezo" autocomplete="off" data-i18n-attr="placeholder:debt_why_placeholder" placeholder="pl. Pizza" /></label>
+
+                    <div class="ablak-lenyilo">
+                        <button type="button" id="kinekGomb" class="ablak-sor ablak-lenyilo-gomb" aria-expanded="false" aria-controls="kinekDropdownContent"><span class="ablak-cimke" data-i18n="who_owes_whom_short">Kinek?</span><span id="kinekDropdownLabel" class="ablak-sor-szoveg"></span><svg class="ablak-lenyilo-nyil" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+                        <div id="kinekDropdownContent" class="ablak-lenyilo-lista" role="radiogroup" data-i18n-attr="aria-label:who_owes_whom" aria-label="Kinek tartozik?" hidden></div>
+                    </div>
+
+                    <div class="ablak-lenyilo">
+                        <button type="button" id="kiTartozikGomb" class="ablak-sor ablak-lenyilo-gomb" aria-expanded="false" aria-controls="kiTartozikLista"><span class="ablak-cimke" data-i18n="who_owes">Ki tartozik?</span><span id="dropdownBtnLabel" class="ablak-sor-szoveg"></span><svg class="ablak-lenyilo-nyil" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+                        <div id="kiTartozikLista" class="ablak-lenyilo-lista" hidden>
+                            <button type="button" id="mindenki-gomb" class="ablak-sor ablak-lenyilo-mind" data-i18n="everyone">Mindenki</button>
+                            <div id="dropdownContent" role="group" data-i18n-attr="aria-label:who_owes" aria-label="Ki tartozik?"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <p id="elosztas-cim" class="ablak-szakasz" data-i18n="shared_expense_distribution">Összeg elosztása</p>
+                <div class="ablak-szegmens" role="radiogroup" aria-labelledby="elosztas-cim">
+                    <label><input type="radio" name="elosztasMod" value="egyenlo" checked><span data-i18n="equal_distribution">Egyenlő elosztás</span></label>
+                    <label><input type="radio" name="elosztasMod" value="egyedi"><span data-i18n="custom_amounts">Egyedi összegek</span></label>
+                </div>
+                <p id="elosztasElonezet" class="ablak-megjegyzes" aria-live="polite"></p>
+                <div id="egyediOsszegek" class="ablak-csoport" hidden></div>
+            </div>
+        </div>
+    </div>
+    </div>
+</body>
+
+</html>

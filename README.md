@@ -2,8 +2,8 @@
 
 Egy 18–24 éves baráti társaság vagyunk, és ugyanazok a dolgok mentek el a csoportchatben újra meg újra: ki kinek tartozik a múltkori vacsoráért, melyik ital a jobb, mikor megyünk legközelebb, és hova tűntek a képek. Ezekre csináltunk megoldást, egy helyre, a saját csoportunknak. Most más társaságok is kipróbálhatják.
 
-- **Élő oldal:** https://404-not-found-team.github.io/Goats-app/
-- **Android (Play Áruház, zárt teszt):** `hu.goatsapp.app`, tesztelőknek: [tesztelok.html](https://404-not-found-team.github.io/Goats-app/html/pages/tesztelok.html)
+- **Élő oldal:** https://alltimegreats.me/
+- **Android (Play Áruház, zárt teszt):** `hu.goatsapp.app`, tesztelőknek: [alltimegreats.me/tesztelok](https://alltimegreats.me/tesztelok/)
 
 <p>
   <img src="img/bemutato/tartozasok.webp" alt="Tartozások" width="220">
@@ -32,15 +32,16 @@ Statikus PWA: HTML, CSS és vanilla JS, build lépés nélkül. A háttér Supab
 
 ### Mappaszerkezet
 
-Minden fő mappában van egy `README.md` a fájlok leírásával: [`html/`](html/README.md), [`css/`](css/README.md),
+Minden fő mappában van egy `README.md` a fájlok leírásával: [oldalak](dokumentacio/oldalak.md), [`css/`](css/README.md),
 [`js/`](js/README.md), [`img/`](img/README.md).
 
 - `index.html`: nyitó oldal és bejelentkezés (a gyökérben marad, erre mutat a manifest `start_url`-je)
-- `html/pages/`: az app oldalai (`app.html`, `tartozasok.html`, `ranglista.html` …)
-- `html/jogi/`: adatvédelmi és jogi oldalak (`index.html` = Jogi információk, `privacy.html`, `fiok-torles.html` …)
+- `app/`, `tartozasok/`, `ranglista/` …: az app oldalai, mindegyik a saját mappájában (`index.html`), így a cím rövid
+  (`alltimegreats.me/tartozasok/`)
+- `jogi/`: adatvédelmi és jogi oldalak (`jogi/` = Jogi információk, `jogi/privacy/`, `jogi/fiok-torles/` …)
 - `css/`, `js/`, `img/`, `nyelvek/`: megjelenés, logika, képek, fordítások
 - `eszkozok/`: fejlesztői segédscriptek (pl. italképek kicsinyítése), az app nem tölti be őket
-- `404.html` + `js/segedek/regi-cim.js`: a régi, mappa nélküli címeket az új helyükre küldi
+- `404.html` + `js/segedek/regi-cim.js`: a régi címeket (`kepek.html`, `html/pages/kepek.html` …) az új helyükre küldi
 - JS-ből oldalra vagy fájlra a `js/segedek/utvonal.js` `ut()` függvényével hivatkozunk
 
 ### Helyi indítás
@@ -69,7 +70,9 @@ Helyben (egyszer `npm install`, utána): `npm run ellenorzes`
 - Újdonság a tesztelőknek: `js/pages/tesztelok/tesztelok-ujdonsagok.js` (a lista elejére).
 
 ### Android (TWA)
-Csomagnév `hu.goatsapp.app`, host `404-not-found-team.github.io`, start URL `/Goats-app/`. Az `assetlinks.json` a `404-not-found-team.github.io` repóban van.
+Csomagnév `hu.goatsapp.app`, host `alltimegreats.me`, start URL `/`. Az `assetlinks.json` a `.well-known/` mappában van
+(a `.nojekyll` miatt szolgálja ki a GitHub Pages). A domain a Namecheapen van (GitHub Student Pack, 1 év), a `CNAME` fájl
+köti a GitHub Pages-hez.
 
 ## Csapat
 

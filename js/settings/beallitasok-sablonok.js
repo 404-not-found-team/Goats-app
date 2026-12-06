@@ -43,9 +43,9 @@ const BELEPES_MODAL = `
           </button>
           <p class="szoveg-kicsi auth-jogi">
             ${tr('login_agreement_prefix', 'A bejelentkezéssel elfogadod a')}
-            <a href="${ut('html/jogi/felhasznalasi-feltetelek.html')}" target="_blank" rel="noopener" class="link-akcent">${tr('the_terms_link', 'Felhasználási feltételeket')}</a>
+            <a href="${ut('jogi/felhasznalasi-feltetelek/')}" target="_blank" rel="noopener" class="link-akcent">${tr('the_terms_link', 'Felhasználási feltételeket')}</a>
             ${tr('login_agreement_middle', 'és az')}
-            <a href="${ut('html/jogi/privacy.html')}" target="_blank" rel="noopener" class="link-akcent">${tr('the_privacy_link', 'Adatvédelmi tájékoztatót')}</a>${tr('login_agreement_suffix', ', és kijelented, hogy elmúltál 18 éves.')}
+            <a href="${ut('jogi/privacy/')}" target="_blank" rel="noopener" class="link-akcent">${tr('the_privacy_link', 'Adatvédelmi tájékoztatót')}</a>${tr('login_agreement_suffix', ', és kijelented, hogy elmúltál 18 éves.')}
           </p>
         </div>
 
@@ -182,7 +182,7 @@ const TOS_UJRAELFOGADAS_MODAL = `
       <span class="tos-ujra-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"></path><path d="M9 12l2 2 4-4"></path></svg></span>
       <h1 id="tos-ujra-cim" class="tos-ujra-cim">${tr('tos_updated_title', 'Frissültek a feltételeink')}</h1>
       <p class="tos-ujra-szoveg">${tr('tos_updated_text', 'A Felhasználási feltételeket azóta frissítettük, hogy utoljára elfogadtad. A továbbhasználathoz el kell fogadnod az új verziót.')}</p>
-      <a href="${ut('html/jogi/felhasznalasi-feltetelek.html')}" target="_blank" rel="noopener" class="tos-ujra-link">${tr('open_full_text', 'A teljes szöveg megnyitása')}</a>
+      <a href="${ut('jogi/felhasznalasi-feltetelek/')}" target="_blank" rel="noopener" class="tos-ujra-link">${tr('open_full_text', 'A teljes szöveg megnyitása')}</a>
       <button id="ujraelfogad-btn" type="button" class="tos-ujra-fo">${tr('i_accept', 'Elfogadom')}</button>
       <p id="ujraelfogadas-status" class="sm-status sm-status-small"></p>
     </div>
@@ -245,7 +245,7 @@ const BEALLITASOK_MODAL = `
 
         <h3 class="beall-szakasz">${tr('other', 'Egyéb')}</h3>
         <div class="beall-lista">
-          <a href="${ut('html/jogi/')}" class="beall-sor"><span>${tr('legal_information', 'Jogi információk')}</span><span class="arrow-icon" aria-hidden="true">›</span></a>
+          <a href="${ut('jogi/')}" class="beall-sor"><span>${tr('legal_information', 'Jogi információk')}</span><span class="arrow-icon" aria-hidden="true">›</span></a>
           <button id="delete-account-btn" type="button" class="beall-sor veszely">${tr('delete_profile', 'Fiók törlése')}</button>
         </div>
         <p id="profile-details-status" class="sm-status sm-status-small"></p>

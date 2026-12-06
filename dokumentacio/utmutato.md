@@ -183,17 +183,17 @@ A függvény egy osztályt ad, ami a `--szin` CSS-változót állítja be; a CSS
 
 ## Új oldal
 
-Példa: `html/pages/kviz.html`.
+Példa: `kviz/index.html` (címe: `alltimegreats.me/kviz/`).
 
-Az app oldalai az `html/pages/`, a jogi oldalak a `jogi/` mappában vannak, a gyökérben csak az `index.html` (és a `404.html`). Az almappás oldalban a `css/`, `js/`, `img/` hivatkozások elé `../` kell. JS-ből oldalra vagy fájlra mindig a `js/segedek/utvonal.js` `ut()` függvényével hivatkozz (pl. `ut('html/pages/kepek.html')`), mert a sima relatív cím az éppen megnyitott oldalhoz képest oldódik fel.
+Minden oldal a saját mappájában van `index.html` néven (a jogi oldalak a `jogi/` alatt), lásd [oldalak.md](oldalak.md). Az oldal mappájában a `css/`, `js/`, `img/` hivatkozások elé `../` kell, oldalra a mappájával hivatkozz (`../kepek/`). JS-ből oldalra vagy fájlra mindig a `js/segedek/utvonal.js` `ut()` függvényével hivatkozz (pl. `ut('kepek/')`), mert a sima relatív cím az éppen megnyitott oldalhoz képest oldódik fel.
 
-1. **HTML** – másolj le egy egyszerű oldalt (pl. `html/pages/tervek.html`). A `<head>` maradjon ugyanaz: CSP meta, `nyelv.js` elsőként, supabase-js, `main.js`, az oldal scriptje, `html-esemenyek.js`. A `<body data-oldal="kviz">`, és benne `<ul id="navBar"></ul>`.
+1. **HTML** – másold le egy egyszerű oldal mappáját (pl. `tervek/`) `kviz/` néven. A `<head>` maradjon ugyanaz: CSP meta, `nyelv.js` elsőként, supabase-js, `main.js`, az oldal scriptje, `html-esemenyek.js`. A `<body data-oldal="kviz">`, és benne `<ul id="navBar"></ul>`.
 2. **Cím** – `<title data-i18n="title_quiz">ATG - Kvíz</title>`, a kulcs mindkét nyelvi fájlba.
 3. **Stílus** – `css/pages/kviz.css`, a HTML-ben külön `<link>`-kel (a `main.css`-be nem kell).
 4. **Script** – `js/pages/kviz/kviz.js`.
 5. **Menü** – `js/segedek/oldalak.js`, az `OLDALAK` listába:
    ```js
-   { kulcs: 'kviz', nev: tr('page_quiz', 'Kvíz'), emoji: '❓', fajl: 'html/pages/kviz.html', kapcsolo: 'oldal_kviz' },
+   { kulcs: 'kviz', nev: tr('page_quiz', 'Kvíz'), emoji: '❓', fajl: 'kviz/', kapcsolo: 'oldal_kviz' },
    ```
    `fo: true` = mobilon az alsó sávban, különben a „Több ☰” fiókban; `navban: false` = nem kerül a menübe.
 6. **Globális kapcsoló** – az adatbázisban egy sor az `app_kapcsolok` táblába (`kulcs = 'oldal_kviz'`, `ertek = true`), különben az oldal kikapcsoltnak számít. Az admin oldal ezután magától listázza.
@@ -477,7 +477,7 @@ A Play-es app egy keret a weboldal körül, így a kód, a szövegek, a stíluso
 - új Android-engedély (pl. értesítés, hely),
 - a start URL vagy a domain.
 
-Menete: PWABuilder → a weboldal címe (`https://404-not-found-team.github.io/Goats-app/`) → Android →
+Menete: PWABuilder → a weboldal címe (`https://alltimegreats.me/`) → Android →
 ugyanaz a csomagnév (`hu.goatsapp.app`), **eggyel nagyobb verziókód**, **a régi aláíró kulcs** (`signing.keystore`) →
 az `.aab` fájl a Play Console-ba új kiadásként. Új kulccsal a Play nem fogadja el frissítésként.
 

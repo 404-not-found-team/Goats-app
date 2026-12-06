@@ -1,107 +1,15 @@
 <!DOCTYPE html>
 <html lang="hu">
-
+<!-- Régi cím: továbbküld az új helyre (goatsgame/). A html/ mappa törölhető, utána a 404.html küld tovább. -->
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; script-src 'self'; worker-src 'self' blob:; style-src 'self'; style-src-attr 'none'; img-src 'self' data: blob: https:; font-src 'self'; connect-src 'self' https://bvositlxbeqztnhdembx.supabase.co wss://bvositlxbeqztnhdembx.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self';">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <!-- Bejelentkezés mögötti oldal: ne kerüljön a keresőkbe -->
     <meta name="robots" content="noindex">
-    <title data-i18n="title_goats_game">ATG - Tabella</title>
-    <link rel="icon" href="../../favicon.ico" sizes="any">
-    <link rel="icon" type="image/png" sizes="192x192" href="../../img/favicon-192.png">
-    <link rel="manifest" href="../../manifest.json">
-    <link rel="stylesheet" href="../../css/kulso/fontawesome-6.5.1/css/fontawesome.min.css">
-    <link rel="stylesheet" href="../../css/kulso/fontawesome-6.5.1/css/solid.min.css">
-    <link rel="stylesheet" href="../../css/main.css">
-    <link rel="stylesheet" href="../../css/pages/goatsgame.css">
-
-    <link rel="preconnect" href="https://bvositlxbeqztnhdembx.supabase.co" crossorigin>
-    <link rel="modulepreload" href="../../js/main.js">
-    <script src="../../js/segedek/nyelv.js"></script>
-    <script src="../../js/kulso/supabase-js-2.117.2.js"></script>
-
-    <script type="module" src="../../js/main.js"></script>
-    <script src="../../js/segedek/szin-osztaly.js"></script>
-    <script type="module" src="../../js/pages/goatsgame/goatsgame.js"></script>
-    <script src="../../js/segedek/html-esemenyek.js" defer></script>
+    <script src="../../js/segedek/regi-cim.js"></script>
+    <meta http-equiv="refresh" content="0; url=../../goatsgame/">
+    <link rel="canonical" href="https://alltimegreats.me/goatsgame/">
+    <title>ATG</title>
 </head>
-
-<body data-oldal="goatsgame">
-    <div class="jobb-sav">
-        <div class="jobb-kontenet">
-            <ul id="navBar"></ul>
-        </div>
-    <div class="fejlec-gombok-tarolo">
-        <div class="fejlec-cim-sor">
-            <h1 data-i18n="page_games">Játékok</h1>
-            <!-- Tabella / Szabályok fülek: alapból mindkettő (ne ugorjon a fejléc), a nav-bar.js a látható oldalakra frissíti -->
-            <nav id="oldal-fulek" class="oldal-fulek" data-menu="jatekok" aria-label="Játékok" data-i18n-attr="aria-label:page_games">
-                <a class="oldal-ful" href="goatsgame.html" aria-current="page" data-i18n="page_goatsgame">Tabella</a>
-                <a class="oldal-ful" href="jatekszabalyok.html" data-i18n="page_rules">Szabályok</a></nav>
-            </div>
-            <div class="fejlec-gombok">
-                <button type="button" id="ujJatekGomb" data-katt="nyisdUjJatekModal" class="gomb-uj-jatek fejlec-gomb csak-teljes" data-i18n="add_new_game">Új játék felvétele</button>
-                <button type="button" id="uj-jatek-gomb-rovid" class="fejlec-gomb csak-rovid" data-katt="nyisdUjJatekModal" data-i18n-attr="aria-label:new_game" aria-label="Új játék"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
-            </div>
-    </div>
-    <div class="goatsgame-container">
-        <div class="tabella">
-            <div class="bal-oldal">
-                <div class="tablazat nevek" id="nevekOszlop">
-                    <div class="fejlec" data-i18n="name">Név</div>
-                </div>
-
-                <div class="tablazat-pontok" id="pontJatekOszlopok">
-                </div>
-            </div>
-
-            <div class="tablazat ossz" id="osszOszlop">
-                <div class="fejlec" data-i18n="total_score">Összpont</div>
-            </div>
-        </div>
-
-        <div class="jatekok" id="jatekokKontener">
-            <div class="jatek-fejlec">
-                <h2 data-i18n="games">Játékok</h2>
-            </div>
-
-            <div class="jatek-lista" id="jatekLista">
-            </div>
-        </div>
-    </div>
-
-    <div id="ujJatekModal" class="ablak-hatter" hidden>
-        <div class="ablak" role="dialog" aria-modal="true" aria-labelledby="uj-jatek-cim">
-            <div class="ablak-fej">
-                <button type="button" class="ablak-bezar" data-katt="zardUjJatekModal" aria-label="Bezárás" data-i18n-attr="aria-label:close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
-                <h3 id="uj-jatek-cim" data-i18n="add_new_game_modal_title">Új játék hozzáadása</h3>
-                <button type="button" id="ujJatekHozzaadGomb" class="ablak-fo" data-katt="mentUjJatek" data-i18n="add_btn">Hozzáad</button>
-            </div>
-            <!-- név nagy mezőben, alatta ötletek (egy bökéssel beírja), majd az oszlop színe pöttyökkel
-                 (js/segedek/szin-pottyok.js; a választott szín a rejtett #ujJatekSzinInput-ba kerül) -->
-            <div class="ablak-torzs">
-                <label class="nagy-mezo-cimke" for="ujJatekNevInput" data-i18n="game_name_label">Játék neve</label>
-                <input type="text" maxlength="40" id="ujJatekNevInput" class="nagy-mezo" autocomplete="off" enterkeyhint="done"
-                    placeholder="pl. Darts" data-i18n-attr="placeholder:game_name_ph">
-                <div class="otlet-chipek" data-cel="ujJatekNevInput" aria-label="Ötletek" data-i18n-attr="aria-label:ideas">
-                    <button type="button" class="otlet-chip">Darts</button>
-                    <button type="button" class="otlet-chip" data-i18n="idea_foosball">Csocsó</button>
-                    <button type="button" class="otlet-chip">Beer pong</button>
-                    <button type="button" class="otlet-chip" data-i18n="idea_poker">Póker</button>
-                    <button type="button" class="otlet-chip" data-i18n="idea_billiards">Biliárd</button>
-                    <button type="button" class="otlet-chip">FIFA</button>
-                    <button type="button" class="otlet-chip" data-i18n="idea_pingpong">Pingpong</button>
-                    <button type="button" class="otlet-chip" data-i18n="idea_bowling">Bowling</button>
-                </div>
-                <p id="uj-jatek-szin-cim" class="nagy-mezo-cimke" data-i18n="column_color_label">Oszlop színe</p>
-                <div id="ujJatekSzinek"></div>
-                <input type="hidden" id="ujJatekSzinInput" value="#22c55e">
-            </div>
-        </div>
-    </div>
-    </div>
+<body>
+    <p><a href="../../goatsgame/">https://alltimegreats.me/goatsgame/</a></p>
 </body>
-
 </html>

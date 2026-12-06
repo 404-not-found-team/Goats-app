@@ -1,27 +1,31 @@
-// A 404-oldal (404.html) scriptje: a régi oldalcímeket az új helyükre küldi tovább (html/pages/,
-// html/jogi/), így a régi linkek, könyvjelzők és a Play Console-ban megadott címek is működnek.
-// Kétféle régi cím van: a mappa nélküli (pl. .../kepek.html, .../privacy.html) és a korábbi
-// oldalak/ és jogi/ mappás (pl. .../oldalak/kepek.html, .../jogi/privacy.html).
-// A GitHub Pages minden nem létező címre a 404.html-t adja vissza, ezért itt az útvonalból döntünk.
-// Klasszikus, szinkron script a <head>-ben: még a kirajzolás előtt átirányít. Az app gyökerét e script
-// helyéből számoljuk (js/segedek/ -> ../../), lásd js/segedek/utvonal.js.
+// A régi oldalcímeket az új helyükre küldi tovább: minden oldal a saját mappájában van (kepek/,
+// jogi/privacy/), így a régi linkek, könyvjelzők és a Play Console-ban megadott címek is működnek.
+// Régi alakok: a mappa nélküli (pl. .../kepek.html, .../privacy.html), az oldalak/ és jogi/ mappás
+// (pl. .../oldalak/kepek.html, .../jogi/privacy.html) és a html/pages/, html/jogi/ mappás
+// (pl. .../html/pages/kepek.html, .../html/jogi/privacy.html).
+// A 404.html tölti be (a GitHub Pages minden nem létező címre azt adja), és a html/ mappában maradt
+// régi oldalak is. Klasszikus, szinkron script a <head>-ben: még a kirajzolás előtt átirányít. Az app
+// gyökerét e script helyéből számoljuk (js/segedek/ -> ../../), lásd js/segedek/utvonal.js.
 (function () {
     const GYOKER = new URL('../../', document.currentScript.src);
     const OLDALAK = ['app', 'admin', 'goatsgame', 'hanynapja', 'jatekszabalyok', 'kepek', 'ranglista',
         'tartozasok', 'tervek', 'tesztelok', 'ujdonsagok'];
     const JOGI = ['privacy', 'felhasznalasi-feltetelek', 'fiok-torles', 'impresszum'];
 
-    const UJ_HELY = { 'jogi.html': 'html/jogi/', 'jogi/': 'html/jogi/', 'jogi/index.html': 'html/jogi/' };
+    const UJ_HELY = {
+        'jogi.html': 'jogi/', 'jogi/index.html': 'jogi/',
+        'html/jogi': 'jogi/', 'html/jogi/': 'jogi/', 'html/jogi/index.html': 'jogi/',
+    };
     for (const o of OLDALAK) {
-        UJ_HELY[`${o}.html`] = `html/pages/${o}.html`;
-        UJ_HELY[`oldalak/${o}.html`] = `html/pages/${o}.html`;
+        for (const regi of [`${o}.html`, `oldalak/${o}.html`, `html/pages/${o}.html`]) UJ_HELY[regi] = `${o}/`;
+        UJ_HELY[o] = `${o}/`;
     }
     for (const j of JOGI) {
-        UJ_HELY[`${j}.html`] = `html/jogi/${j}.html`;
-        UJ_HELY[`jogi/${j}.html`] = `html/jogi/${j}.html`;
+        for (const regi of [`${j}.html`, `jogi/${j}.html`, `html/jogi/${j}.html`]) UJ_HELY[regi] = `jogi/${j}/`;
+        UJ_HELY[`jogi/${j}`] = `jogi/${j}/`;
     }
 
     const regi = location.pathname.slice(GYOKER.pathname.length);
-    const uj = UJ_HELY[regi] || (regi === 'jogi' ? 'html/jogi/' : null);
+    const uj = UJ_HELY[regi];
     if (uj) location.replace(new URL(uj, GYOKER).href + location.search + location.hash);
 })();

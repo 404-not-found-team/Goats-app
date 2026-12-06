@@ -6,7 +6,7 @@ Build nincs, minden fájl úgy fut, ahogy itt van. Kétféle script van:
 - **Klasszikus script** (`window.valami` globálisokkal): a régebbi oldalscriptek és a `<head>`-ben szinkron futó segédek.
   Ezek a gyökér útvonalát a `document.currentScript.src`-ből számolják.
 
-Hivatkozás oldalra/fájlra JS-ből: `ut('html/pages/ranglista.html')` a `segedek/utvonal.js`-ből (mindig a gyökérhez képest).
+Hivatkozás oldalra/fájlra JS-ből: `ut('ranglista/')` a `segedek/utvonal.js`-ből (mindig a gyökérhez képest).
 
 ## A gyökérben – közös fájlok minden bejelentkezett oldalon
 

@@ -13,7 +13,7 @@ import { kezdoLepesKesz } from '../segedek/kezdo-lepesek.js';
 // megnyitja a csatlakozás / új csoport ablakot (a "már megkínáltuk" jelzőt ezért töröljük)
 function csatlakozasraUgras() {
   try { sessionStorage.removeItem('goats_auth_prompted'); } catch { /* nem kritikus */ }
-  location.replace(ut('html/pages/app.html'));
+  location.replace(ut('app/'));
 }
 
 export function initGroupDetails() {

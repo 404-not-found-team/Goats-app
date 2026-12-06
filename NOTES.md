@@ -1,6 +1,6 @@
 # Projekt röviden
 - Goats-app: baráti kör PWA (tartozások, ital-ranglista, tervek, játékok, képek, Hány napja). Statikus HTML + CSS + vanilla JS (ES modulok), Supabase (auth, adatbázis, RPC-k; projekt: goatsapp, bvositlxbeqztnhdembx), service worker, i18n hu/en/de. Repó: 404-not-found-team/Goats-app (main); helyi mappa: D:\02_Dev\Goats-app.
-- `html/pages/` – oldalak (app = Kezdőlap, tartozasok, ranglista, tervek, jatekszabalyok, goatsgame, hanynapja, kepek, admin, tesztelok)
+- Oldalak a saját mappájukban a gyökérben (app = Kezdőlap, tartozasok, ranglista, tervek, jatekszabalyok, goatsgame, hanynapja, kepek, admin, tesztelok, ujdonsagok), jogi oldalak: `jogi/`. Élő cím: https://alltimegreats.me/
 - `js/pages/<oldal>/` – oldalankénti JS (pl. tartozasok.js, tartozasok-adat.js, tartozasok-egyenlites.js; ranglista-szuro.js, ranglista-kartyak.js, ranglista-urlap.js, ranglista-naplo.js, ital-kep.js)
 - `js/segedek/` – közös segédek: ablakok.js (goatsAblak: toast, megerosites, begepeloMegerosites, pontBekeres, nyit, zar, lenyilo, lenyiloFrissit), nyelv.js (tr), html-esemenyek.js (data-katt / data-valtozas / data-bevitel kötés), funkcio-kapcsolo.js, szin-osztaly.js
 - `js/settings/`, `js/beallitasok-modal.js` – profil és beállítások ablakai (beallitasok-sablonok.js: injectUserNavHTML, profilHelyeTelefonon)

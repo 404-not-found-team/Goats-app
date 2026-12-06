@@ -1,84 +1,15 @@
 <!DOCTYPE html>
 <html lang="hu">
-
+<!-- Régi cím: továbbküld az új helyre (jogi/). A html/ mappa törölhető, utána a 404.html küld tovább. -->
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; script-src 'self'; worker-src 'self' blob:; style-src 'self'; style-src-attr 'none'; img-src 'self' data: blob: https:; font-src 'self'; connect-src 'self' https://bvositlxbeqztnhdembx.supabase.co wss://bvositlxbeqztnhdembx.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self';">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title data-i18n="title_legal">ATG - Jogi információk</title>
-    <link rel="icon" href="../../favicon.ico" sizes="any">
-    <link rel="icon" type="image/png" sizes="192x192" href="../../img/favicon-192.png">
-    <link rel="manifest" href="../../manifest.json">
-    <link rel="stylesheet" href="../../css/main.css">
-    <link rel="stylesheet" href="../../css/pages/jogi.css">
-    <script src="../../js/segedek/nyelv.js"></script>
-    <script src="../../js/segedek/tema.js"></script>
+    <meta name="robots" content="noindex">
+    <script src="../../js/segedek/regi-cim.js"></script>
+    <meta http-equiv="refresh" content="0; url=../../jogi/">
+    <link rel="canonical" href="https://alltimegreats.me/jogi/">
+    <title>ATG</title>
 </head>
-
 <body>
-    <div class="jogi-oldal">
-        <p><a href="../../index.html" data-i18n="back_to_app">&larr; Vissza az alkalmazáshoz</a></p>
-        <h1 data-i18n="legal_information">Jogi információk</h1>
-        <p class="utolso-frissites"><span data-i18n="last_updated">Utolsó frissítés:</span> <time datetime="2026-12-03" data-i18n-datum>2026. december 3.</time></p>
-
-        <div class="tos-modal-body">
-            <p data-i18n="legal_hub_intro">Itt találod az ATG – All-Time Greats (üzemeltető: 404 not found studio) jogi dokumentumait egy helyen.</p>
-
-            <ul class="jogi-hub-lista">
-                <li>
-                    <a class="jogi-hub-sor" href="privacy.html">
-                        <span class="jogi-hub-ikon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"></path><path d="M9 12l2 2 4-4"></path></svg></span>
-                        <span class="jogi-hub-szoveg"><strong data-i18n="privacy_link">Adatvédelmi tájékoztató</strong><span data-i18n="privacy_hub_desc">Milyen adatot kezelünk, miért, és meddig őrizzük.</span></span>
-                        <span class="jogi-hub-nyil" aria-hidden="true">›</span>
-                    </a>
-                </li>
-                <li>
-                    <a class="jogi-hub-sor" href="felhasznalasi-feltetelek.html">
-                        <span class="jogi-hub-ikon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path><path d="M9 13h6M9 17h6"></path></svg></span>
-                        <span class="jogi-hub-szoveg"><strong data-i18n="terms_link">Felhasználási feltételek</strong><span data-i18n="terms_hub_desc">A szolgáltatás szabályai, a tiltott tartalmak és a felelősség.</span></span>
-                        <span class="jogi-hub-nyil" aria-hidden="true">›</span>
-                    </a>
-                </li>
-                <li>
-                    <a class="jogi-hub-sor" href="impresszum.html">
-                        <span class="jogi-hub-ikon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"></path><path d="M16 9h2a2 2 0 0 1 2 2v10"></path><path d="M3 21h18M8 7h4M8 11h4M8 15h4"></path></svg></span>
-                        <span class="jogi-hub-szoveg"><strong data-i18n="impresszum_link">Impresszum</strong><span data-i18n="impresszum_hub_desc">Ki üzemelteti az alkalmazást, és hol fut.</span></span>
-                        <span class="jogi-hub-nyil" aria-hidden="true">›</span>
-                    </a>
-                </li>
-                <li>
-                    <a class="jogi-hub-sor" href="../pages/ujdonsagok.html">
-                        <span class="jogi-hub-ikon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"></path></svg></span>
-                        <span class="jogi-hub-szoveg"><strong data-i18n="news_link">Újdonságok</strong><span data-i18n="news_hub_desc">Mi változott az alkalmazásban.</span></span>
-                        <span class="jogi-hub-nyil" aria-hidden="true">›</span>
-                    </a>
-                </li>
-                <li>
-                    <a class="jogi-hub-sor" href="fiok-torles.html">
-                        <span class="jogi-hub-ikon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"></path><path d="M10 11v6M14 11v6"></path><path d="M6 7l1 13h10l1-13"></path><path d="M9 7V4h6v3"></path></svg></span>
-                        <span class="jogi-hub-szoveg"><strong data-i18n="delete_profile">Fiók és adatok törlése</strong><span data-i18n="delete_hub_desc">Hogyan töröld a fiókodat és az adataidat, az appban vagy e-mailben.</span></span>
-                        <span class="jogi-hub-nyil" aria-hidden="true">›</span>
-                    </a>
-                </li>
-            </ul>
-
-            <h4 data-i18n="contact">Kapcsolat</h4>
-            <p>
-                <span data-i18n="legal_contact_prefix">Jogi kérdés esetén írj a</span>
-                <a href="https://mail.google.com/mail/?view=cm&fs=1&to=aranyzoli11@gmail.com&su=Jogi%20k%C3%A9rd%C3%A9s%20-%20ATG" target="_blank" rel="noopener noreferrer">aranyzoli11@gmail.com</a><span data-i18n="legal_contact_suffix"> címre.</span>
-            </p>
-        </div>
-
-        <p class="jogi-oldal-lablec szoveg-kicsi">
-            <a href="./" data-i18n="legal_information">Jogi információk</a> &middot;
-            <a href="privacy.html" data-i18n="privacy_link">Adatvédelmi tájékoztató</a> &middot;
-            <a href="felhasznalasi-feltetelek.html" data-i18n="terms_link">Felhasználási feltételek</a> &middot;
-            <a href="impresszum.html" data-i18n="impresszum_link">Impresszum</a> &middot;
-            <a href="../pages/ujdonsagok.html" data-i18n="news_link">Újdonságok</a> &middot;
-            <a href="fiok-torles.html" data-i18n="delete_profile">Fiók törlése</a>
-        </p>
-    </div>
+    <p><a href="../../jogi/">https://alltimegreats.me/jogi/</a></p>
 </body>
-
 </html>

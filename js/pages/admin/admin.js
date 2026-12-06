@@ -49,7 +49,7 @@ function jogosultsagEllenorzes() {
         return true;
     }
     if (!isSuperadmin()) {
-        location.replace(ut('html/pages/app.html'));
+        location.replace(ut('app/'));
         return true;
     }
     return false;

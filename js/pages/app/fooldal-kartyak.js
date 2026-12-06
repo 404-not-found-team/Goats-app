@@ -26,7 +26,7 @@ function radVarKirajzol(adat) {
     const kihagyott = new Set([...nemIttamLista().map(id => `ital-${id}`), ...rejtettLista()]);
     const n = adat.besorolt.filter(id => !szavazott.has(id) && !kihagyott.has(id)).length;
     document.getElementById('fo-rad-var-cim').textContent = tr('waiting_for_you', '{n} ital vár rád', { n });
-    kartya.href = ut('html/pages/ranglista.html?ertekeles=1');
+    kartya.href = ut('ranglista/?ertekeles=1');
     kartya.hidden = n === 0;
 }
 
@@ -75,7 +75,7 @@ function egyenlegKirajzol(osszesites) {
         }
         lista.replaceChildren(...elemek);
     }
-    kartya.href = ut('html/pages/tartozasok.html');
+    kartya.href = ut('tartozasok/');
     kartya.hidden = false;
 }
 

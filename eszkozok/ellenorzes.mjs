@@ -2,7 +2,7 @@
 //  1. a nyelvi fájlok (nyelvek/hu.json, en.json, de.json) kulcsai egyeznek
 //  2. a HTML-ben nincs inline style és onclick-szerű attribútum (CSP: style-src-attr 'none', script-src)
 //  3. a JS-sablonokban sincs style="..." attribútum
-//  4. a sw.js ALAP / gyorsítótár-listáiban szereplő fájlok mind léteznek
+//  4. a sw.js ALAP / gyorsítótár-listáiban szereplő fájlok és oldalmappák mind léteznek
 //  5. CI-ben: ha az app fájljai változtak, a sw.js CACHE_NEV is változott (lásd .githooks/pre-commit)
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -51,6 +51,10 @@ for (const f of bejar('js', '.js')) {
 const sw = readFileSync('sw.js', 'utf8');
 for (const [, ut] of sw.matchAll(/^\s*'([^']+\.(?:js|css|html|json|webp|png|svg|ico))',?$/gm)) {
     if (!existsSync(ut)) hiba(`sw.js: nem létező fájl a gyorsítótár-listában: ${ut}`);
+}
+// oldalak a mappájukkal (pl. 'kepek/'): a mappában index.html kell
+for (const [, ut] of sw.matchAll(/^\s*'([a-z0-9/-]+\/)',?$/gm)) {
+    if (!existsSync(join(ut, 'index.html'))) hiba(`sw.js: nem létező oldal a gyorsítótár-listában: ${ut}`);
 }
 
 // 5. CACHE_NEV emelés (csak ha a CI megadja az összehasonlítás alapját)

@@ -37,7 +37,7 @@ Kétnyelvű (magyar és angol), öt témával, push-értesítésekkel.
 
 | Mi | Hol |
 |---|---|
-| Weboldal (PWA) | GitHub Pages: `https://404-not-found-team.github.io/Goats-app/` – a `main` ág tartalma élesben |
+| Weboldal (PWA) | GitHub Pages: `https://alltimegreats.me/` – a `main` ág tartalma élesben |
 | Adatbázis, bejelentkezés, fájlok, szerverfüggvények | Supabase, projekt: `bvositlxbeqztnhdembx` (EU, Írország) |
 | Android-app | Google Play, csomagnév `hu.goatsapp.app` – a weboldalt mutató keret (TWA), PWABuilderrel készül |
 | iPhone | nincs App Store-os app; Safariból a kezdőképernyőre tett PWA |
@@ -110,9 +110,9 @@ Minden fő mappában van egy `README.md`, ami fájlonként leírja, mi mire val�
 | Mappa / fájl | Mire való | Részletek |
 |---|---|---|
 | `index.html` | Kijelentkezett kezdőlap (bemutató + Google-bejelentkezés). Bejelentkezve azonnal az appba visz. A gyökérben marad, erre mutat a manifest `start_url`-je. | |
-| `404.html` | A régi, mappa nélküli címeket az új helyükre küldi (`js/segedek/regi-cim.js`) | |
-| `html/pages/` | Az app oldalai (`app.html`, `tartozasok.html`, `ranglista.html`, `hanynapja.html` …) | [`html/README.md`](../html/README.md) |
-| `html/jogi/` | Jogi oldalak (adatvédelem, ÁSZF, impresszum, fiók törlése) | [`html/README.md`](../html/README.md) |
+| `404.html` | A régi címeket (`kepek.html`, `html/pages/kepek.html` …) az új helyükre küldi (`js/segedek/regi-cim.js`) | |
+| `app/`, `tartozasok/`, `ranglista/` … | Az app oldalai, mindegyik a saját mappájában (`index.html`) | [`oldalak.md`](oldalak.md) |
+| `jogi/` | Jogi oldalak (adatvédelem, ÁSZF, impresszum, fiók törlése) | [`oldalak.md`](oldalak.md) |
 | `css/` | Megjelenés: témák színei, közös elemek, oldalanként egy fájl | [`css/README.md`](../css/README.md) |
 | `js/` | Logika: közös fájlok a gyökérben, `pages/<oldal>/` oldalanként, `segedek/`, `settings/`, `kulso/` | [`js/README.md`](../js/README.md) |
 | `img/` | Képek: italformák és -minták (eredeti és kicsinyített), ikonok, zászlók, app-ikonok | [`img/README.md`](../img/README.md) |
@@ -159,7 +159,7 @@ A fontosabb táblák:
 | `kepek`, `jelentesek` | Galériaképek adatai; jelentések. A fájlok a `kepek` és a privát `jelentett` bucketben vannak. |
 | `goatgame_*` | Goats Game: játékok, meccsek, pontok, színek. |
 | `jatek_szabalyok`, `jatek_lepesek`, `jatek_javaslatok` | Játékszabályok. |
-| `app_kapcsolok`, `app_beallitasok` | Globális kapcsolók (html/pages/funkciók ki-be), számértékű beállítások. |
+| `app_kapcsolok`, `app_beallitasok` | Globális kapcsolók (oldalak/funkciók ki-be), számértékű beállítások. |
 | `push_feliratkozasok` | Eszközönkénti push-feliratkozások (csak RPC-n írható). |
 | `naptar_szinkron`, `naptar_megosztasok` | Ki kapcsolta be a Google Naptár szinkront (saját sor), és kivel van megosztva melyik csoportnaptár (csak a szerver). |
 | `naplo` | Műveleti napló (csak superadmin látja). |

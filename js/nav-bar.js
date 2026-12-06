@@ -99,9 +99,9 @@ function rajzol() {
     let vanExtraOldal = false;
 
     for (const o of menuOldalak) {
-        // A "Kezdőlap" fül bejelentkezve a html/pages/app.html-re visz (ott az alkalmazás), kijelentkezve
+        // A "Kezdőlap" fül bejelentkezve az app/ oldalra visz (ott az alkalmazás), kijelentkezve
         // (vagy ha még nincs session) az index.html-re (a bejelentkezési oldalra).
-        const celFajl = o.kulcs === 'index' ? (user ? 'html/pages/app.html' : 'index.html') : o.fajl;
+        const celFajl = o.kulcs === 'index' ? (user ? 'app/' : 'index.html') : o.fajl;
         const isMainTab = !!o.fo;
 
         const oldal = document.createElement('li');
@@ -110,7 +110,7 @@ function rajzol() {
         const emojiNev = document.createElement('span');
 
         // Az "app.html" is a "Kezdőlap" fület jelöli aktívnak, nem csak az "index.html"
-        const aktivE = aktualisUtvonal === celFajl || (o.kulcs === 'index' && aktualisUtvonal === 'html/pages/app.html')
+        const aktivE = aktualisUtvonal === celFajl || (o.kulcs === 'index' && aktualisUtvonal === 'app/')
             || !!o.tagok?.some(t => t.fajl === aktualisUtvonal);
         if (aktivE) oldal.className = "active";
 
@@ -150,7 +150,7 @@ function rajzol() {
     oldalFulekKirajzolasa(menuOldalak, aktualisUtvonal);
 
     // oldalra húzás telefonon: az alsó sáv fő oldalai között (Kezdőlap, Tartozások, Ranglista)
-    lapozhatoOldalak = menuOldalak.filter(o => o.fo).map(o => (o.kulcs === 'index' ? (user ? 'html/pages/app.html' : 'index.html') : o.fajl));
+    lapozhatoOldalak = menuOldalak.filter(o => o.fo).map(o => (o.kulcs === 'index' ? (user ? 'app/' : 'index.html') : o.fajl));
     lapozasBekotese();
 
     // A "Több" gomb (a haver hamburger rajza), ha van extra oldal; nyitott fióknál a kitöltött változat
@@ -248,7 +248,7 @@ function lapozasBekotese() {
         if (window.getSelection?.()?.toString()) return; // szöveget jelöltek ki
 
         const aktualis = aktualisOldal();
-        const i = lapozhatoOldalak.indexOf(aktualis === 'index.html' && lapozhatoOldalak.includes('html/pages/app.html') ? 'html/pages/app.html' : aktualis);
+        const i = lapozhatoOldalak.indexOf(aktualis === 'index.html' && lapozhatoOldalak.includes('app/') ? 'app/' : aktualis);
         if (i === -1) return;
         const cel = lapozhatoOldalak[i + (dx < 0 ? 1 : -1)];
         if (!cel) return;

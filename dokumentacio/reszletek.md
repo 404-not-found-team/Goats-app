@@ -23,8 +23,8 @@ A galéria képei a privát `kepek` Supabase Storage bucketben vannak, csoporton
 - A korlátot a `storage.objects` táblán egy RESTRICTIVE INSERT policy (`kepek_csoport_korlat`) ellenőrzi a `kep_mappa_korlat_alatt()` függvénnyel; a kliens a `kep_korlat_csoportonkent()` RPC-vel kérdezi le, és elérésekor ezt írja ki: „A csoport elérte a képkorlátot, törölj régebbi képeket.”
 
 **Oldalak**
-- `kepek.html` + `js/pages/kepek/kepek.js`: a teljes rács, feltöltés, törlés, jelentés; a csempék képe csak akkor töltődik be, amikor a görgetésben láthatóvá válik (IntersectionObserver, kötegelt aláírással).
-- `app.html` + `js/pages/app/galeria.js`: csak lapozás. Az „Összes kép →” link akkor látszik, ha a csoportnál a `kepek` oldal engedélyezett.
+- `kepek/` + `js/pages/kepek/kepek.js`: a teljes rács, feltöltés, törlés, jelentés; a csempék képe csak akkor töltődik be, amikor a görgetésben láthatóvá válik (IntersectionObserver, kötegelt aláírással).
+- `app/` + `js/pages/app/galeria.js`: csak lapozás. Az „Összes kép →” link akkor látszik, ha a csoportnál a `kepek` oldal engedélyezett.
 - A Képek oldal ki-be kapcsolása a `groups.enabled_pages` tömbben (`kepek` kulcs); új csoportnál alapból be van kapcsolva.
 
 **Jelentés és a jelentett képek másolata**
@@ -46,7 +46,7 @@ A galéria képei a privát `kepek` Supabase Storage bucketben vannak, csoporton
 ---
 
 ## ⚙️ Admin oldal és globális kapcsolók
-Az `admin.html` (`js/pages/admin/admin.js`, `css/pages/admin.css`) csak a superadminoké (`profiles.system_role = 'superadmin'`). Session nélkül az `index.html`-re, nem superadminnak az `app.html`-re irányít (`location.replace`), az adatai addig nem töltődnek be; a profil változásakor (`onChange`) újra ellenőriz. A menüben az „Admin ⚙️” csak superadminnak látszik, a csoporttól és a kapcsolóktól függetlenül (mobilon a „Több ☰” fiókban).
+Az `admin/` oldal (`js/pages/admin/admin.js`, `css/pages/admin.css`) csak a superadminoké (`profiles.system_role = 'superadmin'`). Session nélkül az `index.html`-re, nem superadminnak az `app/` oldalra irányít (`location.replace`), az adatai addig nem töltődnek be; a profil változásakor (`onChange`) újra ellenőriz. A menüben az „Admin ⚙️” csak superadminnak látszik, a csoporttól és a kapcsolóktól függetlenül (mobilon a „Több ☰” fiókban).
 
 **Globális kapcsolók** – az egész alkalmazásra érvényesek (nem csoportonként), a `public.app_kapcsolok` táblában (`kulcs`, `ertek boolean`, `modositotta`, `modositva`). Olvasni minden bejelentkezett felhasználó tudja, írni csak a superadmin az `admin_beallitas_mentese(kulcs_in, ertek_in)` RPC-vel. (A `public.app_beallitasok` a FELADAT12 számértékű beállításait tárolja, pl. a képkorlátot; az külön tábla.)
 
@@ -66,7 +66,7 @@ Az `admin.html` (`js/pages/admin/admin.js`, `css/pages/admin.css`) csak a supera
 - Az oldalak listája egy helyen van: `js/segedek/oldalak.js` (a nav-bar és az admin oldal is ezt használja).
 - A `hitelesites.js` a bejelentkezéskor betölti a kapcsolókat (`state.beallitasok`, a munkamenet-pillanatképben legfeljebb 60 másodpercig), és kiadja az `oldalEngedelyezett(kulcs)` és `funkcioEngedelyezett(kulcs)` segédet; mindkettő igaz superadminnak.
 - Menü: egy oldal látszik, ha (superadmin) VAGY (a csoport `enabled_pages`-ében benne van ÉS a globális kapcsolója be van kapcsolva).
-- Közvetlen megnyitás: a kapcsolható oldalak `<body data-oldal="...">` attribútuma alapján a `js/segedek/oldal-orzo.js` az `app.html`-re irányít („Ez az oldal jelenleg nem elérhető.”). Kijelentkezve a kapcsolók nem olvashatók, ezért a publikus Ranglistát ilyenkor nem korlátozza.
+- Közvetlen megnyitás: a kapcsolható oldalak `<body data-oldal="...">` attribútuma alapján a `js/segedek/oldal-orzo.js` az `app/` oldalra irányít („Ez az oldal jelenleg nem elérhető.”). Kijelentkezve a kapcsolók nem olvashatók, ezért a publikus Ranglistát ilyenkor nem korlátozza.
 - Funkciók: a `js/segedek/funkcio-kapcsolo.js` letiltja a gombot, és mellé írja: „Ez a funkció jelenleg ki van kapcsolva.”
 - **Szerveroldali kikényszerítés** (a felület elrejtése csak kozmetika): `public.funkcio_engedelyezve(kulcs)` (superadminnak mindig igaz). A képfeltöltést, az italjavaslatot és a tartozás felvételét RESTRICTIVE INSERT policyk ellenőrzik (`storage.objects` a `kepek` bucketre, `kepek`, `ital_katalogus`, `tartozasok`), a csoportlétrehozást és a csatlakozást a `create_new_group` és a `join_group_with_code` RPC.
 
@@ -105,7 +105,7 @@ Az alkalmazás telepíthető asztali és mobil böngészőkből is ("Telepítés
 
 A mappa- és fájlnevek (ahol lehetett) magyarok, ékezet és szóköz nélkül, kisbetűvel, kötőjellel elválasztva — a
 GitHub Pages és az URL-ek kis-/nagybetű-érzékenysége miatt. A fájlonkénti leírás mappánként a `README.md`-ben van:
-[`html/`](../html/README.md), [`css/`](../css/README.md), [`js/`](../js/README.md), [`img/`](../img/README.md).
+[oldalak](oldalak.md), [`css/`](../css/README.md), [`js/`](../js/README.md), [`img/`](../img/README.md).
 Áttekintő táblázat: [attekintes.md, 4. pont](attekintes.md#4-mappák-és-fájlok).
 
 **Service worker verziózása:** a `sw.js` tetején lévő `CACHE_NEV` (pl. `'goats-v97'`) minden olyan kiadásnál
@@ -121,10 +121,10 @@ hálózat nélkül jönnek (nincs háttérfrissítés). Új vagy átrajzolt kép
 
 ## ⚖️ Jogi oldalak
 
-- **Hub:** `jogi.html` — innen érhető el mindegyik jogi dokumentum, és ez a link van a Profil menüben ("Jogi információk").
-- **Adatvédelmi tájékoztató:** `privacy.html`.
-- **Felhasználási feltételek:** `felhasznalasi-feltetelek.html` — a verziószáma (`hitelesites.js` `TOS_VERSION`) egyezzen a lap tetején feltüntetett verzióval.
-- **Fiók törlése:** `fiok-torles.html`.
+- **Hub:** `jogi/` — innen érhető el mindegyik jogi dokumentum, és ez a link van a Profil menüben ("Jogi információk").
+- **Adatvédelmi tájékoztató:** `jogi/privacy/`.
+- **Felhasználási feltételek:** `jogi/felhasznalasi-feltetelek/` — a verziószáma (`hitelesites.js` `TOS_VERSION`) egyezzen a lap tetején feltüntetett verzióval.
+- **Fiók törlése:** `jogi/fiok-torles/`.
 - A bejelentkezési képernyőn (checkbox nélkül) egy mondat linkel a feltételekre és az adatvédelmi tájékoztatóra; az elfogadás tényleges rögzítése az `accept_tos` RPC-vel történik, a `TOS_VERSION`-nel.
-- **Verzióemelés menete:** ha a felhasználási feltételek szövege lényegesen változik, emeld a `TOS_VERSION` értékét (`js/hitelesites.js`), és a `felhasznalasi-feltetelek.html` tetején lévő verziószámot/dátumot is ennek megfelelően. Ez új elfogadást kényszerít ki a következő bejelentkezéskor.
+- **Verzióemelés menete:** ha a felhasználási feltételek szövege lényegesen változik, emeld a `TOS_VERSION` értékét (`js/hitelesites.js`), és a `jogi/felhasznalasi-feltetelek/` oldal tetején lévő verziószámot/dátumot is ennek megfelelően. Ez új elfogadást kényszerít ki a következő bejelentkezéskor.
 - Mindhárom statikus oldal lábléce a másik kettőre és a hub-ra mutat.

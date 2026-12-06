@@ -1,5 +1,5 @@
 // Főoldali galéria: csak lapozható nézegető, kis képekkel (nagyítás nincs, FELADAT12).
-// Feltöltés, törlés, jelentés és a feltöltő neve a Képek oldalon van (kepek.html, js/pages/kepek/kepek.js).
+// Feltöltés, törlés, jelentés és a feltöltő neve a Képek oldalon van (kepek/, js/pages/kepek/kepek.js).
 // A képeket a helyi gyorsítótár (js/segedek/kep-gyorsitotar.js) adja blob URL-ként.
 
 let kepekLista = []; // { name, path } elemek
@@ -77,7 +77,7 @@ function uresAllapot(lathato) {
         leiras.textContent = tr('home_pictures_empty_text', 'A legfrissebb közös fotó itt jelenik meg.');
         const gomb = document.createElement('a');
         gomb.className = 'ures-allapot-gomb';
-        gomb.href = 'kepek.html';
+        gomb.href = '../kepek/'; // a főoldal (app/) mellől
         gomb.textContent = tr('upload_picture', 'Kép feltöltése');
         placeholder.append(ikon, cim, leiras, gomb);
     }

@@ -1,92 +1,15 @@
 <!DOCTYPE html>
 <html lang="hu">
-
+<!-- Régi cím: továbbküld az új helyre (tervek/). A html/ mappa törölhető, utána a 404.html küld tovább. -->
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; script-src 'self'; worker-src 'self' blob:; style-src 'self'; style-src-attr 'none'; img-src 'self' data: blob: https:; font-src 'self'; connect-src 'self' https://bvositlxbeqztnhdembx.supabase.co wss://bvositlxbeqztnhdembx.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self';">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <!-- Bejelentkezés mögötti oldal: ne kerüljön a keresőkbe -->
     <meta name="robots" content="noindex">
-    <title data-i18n="title_plans">ATG - Tervek</title>
-    <link rel="icon" href="../../favicon.ico" sizes="any">
-    <link rel="icon" type="image/png" sizes="192x192" href="../../img/favicon-192.png">
-    <link rel="manifest" href="../../manifest.json">
-    <link rel="stylesheet" href="../../css/main.css">
-    <link rel="stylesheet" href="../../css/pages/tervek.css">
-
-    <link rel="preconnect" href="https://bvositlxbeqztnhdembx.supabase.co" crossorigin>
-    <link rel="modulepreload" href="../../js/main.js">
-    <script src="../../js/segedek/nyelv.js"></script>
-    <script src="../../js/kulso/supabase-js-2.117.2.js"></script>
-
-    <script type="module" src="../../js/main.js"></script>
-    <script src="../../js/segedek/csoport-kod.js"></script>
-    <script type="module" src="../../js/pages/tervek/tervek.js"></script>
-
-    <script src="../../js/segedek/html-esemenyek.js" defer></script>
+    <script src="../../js/segedek/regi-cim.js"></script>
+    <meta http-equiv="refresh" content="0; url=../../tervek/">
+    <link rel="canonical" href="https://alltimegreats.me/tervek/">
+    <title>ATG</title>
 </head>
-
-<body data-oldal="tervek">
-    <div class="jobb-sav">
-        <div class="jobb-kontenet">
-            <ul id="navBar"></ul>
-        </div>
-        <div class="fejlec-gombok-tarolo">
-            <h1 data-i18n="plans_ideas_title">Tervek</h1>
-            <div class="fejlec-gombok">
-                <button type="button" id="uj-terv-gomb" class="fejlec-gomb csak-teljes" data-katt="nyisdUjTervModal" data-i18n="new_plan">Új
-                    terv</button>
-                <button type="button" id="uj-terv-gomb-rovid" data-katt="nyisdUjTervModal" class="fejlec-gomb csak-rovid"
-                    data-i18n-attr="aria-label:new_plan" aria-label="Új terv"><svg width="20" height="20"
-                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
-                        aria-hidden="true">
-                        <path d="M12 5v14M5 12h14"></path>
-                    </svg></button>
-            </div>
-        </div>
-        <!-- A tervek listája egy csoportban, soronként: pipa, szöveg (+ ki vette fel), törlés.
-             A js/pages/tervek/tervek-megjelenites.js tölti ki. -->
-        <div class="container">
-            <div class="tervek" role="list"></div>
-            <!-- üres állapot (közös .ures-allapot, css/base/segedosztalyok.css): ikon, cím, egy mondat, gomb -->
-            <div class="tervek-ures ures-allapot" hidden>
-                <span class="ures-allapot-ikon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"></path><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"></path></svg></span>
-                <p class="ures-allapot-cim" data-i18n="no_plans_title">Még nincs terv</p>
-                <p class="ures-allapot-szoveg" data-i18n="no_plans_text">Gyűjtsétek ide a közös ötleteket: bulik, utak, programok. Bárki kipipálhatja, ha megvolt.</p>
-                <button type="button" class="ures-allapot-gomb" data-katt="nyisdUjTervModal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span data-i18n="new_plan">Új terv</span></button>
-            </div>
-        </div>
-
-        <!-- Új terv: a közös ablak (css/elemek/ablak.css), fent × · cím · Hozzáad; Enter is hozzáad -->
-        <div id="ujTervModal" class="ablak-hatter" hidden>
-            <div class="ablak" role="dialog" aria-modal="true" aria-labelledby="uj-terv-cim">
-                <div class="ablak-fej">
-                    <button type="button" class="ablak-bezar" data-katt="zardUjTervModal" aria-label="Bezárás"
-                        data-i18n-attr="aria-label:close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
-                    <h2 id="uj-terv-cim" class="ablak-cim" data-i18n="new_plan">Új terv</h2>
-                    <button type="button" id="tervHozzaadGomb" class="ablak-fo" data-katt="add"
-                        data-i18n="add_btn">Hozzáad</button>
-                </div>
-                <!-- nagy mező, alatta ötletek: egy bökéssel beírja (js/segedek/ablakok.js, .otlet-chip) -->
-                <div class="ablak-torzs">
-                    <label class="nagy-mezo-cimke" for="tervInput" data-i18n="plan_what_label">Mi a terv?</label>
-                    <input type="text" maxlength="50" id="tervInput" class="nagy-mezo" autocomplete="off" enterkeyhint="done" data-i18n-attr="placeholder:plan_placeholder" placeholder="pl. Sielés" />
-                    <div class="otlet-chipek" data-cel="tervInput" aria-label="Ötletek" data-i18n-attr="aria-label:ideas">
-                        <button type="button" class="otlet-chip" data-i18n="idea_skiing">Sielés</button>
-                        <button type="button" class="otlet-chip" data-i18n="idea_balaton">Balaton</button>
-                        <button type="button" class="otlet-chip" data-i18n="idea_festival">Fesztivál</button>
-                        <button type="button" class="otlet-chip" data-i18n="idea_concert">Koncert</button>
-                        <button type="button" class="otlet-chip" data-i18n="idea_bbq">Bográcsozás</button>
-                        <button type="button" class="otlet-chip" data-i18n="idea_hike">Kirándulás</button>
-                        <button type="button" class="otlet-chip" data-i18n="idea_movie">Moziest</button>
-                        <button type="button" class="otlet-chip" data-i18n="idea_trip">Közös utazás</button>
-                    </div>
-                    <p class="ablak-megjegyzes" data-i18n="plan_hint">Mindenki látja a csoportban, és bárki kipipálhatja.</p>
-                </div>
-            </div>
-        </div>
-    </div>
+<body>
+    <p><a href="../../tervek/">https://alltimegreats.me/tervek/</a></p>
 </body>
-
 </html>

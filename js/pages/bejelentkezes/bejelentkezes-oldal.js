@@ -24,7 +24,7 @@ function vanGyorsitotarazottMunkamenet() {
 
 const gyorsAtiranyitasFolyamatban = vanGyorsitotarazottMunkamenet();
 if (gyorsAtiranyitasFolyamatban) {
-    location.replace(ut('html/pages/app.html'));
+    location.replace(ut('app/'));
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -35,7 +35,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     await ready;
     const { user } = getState();
     if (user) {
-        location.replace(ut('html/pages/app.html'));
+        location.replace(ut('app/'));
         return;
     }
 
