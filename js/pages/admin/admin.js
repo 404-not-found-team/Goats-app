@@ -3,7 +3,8 @@
 //   az admin adatai addig nem töltődnek be. A profil későbbi változásakor (onChange) is.
 // - Globális kapcsolók: public.app_kapcsolok; mentés az admin_beallitas_mentese RPC-vel, amit a
 //   szerver is ellenőriz (csak superadmin). Hiba esetén a kapcsoló visszaáll.
-// - Italjavaslatok: js/pages/admin-javaslatok.js; italkategóriák: js/pages/admin-kategoriak.js.
+// - Italjavaslatok: js/pages/admin-javaslatok.js; italkategóriák: js/pages/admin-kategoriak.js;
+//   statisztika: js/pages/admin/admin-statisztika.js.
 import { ready, getState, isSuperadmin, onChange } from '../../hitelesites.js';
 import { OLDALAK, FUNKCIOK } from '../../segedek/oldalak.js';
 import { ut } from '../../segedek/utvonal.js';
@@ -182,6 +183,9 @@ if (!jogosultsagEllenorzes()) {
     import('./admin-jelentesek.js')
         .then(m => m.indit())
         .catch(err => console.error('A jelentések betöltése nem sikerült:', err));
+    import('./admin-statisztika.js')
+        .then(m => m.indit())
+        .catch(err => console.error('A statisztika betöltése nem sikerült:', err));
 }
 // Ha a profil később változik (pl. kijelentkezés másik fülön, szerepkör-váltás), újra ellenőrzünk
 onChange(() => {

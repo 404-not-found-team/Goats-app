@@ -3,6 +3,7 @@
 // mindenhol kiírja a hibaüzenetet vagy a hibakódot, a függvények egységesen { data, error }-t adnak vissza.
 import { client } from '../../supabase-client.js';
 import { hibaVan } from '../../supabase_hibakezeles.js';
+import { torolCsoportKepei } from '../../segedek/csoport-kepek.js';
 
 // Naplózás után a Supabase-válasz { data, error } része változatlanul
 function eredmeny({ data, error }, muvelet) {
@@ -172,4 +173,25 @@ export async function alkategoriaLetrehozasa(sor) {
 
 export async function italBesorolasMentese(id, valtozas) {
     return eredmeny(await client.from('italok').update(valtozas).eq('id', id), 'az ital besorolásának mentésekor');
+}
+
+// ---------- Statisztika (admin-statisztika.js) ----------
+
+// Összesített statisztika egy jsonb-ben; napok: 7, 30 vagy null (az indulás óta, havi bontás)
+export async function statisztikaLekerese(napok) {
+    return eredmeny(await client.rpc('admin_statisztika', { napok_in: napok }), 'a statisztika betöltésekor');
+}
+
+// Egy csoport részletei (admin_csoport_statisztika RPC, csak superadmin)
+export async function csoportStatisztika(groupId) {
+    return eredmeny(await client.rpc('admin_csoport_statisztika', { group_id_in: groupId }), 'a csoport statisztikájának betöltésekor');
+}
+
+// Csoport törlése a Statisztika fülről (superadmin): előbb a képei a tárhelyről (a kepek_superadmin_torol
+// szabály engedi), utána a csoport és minden adata a meglévő delete_group RPC-vel (superadminnak bármelyik
+// csoportot engedi). { data, error, kepHibak }: a kép-hibák nem állítják meg a törlést.
+export async function csoportTorlese(groupId) {
+    const kepHibak = await torolCsoportKepei(groupId);
+    const valasz = eredmeny(await client.rpc('delete_group', { group_id_input: groupId }), 'a csoport törlésekor');
+    return { ...valasz, kepHibak };
 }

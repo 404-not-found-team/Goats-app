@@ -45,6 +45,8 @@
                     <button type="button" class="oldal-ful" data-tab="tab-jelentesek" role="tab"
                         aria-selected="false"><span data-i18n="tab_reports">Jelentések</span> <span
                             id="adminJelentesekDb" class="admin-darab" hidden></span></button>
+                    <button type="button" class="oldal-ful" data-tab="tab-statisztika" role="tab"
+                        aria-selected="false" data-i18n="tab_stats">Statisztika</button>
                 </div>
             </div>
         </div>
@@ -189,6 +191,109 @@
                         data-i18n-attr="placeholder:search_by_name; aria-label:search_drinks">
                     <ul id="adminItalok" class="admin-lista admin-italok"></ul>
                 </section>
+            </div>
+
+            <!-- Statisztika: csak összesített számok, az admin_statisztika RPC adja (admin-statisztika.js) -->
+            <div id="tab-statisztika" class="sm-tab-content">
+                <p class="admin-bevezeto" data-i18n="stats_intro">Az egész app összesítve, minden csoportra.
+                    Csak összesített számok, felhasználónkénti adatot az oldal nem mutat.</p>
+                <!-- Áttekintés: időszak, összesítő, grafikon, csoportok, funkciók -->
+                <div id="adminStatAttekintes">
+                <div id="adminStatIdoszak" class="admin-alful" role="tablist" aria-label="Időszak"
+                    data-i18n-attr="aria-label:stats_period">
+                    <button type="button" class="admin-alful-gomb" role="tab" aria-selected="false" data-napok="7"
+                        data-i18n="stats_7d">7 nap</button>
+                    <button type="button" class="admin-alful-gomb" role="tab" aria-selected="true" data-napok="30"
+                        data-i18n="stats_30d">30 nap</button>
+                    <button type="button" class="admin-alful-gomb" role="tab" aria-selected="false" data-napok=""
+                        data-i18n="stats_all">Összes</button>
+                </div>
+                <section class="admin-szekcio" aria-labelledby="adminStatOsszCim">
+                    <div class="admin-stat-szekcio-fej">
+                        <h2 id="adminStatOsszCim" data-i18n="stats_summary">Összesítő</h2>
+                        <button id="adminStatFrissites" type="button" class="admin-gomb masodlagos"
+                            data-i18n="stats_refresh">Frissítés</button>
+                    </div>
+                    <p id="adminStatAllapot" class="admin-allapot" role="status" aria-live="polite"></p>
+                    <div id="adminStatKartyak" class="admin-stat-kartyak"></div>
+                </section>
+                <section class="admin-szekcio" aria-labelledby="adminStatAktivCim">
+                    <h2 id="adminStatAktivCim" data-i18n="stats_active_users">Aktív felhasználók</h2>
+                    <p id="adminStatGrafikonLeiras" class="admin-szekcio-leiras"></p>
+                    <div id="adminStatGrafikon" class="admin-stat-grafikon" role="img"></div>
+                    <div class="admin-stat-tengely">
+                        <span id="adminStatTengelyEleje"></span>
+                        <span data-i18n="stats_today">ma</span>
+                    </div>
+                </section>
+                <section class="admin-szekcio" aria-labelledby="adminStatCsoportokCim">
+                    <div class="admin-stat-szekcio-fej">
+                        <h2 id="adminStatCsoportokCim" data-i18n="stats_groups">Csoportok</h2>
+                        <label class="admin-stat-rendezes">
+                            <span data-i18n="stats_sort">Rendezés</span>
+                            <select id="adminStatRendezes" class="admin-bemenet">
+                                <option value="aktivitas" data-i18n="stats_sort_activity">Aktivitás</option>
+                                <option value="tagok" data-i18n="stats_sort_members">Tagok száma</option>
+                                <option value="nev" data-i18n="stats_sort_name">Név</option>
+                            </select>
+                        </label>
+                    </div>
+                    <p class="admin-szekcio-leiras" data-i18n="stats_groups_desc">Tagok száma, és hányan voltak aktívak
+                        az időszakban.</p>
+                    <ul id="adminStatCsoportok" class="admin-lista"></ul>
+                </section>
+                <section class="admin-szekcio" aria-labelledby="adminStatFunkciokCim">
+                    <h2 id="adminStatFunkciokCim" data-i18n="stats_features">Funkciók használata</h2>
+                    <p class="admin-szekcio-leiras" data-i18n="stats_features_desc">Létrehozott elemek az időszakban,
+                        minden csoportban.</p>
+                    <ul id="adminStatFunkciok" class="admin-lista"></ul>
+                </section>
+                <p class="admin-szekcio-leiras admin-stat-labjegyzet" data-i18n="stats_footnote">Aktívnak az számít, aki
+                    az időszakban szavazott, tartozást, egyenlítést vagy naptáreseményt vett fel, vagy képet töltött fel.</p>
+                </div>
+
+                <!-- Egy csoport részletei: a csoportlista sorára koppintva nyílik (admin_csoport_statisztika RPC) -->
+                <div id="adminStatCsoport" hidden>
+                    <button id="adminStatVissza" type="button" class="admin-stat-vissza">
+                        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M15 6l-6 6 6 6"></path>
+                        </svg>
+                        <span data-i18n="tab_stats">Statisztika</span>
+                    </button>
+                    <div class="admin-stat-csoport-fej">
+                        <span id="adminStatCsMonogram" class="admin-stat-monogram admin-stat-monogram--nagy"
+                            aria-hidden="true"></span>
+                        <div class="admin-sor-szoveg">
+                            <h2 id="adminStatCsNev" tabindex="-1"></h2>
+                            <span id="adminStatCsMeta" class="admin-sor-leiras"></span>
+                        </div>
+                    </div>
+                    <p id="adminStatCsAllapot" class="admin-allapot" role="status" aria-live="polite"></p>
+                    <div id="adminStatCsKartyak" class="admin-stat-kartyak admin-stat-kartyak--harom"></div>
+                    <section class="admin-szekcio" aria-labelledby="adminStatCsHetiCim">
+                        <h2 id="adminStatCsHetiCim" data-i18n="stats_weekly">Heti aktivitás</h2>
+                        <p class="admin-szekcio-leiras" data-i18n="stats_weekly_desc">Aktív tagok hetente, az elmúlt 8
+                            hétben.</p>
+                        <div id="adminStatCsGrafikon" class="admin-stat-grafikon admin-stat-grafikon--heti" role="img"></div>
+                        <div class="admin-stat-tengely">
+                            <span data-i18n="stats_8_weeks_ago">8 hete</span>
+                            <span data-i18n="stats_this_week">ez a hét</span>
+                        </div>
+                    </section>
+                    <section class="admin-szekcio" aria-labelledby="adminStatCsFunkCim">
+                        <h2 id="adminStatCsFunkCim" data-i18n="stats_what_used">Mit használnak?</h2>
+                        <p class="admin-szekcio-leiras" data-i18n="stats_what_used_desc">Létrehozott elemek az elmúlt
+                            30 napban.</p>
+                        <ul id="adminStatCsFunkciok" class="admin-lista"></ul>
+                    </section>
+                    <section class="admin-szekcio" aria-labelledby="adminStatCsAdatCim">
+                        <h2 id="adminStatCsAdatCim" data-i18n="stats_group_data">Csoport adatai</h2>
+                        <ul id="adminStatCsAdatok" class="admin-lista"></ul>
+                    </section>
+                    <button id="adminStatCsTorles" type="button" class="admin-gomb veszelyes admin-stat-torles"
+                        data-i18n="delete_group">Csoport törlése</button>
+                </div>
             </div>
 
         </main>
