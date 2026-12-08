@@ -19,7 +19,7 @@ Egy 18–24 éves baráti társaság vagyunk, és ugyanazok a dolgok mentek el a
 - **Hány napja.** Számlálók arra, hány napja nem csináltál valamit, rekorddal és csoportos toplistával.
 - **Képek, Goats Game, játékszabályok.** A közös képek egy helyen, és a saját ivós játékaink szabályai.
 
-Mindez csoportonként: Google-fiókkal lépsz be, kóddal csatlakozol egy csoporthoz, vagy újat hozol létre. Van csoportadmin és superadmin szerepkör. Az app magyarul, angolul és németül is megy.
+Mindez csoportonként: Google-fiókkal lépsz be, kóddal csatlakozol egy csoporthoz, vagy újat hozol létre. Van csoportadmin és developer szerepkör. Az app magyarul, angolul és németül is megy.
 
 ## Hogyan készült
 

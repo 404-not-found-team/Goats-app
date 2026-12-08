@@ -179,14 +179,14 @@ function automataBekotese() {
     }, { passive: true });
 }
 
-// Az "Összes kép" link ugyanakkor látszik, mint a menüben a Képek fül: superadminnak mindig,
+// Az "Összes kép" link ugyanakkor látszik, mint a menüben a Képek fül: developernek mindig,
 // másnak ha a globális kapcsolója be van kapcsolva
 function osszesKepLinkFrissites() {
     const link = document.getElementById('osszesKepLink');
     if (!link) return;
     const auth = window.goatsAuth;
     link.hidden = !aktualisGroupId()
-        || !(auth?.isSuperadmin?.() || auth?.oldalEngedelyezett?.('kepek') !== false);
+        || !(auth?.isDeveloper?.() || auth?.oldalEngedelyezett?.('kepek') !== false);
 }
 
 document.addEventListener("DOMContentLoaded", async function () {

@@ -408,7 +408,7 @@ async function receptMentes(italId, hozzavalok, szerkesztes) {
 }
 
 // Az "Új ital" ablak Hozzáadás / Mentés gombja: új italnál javaslatot ment (jóváhagyásig csak a
-// javasló és a csoportja látja), szerkesztéskor (superadmin) a meglévő italt módosítja
+// javasló és a csoportja látja), szerkesztéskor (developer) a meglévő italt módosítja
 export async function mentUjItal() {
     const nev = document.getElementById('uj-ital-nev').value.trim();
     const fo = valasztottFoKategoria();
@@ -456,10 +456,10 @@ export async function mentUjItal() {
     zardUjItalModal();
 }
 
-// ---------- Szerkesztés (superadmin): a kinagyított ital adatainak módosítása ----------
+// ---------- Szerkesztés (developer): a kinagyított ital adatainak módosítása ----------
 
 export function nyisdSzerkesztesModal() {
-    if (!allapot.aktivItalAdat || !window.goatsAuth?.isSuperadmin?.()) return;
+    if (!allapot.aktivItalAdat || !window.goatsAuth?.isDeveloper?.()) return;
     const ital = allapot.aktivItalAdat;
     allapot.szerkesztettItalId = ital.id;
     zardItalErtekelesModal();

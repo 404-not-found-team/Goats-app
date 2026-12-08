@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="hu">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; worker-src 'self' blob:; style-src 'self'; style-src-attr 'none'; img-src 'self' data: blob: https:; font-src 'self'; connect-src 'self' https://bvositlxbeqztnhdembx.supabase.co wss://bvositlxbeqztnhdembx.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self';">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="robots" content="noindex">
+    <title>ATG – Developer</title>
+    <link rel="icon" href="../favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="192x192" href="../img/favicon-192.png">
+    <link rel="manifest" href="../manifest.json">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/pages/developer.css">
+
+    <link rel="preconnect" href="https://bvositlxbeqztnhdembx.supabase.co" crossorigin>
+    <link rel="modulepreload" href="../js/main.js">
+    <script src="../js/segedek/nyelv.js"></script>
+    <script src="../js/kulso/supabase-js-2.117.2.js"></script>
+
+    <script src="../js/segedek/ital-kategoriak.js"></script>
+    <script type="module" src="../js/main.js"></script>
+    <script type="module" src="../js/pages/developer/developer.js"></script>
+</head>
+
+<body>
+    <div class="jobb-sav">
+        <div class="jobb-kontenet">
+            <ul id="navBar"></ul>
+        </div>
+        <div class="fejlec-gombok-tarolo">
+            <div class="fejlec-cim-sor">
+                <h1 data-i18n="developer_title">Developer</h1>
+                <!-- a fülek csak a jogosultság-ellenőrzés után jelennek meg (developer.js) -->
+                <div id="developerFulek" class="oldal-fulek" role="tablist" aria-label="Developer" hidden>
+                    <button type="button" class="oldal-ful" data-tab="tab-globalis" role="tab" aria-selected="true"
+                        data-i18n="tab_global_switches">Globális kapcsolók</button>
+                    <button type="button" class="oldal-ful" data-tab="tab-kategoriak" role="tab" aria-selected="false"
+                        data-i18n="tab_drink_categories">Italkategóriák</button>
+                    <button type="button" class="oldal-ful" data-tab="tab-javaslatok" role="tab"
+                        aria-selected="false"><span data-i18n="tab_drink_suggestions">Javaslatok</span> <span
+                            id="developerJavaslatokDb" class="developer-darab" hidden></span></button>
+
+                    <button type="button" class="oldal-ful" data-tab="tab-jelentesek" role="tab"
+                        aria-selected="false"><span data-i18n="tab_reports">Jelentések</span> <span
+                            id="developerJelentesekDb" class="developer-darab" hidden></span></button>
+                    <button type="button" class="oldal-ful" data-tab="tab-statisztika" role="tab"
+                        aria-selected="false" data-i18n="tab_stats">Statisztika</button>
+                </div>
+            </div>
+        </div>
+        <main id="developerTartalom" class="developer-oldal" hidden>
+
+
+            <div id="developerFigyelmeztetes" class="developer-figyelmeztetes" role="status" hidden></div>
+            <p id="developerAllapot" class="developer-allapot" role="status" aria-live="polite"></p>
+
+
+            <div id="tab-globalis" class="sm-tab-content active">
+                <p class="developer-bevezeto" data-i18n="global_intro">
+                    Az egész alkalmazásra érvényesek, minden csoportra. A developerekre egyik sem vonatkozik, ők
+                    mindent
+                    látnak és használhatnak.
+                </p>
+
+                <section class="developer-szekcio" aria-labelledby="developerOldalakCim">
+                    <h2 id="developerOldalakCim" data-i18n="pages">Oldalak</h2>
+                    <p class="developer-szekcio-leiras" data-i18n="pages_desc">A kikapcsolt oldal eltűnik a menüből, és
+                        közvetlenül sem nyitható meg. A Kezdőlap nem kapcsolható.</p>
+                    <ul id="developerOldalak" class="developer-lista"></ul>
+                </section>
+
+                <section class="developer-szekcio" aria-labelledby="developerFunkciokCim">
+                    <h2 id="developerFunkciokCim" data-i18n="features">Funkciók</h2>
+                    <p class="developer-szekcio-leiras" data-i18n="features_desc">A kikapcsolt funkció gombja letiltva
+                        jelenik
+                        meg, és a szerver is elutasítja.</p>
+                    <ul id="developerFunkciok" class="developer-lista"></ul>
+                </section>
+
+                <section class="developer-szekcio" aria-labelledby="developerBeallitasokCim">
+                    <h2 id="developerBeallitasokCim" data-i18n="settings">Beállítások</h2>
+                    <ul id="developerBeallitasok" class="developer-lista"></ul>
+                </section>
+            </div>
+
+            <!-- Javaslatok: két alfül (Italok / Hány napja); mindkettőben fent a jóváhagyásra várók, alatta a már
+                 jóváhagyottak, törléssel (developer-javaslatok.js) -->
+            <div id="tab-javaslatok" class="sm-tab-content">
+                <div class="developer-alful" role="tablist" aria-label="Javaslatok" data-i18n-attr="aria-label:tab_drink_suggestions">
+                    <button type="button" class="developer-alful-gomb" role="tab" aria-selected="true" aria-controls="javaslat-italok"
+                        data-alful="javaslat-italok"><span data-i18n="drinks">Italok</span> <span id="developerItalFuggoDb" class="developer-alful-db"></span></button>
+                    <button type="button" class="developer-alful-gomb" role="tab" aria-selected="false" aria-controls="javaslat-hn"
+                        data-alful="javaslat-hn"><span data-i18n="hanynapja_title">Hány napja</span> <span id="developerHnFuggoDb" class="developer-alful-db"></span></button>
+                </div>
+
+                <div id="javaslat-italok" class="developer-alful-panel" role="tabpanel">
+                    <section class="developer-szekcio" aria-labelledby="developerJavaslatokCim">
+                        <h2 id="developerJavaslatokCim" data-i18n="pending_approval">Jóváhagyásra vár</h2>
+                        <p class="developer-szekcio-leiras" data-i18n="suggestions_desc_short">Jóváhagyás után a közös katalógusba kerül, elutasításkor törlődik.</p>
+                        <p id="developerJavaslatokAllapot" class="developer-allapot" role="status" aria-live="polite"></p>
+                        <ul id="developerJavaslatok" class="developer-lista"></ul>
+                    </section>
+
+                    <section class="developer-szekcio" aria-labelledby="developerKatalogusCim">
+                        <h2 id="developerKatalogusCim" data-i18n="catalog">Katalógus</h2>
+                        <p class="developer-szekcio-leiras" data-i18n="catalog_desc">Minden jóváhagyott ital. Törléskor a szavazatai, a receptje és a csoportok ranglistáján lévő helye is törlődik.</p>
+                        <input id="developerKatalogusKereso" class="developer-bemenet developer-kereso" type="search"
+                            placeholder="Keresés név szerint…" aria-label="Italok keresése"
+                            data-i18n-attr="placeholder:search_by_name; aria-label:search_drinks">
+                        <p id="developerKatalogusAllapot" class="developer-allapot" role="status" aria-live="polite"></p>
+                        <ul id="developerKatalogus" class="developer-lista"></ul>
+                    </section>
+                </div>
+
+                <div id="javaslat-hn" class="developer-alful-panel" role="tabpanel" hidden>
+                    <section class="developer-szekcio" aria-labelledby="developerHnSablonokCim">
+                        <h2 id="developerHnSablonokCim" data-i18n="pending_approval">Jóváhagyásra vár</h2>
+                        <p class="developer-szekcio-leiras" data-i18n="hn_templates_desc_short">Jóváhagyás előtt add meg az angol és a német nevét is. Elutasításkor a javasló számlálója megmarad.</p>
+                        <p id="developerHnSablonokAllapot" class="developer-allapot" role="status" aria-live="polite"></p>
+                        <ul id="developerHnSablonok" class="developer-lista"></ul>
+                    </section>
+
+                    <section class="developer-szekcio" aria-labelledby="developerHnJovahagyottCim">
+                        <h2 id="developerHnJovahagyottCim" data-i18n="hn_approved_templates">Jóváhagyott sablonok</h2>
+                        <p class="developer-szekcio-leiras" data-i18n="hn_approved_desc_short">A ceruzával javíthatod a neveket. Törléskor minden számláló is törlődik, ami ebből a sablonból készült.</p>
+                        <ul id="developerHnJovahagyott" class="developer-lista"></ul>
+                    </section>
+                </div>
+            </div>
+
+            <div id="tab-jelentesek" class="sm-tab-content">
+                <section class="developer-szekcio" aria-labelledby="developerJelentesekCim">
+                    <h2 id="developerJelentesekCim" data-i18n="tab_reports">Jelentések</h2>
+                    <p class="developer-szekcio-leiras" data-i18n="reports_desc">
+                        A felhasználók által jelentett képek. A kép a jelentéskor mentett másolatból látszik, akkor
+                        is, ha
+                        az eredetit közben törölték.
+                    </p>
+                    <select id="developerJelentesekSzuro" class="developer-bemenet developer-jelentes-szuro"
+                        data-i18n-attr="aria-label:reports_filter" aria-label="Szűrés">
+                        <option value="nyitott" data-i18n="reports_open">Megoldatlan jelentések</option>
+                        <option value="mind" data-i18n="reports_all">Összes jelentés</option>
+                    </select>
+                    <p id="developerJelentesekAllapot" class="developer-allapot" role="status" aria-live="polite"></p>
+                    <ul id="developerJelentesek" class="developer-lista"></ul>
+                </section>
+            </div>
+
+            <div id="tab-kategoriak" class="sm-tab-content">
+                <section class="developer-szekcio" aria-labelledby="developerKategoriakCim">
+                    <h2 id="developerKategoriakCim" data-i18n="tab_drink_categories">Italkategóriák</h2>
+                    <p class="developer-szekcio-leiras" data-i18n="categories_desc">
+                        Alkategóriák a főkategóriákon belül (pl. Energiaitalok → Hell). Az ital a szabály szerint
+                        kerül az
+                        alkategóriába (a márkája vagy a neve eleje alapján), és italonként kézzel felülírható.
+                    </p>
+                    <p id="developerKategoriakAllapot" class="developer-allapot" role="status" aria-live="polite"></p>
+
+                    <div class="developer-mezo">
+                        <label for="developerFoKategoria" data-i18n="main_category">Főkategória</label>
+                        <select id="developerFoKategoria" class="developer-bemenet"></select>
+                    </div>
+
+                    <h3 class="developer-alcim" data-i18n="subcategories">Alkategóriák</h3>
+                    <ul id="developerAlkategoriak" class="developer-lista"></ul>
+
+                    <form id="developerUjAlkategoria" class="developer-urlap">
+                        <h3 class="developer-alcim" data-i18n="new_subcategory">Új alkategória</h3>
+                        <div class="developer-urlap-sor">
+                            <input id="developerUjAlNev" class="developer-bemenet" maxlength="40" placeholder="Név (pl. Hell)"
+                                aria-label="Az alkategória neve"
+                                data-i18n-attr="placeholder:subcat_name_ph; aria-label:subcat_name" required>
+                            <select id="developerUjAlSzabaly" class="developer-bemenet" aria-label="A szabály típusa"
+                                data-i18n-attr="aria-label:rule_type">
+                                <option value="marka" data-i18n="brand_matches">Márka egyezik</option>
+                                <option value="nev" data-i18n="name_starts_with">Név eleje</option>
+                                <option value="nincs" data-i18n="no_rule">Nincs szabály (csak kézi)</option>
+                            </select>
+                            <input id="developerUjAlErtek" class="developer-bemenet" maxlength="40"
+                                placeholder="Érték (pl. hell)" aria-label="A szabály értéke"
+                                data-i18n-attr="placeholder:rule_value_ph; aria-label:rule_value">
+                            <button type="submit" class="developer-gomb" data-i18n="add">Hozzáadás</button>
+                        </div>
+                    </form>
+
+                    <h3 class="developer-alcim" data-i18n="drink_classification">Italok besorolása</h3>
+                    <input id="developerItalKereso" class="developer-bemenet developer-kereso" type="search"
+                        placeholder="Keresés név szerint…" aria-label="Italok keresése"
+                        data-i18n-attr="placeholder:search_by_name; aria-label:search_drinks">
+                    <ul id="developerItalok" class="developer-lista developer-italok"></ul>
+                </section>
+            </div>
+
+            <!-- Statisztika: csak összesített számok, az developer_statisztika RPC adja (developer-statisztika.js) -->
+            <div id="tab-statisztika" class="sm-tab-content">
+                <p class="developer-bevezeto" data-i18n="stats_intro">Az egész app összesítve, minden csoportra.
+                    Csak összesített számok, felhasználónkénti adatot az oldal nem mutat.</p>
+                <!-- Áttekintés: időszak, összesítő, grafikon, csoportok, funkciók -->
+                <div id="developerStatAttekintes">
+                <div id="developerStatIdoszak" class="developer-alful" role="tablist" aria-label="Időszak"
+                    data-i18n-attr="aria-label:stats_period">
+                    <button type="button" class="developer-alful-gomb" role="tab" aria-selected="false" data-napok="7"
+                        data-i18n="stats_7d">7 nap</button>
+                    <button type="button" class="developer-alful-gomb" role="tab" aria-selected="true" data-napok="30"
+                        data-i18n="stats_30d">30 nap</button>
+                    <button type="button" class="developer-alful-gomb" role="tab" aria-selected="false" data-napok=""
+                        data-i18n="stats_all">Összes</button>
+                </div>
+                <section class="developer-szekcio" aria-labelledby="developerStatOsszCim">
+                    <div class="developer-stat-szekcio-fej">
+                        <h2 id="developerStatOsszCim" data-i18n="stats_summary">Összesítő</h2>
+                        <button id="developerStatFrissites" type="button" class="developer-gomb masodlagos"
+                            data-i18n="stats_refresh">Frissítés</button>
+                    </div>
+                    <p id="developerStatAllapot" class="developer-allapot" role="status" aria-live="polite"></p>
+                    <div id="developerStatKartyak" class="developer-stat-kartyak"></div>
+                </section>
+                <section class="developer-szekcio" aria-labelledby="developerStatAktivCim">
+                    <h2 id="developerStatAktivCim" data-i18n="stats_active_users">Aktív felhasználók</h2>
+                    <p id="developerStatGrafikonLeiras" class="developer-szekcio-leiras"></p>
+                    <div id="developerStatGrafikon" class="developer-stat-grafikon" role="img"></div>
+                    <div class="developer-stat-tengely">
+                        <span id="developerStatTengelyEleje"></span>
+                        <span data-i18n="stats_today">ma</span>
+                    </div>
+                </section>
+                <section class="developer-szekcio" aria-labelledby="developerStatCsoportokCim">
+                    <div class="developer-stat-szekcio-fej">
+                        <h2 id="developerStatCsoportokCim" data-i18n="stats_groups">Csoportok</h2>
+                        <label class="developer-stat-rendezes">
+                            <span data-i18n="stats_sort">Rendezés</span>
+                            <select id="developerStatRendezes" class="developer-bemenet">
+                                <option value="aktivitas" data-i18n="stats_sort_activity">Aktivitás</option>
+                                <option value="tagok" data-i18n="stats_sort_members">Tagok száma</option>
+                                <option value="nev" data-i18n="stats_sort_name">Név</option>
+                            </select>
+                        </label>
+                    </div>
+                    <p class="developer-szekcio-leiras" data-i18n="stats_groups_desc">Tagok száma, és hányan voltak aktívak
+                        az időszakban.</p>
+                    <ul id="developerStatCsoportok" class="developer-lista"></ul>
+                </section>
+                <section class="developer-szekcio" aria-labelledby="developerStatFunkciokCim">
+                    <h2 id="developerStatFunkciokCim" data-i18n="stats_features">Funkciók használata</h2>
+                    <p class="developer-szekcio-leiras" data-i18n="stats_features_desc">Létrehozott elemek az időszakban,
+                        minden csoportban.</p>
+                    <ul id="developerStatFunkciok" class="developer-lista"></ul>
+                </section>
+                <p class="developer-szekcio-leiras developer-stat-labjegyzet" data-i18n="stats_footnote">Aktívnak az számít, aki
+                    az időszakban szavazott, tartozást, egyenlítést vagy naptáreseményt vett fel, vagy képet töltött fel.</p>
+                </div>
+
+                <!-- Egy csoport részletei: a csoportlista sorára koppintva nyílik (developer_csoport_statisztika RPC) -->
+                <div id="developerStatCsoport" hidden>
+                    <button id="developerStatVissza" type="button" class="developer-stat-vissza">
+                        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M15 6l-6 6 6 6"></path>
+                        </svg>
+                        <span data-i18n="tab_stats">Statisztika</span>
+                    </button>
+                    <div class="developer-stat-csoport-fej">
+                        <span id="developerStatCsMonogram" class="developer-stat-monogram developer-stat-monogram--nagy"
+                            aria-hidden="true"></span>
+                        <div class="developer-sor-szoveg">
+                            <h2 id="developerStatCsNev" tabindex="-1"></h2>
+                            <span id="developerStatCsMeta" class="developer-sor-leiras"></span>
+                        </div>
+                    </div>
+                    <p id="developerStatCsAllapot" class="developer-allapot" role="status" aria-live="polite"></p>
+                    <div id="developerStatCsKartyak" class="developer-stat-kartyak developer-stat-kartyak--harom"></div>
+                    <section class="developer-szekcio" aria-labelledby="developerStatCsHetiCim">
+                        <h2 id="developerStatCsHetiCim" data-i18n="stats_weekly">Heti aktivitás</h2>
+                        <p class="developer-szekcio-leiras" data-i18n="stats_weekly_desc">Aktív tagok hetente, az elmúlt 8
+                            hétben.</p>
+                        <div id="developerStatCsGrafikon" class="developer-stat-grafikon developer-stat-grafikon--heti" role="img"></div>
+                        <div class="developer-stat-tengely">
+                            <span data-i18n="stats_8_weeks_ago">8 hete</span>
+                            <span data-i18n="stats_this_week">ez a hét</span>
+                        </div>
+                    </section>
+                    <section class="developer-szekcio" aria-labelledby="developerStatCsFunkCim">
+                        <h2 id="developerStatCsFunkCim" data-i18n="stats_what_used">Mit használnak?</h2>
+                        <p class="developer-szekcio-leiras" data-i18n="stats_what_used_desc">Létrehozott elemek az elmúlt
+                            30 napban.</p>
+                        <ul id="developerStatCsFunkciok" class="developer-lista"></ul>
+                    </section>
+                    <section class="developer-szekcio" aria-labelledby="developerStatCsAdatCim">
+                        <h2 id="developerStatCsAdatCim" data-i18n="stats_group_data">Csoport adatai</h2>
+                        <ul id="developerStatCsAdatok" class="developer-lista"></ul>
+                    </section>
+                    <button id="developerStatCsTorles" type="button" class="developer-gomb veszelyes developer-stat-torles"
+                        data-i18n="delete_group">Csoport törlése</button>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</body>
+
+</html>

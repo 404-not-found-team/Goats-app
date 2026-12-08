@@ -5,7 +5,7 @@
 //   abban egyszer hozzá kell adnia a naptárt; utána az események maguktól megjelennek és frissülnek.
 // - Kikapcsoláskor a sor törlődik, a szerver visszavonja a megosztást.
 // - Globálisan kapcsolható (admin oldal: funkcio_google_naptar). Kikapcsolva csak az látja a kapcsolót, akinél
-//   már be van kapcsolva (hogy ki tudja kapcsolni); az új bekapcsolást a szerver is tiltja. A superadminra nem vonatkozik.
+//   már be van kapcsolva (hogy ki tudja kapcsolni); az új bekapcsolást a szerver is tiltja. A developerre nem vonatkozik.
 import { funkcioEngedelyezett } from '../hitelesites.js';
 import { hibaVan } from '../supabase_hibakezeles.js';
 

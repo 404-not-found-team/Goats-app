@@ -197,7 +197,7 @@ Minden oldal a saját mappájában van `index.html` néven (a jogi oldalak a `jo
    ```
    `fo: true` = mobilon az alsó sávban, különben a „Több ☰” fiókban; `navban: false` = nem kerül a menübe.
 6. **Globális kapcsoló** – az adatbázisban egy sor az `app_kapcsolok` táblába (`kulcs = 'oldal_kviz'`, `ertek = true`), különben az oldal kikapcsoltnak számít. Az admin oldal ezután magától listázza.
-7. **Csoportonkénti engedély** – a csoport `groups.enabled_pages` listájában is benne kell legyen a `kviz` (a superadmin mindent lát). Az új csoportok alapértéke és a meglévő csoportok frissítése adatbázis-módosítás.
+7. **Csoportonkénti engedély** – a csoport `groups.enabled_pages` listájában is benne kell legyen a `kviz` (a developer mindent lát). Az új csoportok alapértéke és a meglévő csoportok frissítése adatbázis-módosítás.
 8. **`sw.js`** – az új HTML, CSS, JS az `ELOGYORSITOTT` listába; `CACHE_NEV` emelése.
 
 ---
@@ -216,11 +216,11 @@ Minden oldal a saját mappájában van `index.html` néven (a jogi oldalak a `jo
 
 ## Új admin fül
 
-1. `admin.html`: egy új gomb a `.sm-tabs` sorba (`data-tab="tab-valami"`), és egy `<div id="tab-valami" class="sm-tab-content">` panel.
-2. `js/pages/admin/admin-valami.js` egy `export function indit()` függvénnyel (minta: `admin-jelentesek.js`).
-3. `js/pages/admin/admin.js`: a többi `import('./admin-….js')` mellé `import('./admin-valami.js').then(m => m.indit())`.
-4. Az adatot **csak superadminnak** szabad adnia: RPC-ben `if not is_superadmin() then raise exception …`.
-5. `admin.html#valami` címmel a fül magától megnyílik (pl. értesítésből).
+1. `developer/index.html`: egy új gomb a `.sm-tabs` sorba (`data-tab="tab-valami"`), és egy `<div id="tab-valami" class="sm-tab-content">` panel.
+2. `js/pages/developer/developer-valami.js` egy `export function indit()` függvénnyel (minta: `developer-jelentesek.js`).
+3. `js/pages/developer/admin.js`: a többi `import('./developer-….js')` mellé `import('./developer-valami.js').then(m => m.indit())`.
+4. Az adatot **csak developernek** szabad adnia: RPC-ben `if not is_developer() then raise exception …`.
+5. `developer/#valami` címmel a fül magától megnyílik (pl. értesítésből).
 
 ---
 
@@ -339,7 +339,7 @@ await client.from('tervek').delete().eq('id', terv.id);
 Összetett vagy jogosultság-érzékeny műveletnél (pl. jóváhagyás, admin-műveletek) RPC-t hívunk; a jogosultságot a függvény ellenőrzi.
 
 ```js
-const { data, error } = await client.rpc('admin_jelentes_lezarasa', { jelentes_id: id, kep_torlese: false });
+const { data, error } = await client.rpc('developer_jelentes_lezarasa', { jelentes_id: id, kep_torlese: false });
 // a paraméternevek pontosan egyezzenek az SQL-függvényével
 ```
 
@@ -402,7 +402,7 @@ create policy "csoport olvashatja" on public.tervek for select to authenticated
 create or replace function public.valami_muvelet(azonosito bigint)
 returns void language plpgsql security definer set search_path = public as $$
 begin
-    if not is_superadmin() then
+    if not is_developer() then
         raise exception 'Nincs jogosultság' using errcode = '42501';
     end if;
     -- …
@@ -432,7 +432,7 @@ Példa: új terv a csoportban.
        referencing new table as uj_sorok for each statement execute function public.push_terv_trigger();
    ```
 2. **`supabase/functions/push-kuldes/index.ts`**: egy új függvény (mint a `tartozasok()`), ami az azonosítók alapján kikeresi a címzetteket és megírja a szöveget mindkét nyelven, és egy új ág a `Deno.serve` végén (`adat.tipus === 'terv'`). Utána újratelepítés.
-3. Az `url` a megnyitandó oldal (pl. `'tervek.html'`, vagy fülhöz `'admin.html#jelentesek'`).
+3. Az `url` a megnyitandó oldal (pl. `'tervek.html'`, vagy fülhöz `'developer/#jelentesek'`).
 4. Ha új adatot küld (pl. új címzetti kör), frissítsd az adatvédelmi tájékoztatót.
 
 ---

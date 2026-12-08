@@ -28,8 +28,8 @@ export const MENUK = {
     jatekok: { kulcs: 'jatekok', nev: tr('page_games', 'Játékok'), emoji: '🎲' },
 };
 
-// Csak superadminnak, a csoporttól és a kapcsolóktól függetlenül
-export const ADMIN_OLDAL = { kulcs: 'admin', nev: 'Admin', emoji: '⚙️', fajl: 'admin/' };
+// Csak developernek, a csoporttól és a kapcsolóktól függetlenül
+export const DEVELOPER_OLDAL = { kulcs: 'developer', nev: 'Developer', emoji: '⚙️', fajl: 'developer/' };
 
 // Globálisan kapcsolható funkciók (a szerver a public.funkcio_engedelyezve()-vel kényszeríti ki)
 export const FUNKCIOK = [

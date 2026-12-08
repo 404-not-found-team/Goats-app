@@ -33,7 +33,7 @@ export function updateMyDisplayName(newDisplayName) {
   });
 }
 
-// 2. Tag eltávolítása (csoportadmin vagy superadmin)
+// 2. Tag eltávolítása (csoportadmin vagy developer)
 export function removeMember(targetUserId, groupId) {
   return run(() => callRpc('remove_group_member', {
     target_user_id: targetUserId,
@@ -66,7 +66,7 @@ export async function regenerateGroupCode(groupId) {
   return ok ? code : null;
 }
 
-// 6. Csoport törlése (admin vagy superadmin) – a megerősítést a hívó végzi
+// 6. Csoport törlése (admin vagy developer) – a megerősítést a hívó végzi
 export function deleteCurrentGroup(groupId) {
   return run(() => callRpc('delete_group', { group_id_input: groupId }));
 }

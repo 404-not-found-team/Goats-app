@@ -29,7 +29,7 @@ Ha valamit **csinálni** szeretnél (új téma, új nyelv, új oldal stb.), azt 
 - **Tervek** és **naptár** (események).
 - **Képek**: közös galéria feltöltéssel és jelentéssel.
 - **Goats Game**: pontozótábla a csoport játékaihoz.
-- **Admin oldal** a csapatnak (superadmin): kapcsolók, italjavaslatok, kategóriák, színek, jelentések.
+- **Developer oldal** a csapatnak (developer): kapcsolók, italjavaslatok, kategóriák, színek, jelentések.
 
 Kétnyelvű (magyar és angol), öt témával, push-értesítésekkel.
 
@@ -61,11 +61,11 @@ Nincs build lépés, nincs keretrendszer, nincs npm a weboldalhoz: sima HTML, CS
 | Ranglista, italok, italképek | `ranglista.html`, `js/pages/ranglista/ranglista.js`, képek: `js/pages/ranglista/ital-kep.js`, `img/formak/`, `img/mintak/` |
 | Italkategóriák | `js/segedek/ital-kategoriak.js` (adat: `ital_kategoriak` tábla) |
 | Galéria, képfeltöltés | `kepek.html`, `js/pages/kepek/kepek.js`, tömörítés: `js/segedek/kep-tomorites.js`, kivágás: `js/pages/kepek/kepek-kivago.js` |
-| Képjelentés | kliens: `js/pages/kepek/kepek.js`; szerver: `supabase/functions/kep-jelentes/`; admin: `js/pages/admin/admin-jelentesek.js` |
+| Képjelentés | kliens: `js/pages/kepek/kepek.js`; szerver: `supabase/functions/kep-jelentes/`; admin: `js/pages/developer/developer-jelentesek.js` |
 | Push-értesítések | kapcsoló: `js/settings/ertesitesek.js`; felajánlás: `js/settings/ertesites-felajanlas.js`; megjelenítés: `sw.js` vége; küldés: `supabase/functions/push-kuldes/` |
 | Google Naptár szinkron | kapcsoló: `js/settings/google-naptar.js`; szerver: `supabase/functions/naptar-szinkron/` |
 | Offline működés, gyorsítótár | `sw.js` (`CACHE_NEV`, `ELOGYORSITOTT`) |
-| Admin oldal | `admin.html`, `js/pages/admin/`, `css/pages/admin.css` |
+| Developer oldal | `developer/index.html`, `js/pages/developer/`, `css/pages/developer.css` |
 | Globális kapcsolók (oldal/funkció ki-be) | `js/segedek/oldalak.js` (lista), `js/segedek/oldal-orzo.js`, `js/segedek/funkcio-kapcsolo.js` |
 | Jogi oldalak | `jogi.html`, `privacy.html`, `felhasznalasi-feltetelek.html`, `fiok-torles.html` |
 | App neve, ikonja (telepítéskor) | `manifest.json`, `img/icon-*.png` |
@@ -151,7 +151,7 @@ A fontosabb táblák:
 
 | Tábla | Mit tárol |
 |---|---|
-| `profiles` | Felhasználó: név, e-mail, `system_role` (`superadmin` vagy üres), `language`, ÁSZF-verzió. |
+| `profiles` | Felhasználó: név, e-mail, `system_role` (`developer` vagy üres), `language`, ÁSZF-verzió. |
 | `groups`, `group_members` | Csoportok (név, kód, `enabled_pages`, szűrő) és tagságok (admin/tag). |
 | `tartozasok`, `tartozas_egyenlitesek` | Tartozások és az egyenlítések. |
 | `tervek`, `esemenyek` | Tervek és naptáresemények. |
@@ -162,9 +162,9 @@ A fontosabb táblák:
 | `app_kapcsolok`, `app_beallitasok` | Globális kapcsolók (oldalak/funkciók ki-be), számértékű beállítások. |
 | `push_feliratkozasok` | Eszközönkénti push-feliratkozások (csak RPC-n írható). |
 | `naptar_szinkron`, `naptar_megosztasok` | Ki kapcsolta be a Google Naptár szinkront (saját sor), és kivel van megosztva melyik csoportnaptár (csak a szerver). |
-| `naplo` | Műveleti napló (csak superadmin látja). |
+| `naplo` | Műveleti napló (csak developer látja). |
 
-Fontos függvények: `is_superadmin()`, `my_group_ids()`, `funkcio_engedelyezve(kulcs)`, és a felületről hívott
+Fontos függvények: `is_developer()`, `my_group_ids()`, `funkcio_engedelyezve(kulcs)`, és a felületről hívott
 RPC-k (pl. `approve_drink`, `admin_jelentesek`, `push_feliratkozas_mentese`).
 
 **Edge Functionök:**
@@ -185,13 +185,13 @@ a választás a fiókba is mentődik. Nyelvváltáskor az oldal újratölt.
 
 **Témák.** A téma a `<html data-theme="…">` attribútum; minden szín CSS-változó a `valtozok.css`-ben. Alapértelmezett: `discord-purple` (Mélylila).
 
-**Jogosultság.** Három szint: csoporttag, csoportadmin, superadmin (a csapat). Minden ellenőrzés az adatbázisban (RLS). A globális kapcsolókkal oldalak és funkciók kapcsolhatók ki mindenkinek (a superadminra nem vonatkoznak).
+**Jogosultság.** Három szint: csoporttag, csoportadmin, developer (a csapat). Minden ellenőrzés az adatbázisban (RLS). A globális kapcsolókkal oldalak és funkciók kapcsolhatók ki mindenkinek (a developerre nem vonatkoznak).
 
 **Italképek.** Egy ital képe sorrendben: színezett forma (rétegek + az ital színei) → saját kép → koktélkép → kategória-ikon. Márkás képeket jogi okból nem tárolunk.
 
 **Képek.** A `kepek` bucket privát, aláírt linkkel jelenik meg; feltöltés előtt négyzetes kivágás és tömörítés (max 150 KB). Jelentéskor másolat megy a `jelentett` bucketbe.
 
-**Értesítések.** A felhasználó eszközönként kapcsolja be; az adatbázis-trigger új tartozásnál (az adósnak), új naptáreseménynél (a csoport többi tagjának), új jelentésnél és jóváhagyásra váró italnál (a superadminoknak) meghívja a `push-kuldes` függvényt.
+**Értesítések.** A felhasználó eszközönként kapcsolja be; az adatbázis-trigger új tartozásnál (az adósnak), új naptáreseménynél (a csoport többi tagjának), új jelentésnél és jóváhagyásra váró italnál (a developereknak) meghívja a `push-kuldes` függvényt.
 
 **Google Naptár.** Aki a beállításokban bekapcsolja, annak a csoport Google-naptárát (a robotfiók tulajdona, `groups.google_naptar_id`) megosztjuk a Google-fiókja e-mail címével; a Google e-mailjében egyszer hozzá kell adnia. Az első bekapcsoláskor jön létre a csoport naptára, a mai és későbbi eseményekkel. Utána az esemény felvétele, módosítása és törlése triggerrel kerül át (`esemenyek.google_esemeny_id`). A robotfiók a csapat Google Cloud szervezetének „My First Project” projektjében van.
 

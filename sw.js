@@ -1,6 +1,6 @@
 // Cache verzió: minden éles kiadás után EMELD (pl. 'goats-v8'), hogy a felhasználók
 // eszközén a régi, lecserélt fájlok biztosan frissüljenek.
-const CACHE_NEV = 'goats-v202';
+const CACHE_NEV = 'goats-v203';
 
 // Az italok rétegképei (a ?v= verzióval együtt) külön, tartós tárba kerülnek: onnan azonnal jönnek,
 // nem kérjük le őket újra minden megnyitáskor, és a CACHE_NEV emelésekor sem törlődnek (az activate a
@@ -35,8 +35,8 @@ const ALAP = [
     'img/nav/games_filled.webp',
     'img/nav/testers.webp',
     'img/nav/testers_filled.webp',
-    'img/nav/admin.webp',
-    'img/nav/admin_filled.webp',
+    'img/nav/developer.webp',
+    'img/nav/developer_filled.webp',
     'img/nav/hamburger.webp',
     'img/nav/hamburger_filled.webp',
     'img/nav/bin.webp',
@@ -81,6 +81,7 @@ const KOZOS_JS = [
     'js/supabase-client.js',
     'js/admin-muveletek.js',
     'js/kulso/supabase-js-2.117.2.js',
+    'js/kulso/qrcode-1.4.4.min.js',
     'js/supabase_hibakezeles.js',
     'js/segedek/ablakok.js',
     'js/segedek/adat-gyorsitotar.js',
@@ -219,14 +220,14 @@ const JATEKSZABALYOK = [
 ];
 
 const ADMIN = [
-    'admin/',
-    'css/pages/admin.css',
-    'js/pages/admin/admin.js',
-    'js/pages/admin/admin-adat.js',
-    'js/pages/admin/admin-javaslatok.js',
-    'js/pages/admin/admin-jelentesek.js',
-    'js/pages/admin/admin-kategoriak.js',
-    'js/pages/admin/admin-statisztika.js',
+    'developer/',
+    'css/pages/developer.css',
+    'js/pages/developer/developer.js',
+    'js/pages/developer/developer-adat.js',
+    'js/pages/developer/developer-javaslatok.js',
+    'js/pages/developer/developer-jelentesek.js',
+    'js/pages/developer/developer-kategoriak.js',
+    'js/pages/developer/developer-statisztika.js',
 ];
 
 const TESZTELOK = [
@@ -374,12 +375,13 @@ self.addEventListener('fetch', (event) => {
 
 // ---------- Push-értesítések (supabase/functions/push-kuldes küldi) ----------
 // A tartalom JSON: { cim, szoveg, url, tag }. Az url az app egyik oldala, a gyökérhez viszonyítva
-// (pl. "tartozasok/" vagy "admin/#jelentesek"). A régebbi alakokat is az új helyre fordítjuk: a mappa
+// (pl. "tartozasok/" vagy "developer/#jelentesek"). A régebbi alakokat is az új helyre fordítjuk: a mappa
 // nélküli ("tartozasok.html"), az oldalak/ és a html/pages/ mappás ("oldalak/tartozasok.html") cím is
 // a "tartozasok/" oldalra visz (a push-kuldes függvény és a régi értesítések még így küldhetik).
+// Az Admin oldal neve Developer lett: a régi "admin" címek a "developer/" oldalra visznek.
 const ertesitesCel = (url) => {
     const [, utvonal, tobbi] = (url || 'app/').match(/^([^?#]*)(.*)$/);
-    const nev = utvonal.replace(/^(html\/pages\/|oldalak\/)/, '').replace(/\.html$/, '');
+    const nev = utvonal.replace(/^(html\/pages\/|oldalak\/)/, '').replace(/\.html$/, '').replace(/^admin(\/?)$/, 'developer$1');
     if (!nev || nev === 'index') return './' + tobbi;
     return (nev.endsWith('/') ? nev : nev + '/') + tobbi;
 };

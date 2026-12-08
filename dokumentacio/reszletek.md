@@ -45,10 +45,10 @@ A galéria képei a privát `kepek` Supabase Storage bucketben vannak, csoporton
 
 ---
 
-## ⚙️ Admin oldal és globális kapcsolók
-Az `admin/` oldal (`js/pages/admin/admin.js`, `css/pages/admin.css`) csak a superadminoké (`profiles.system_role = 'superadmin'`). Session nélkül az `index.html`-re, nem superadminnak az `app/` oldalra irányít (`location.replace`), az adatai addig nem töltődnek be; a profil változásakor (`onChange`) újra ellenőriz. A menüben az „Admin ⚙️” csak superadminnak látszik, a csoporttól és a kapcsolóktól függetlenül (mobilon a „Több ☰” fiókban).
+## ⚙️ Developer oldal és globális kapcsolók
+Az `developer/` oldal (`js/pages/developer/admin.js`, `css/pages/developer.css`) csak a developereké (`profiles.system_role = 'developer'`). Session nélkül az `index.html`-re, nem developernek az `app/` oldalra irányít (`location.replace`), az adatai addig nem töltődnek be; a profil változásakor (`onChange`) újra ellenőriz. A menüben az „Admin ⚙️” csak developernek látszik, a csoporttól és a kapcsolóktól függetlenül (mobilon a „Több ☰” fiókban).
 
-**Globális kapcsolók** – az egész alkalmazásra érvényesek (nem csoportonként), a `public.app_kapcsolok` táblában (`kulcs`, `ertek boolean`, `modositotta`, `modositva`). Olvasni minden bejelentkezett felhasználó tudja, írni csak a superadmin az `admin_beallitas_mentese(kulcs_in, ertek_in)` RPC-vel. (A `public.app_beallitasok` a FELADAT12 számértékű beállításait tárolja, pl. a képkorlátot; az külön tábla.)
+**Globális kapcsolók** – az egész alkalmazásra érvényesek (nem csoportonként), a `public.app_kapcsolok` táblában (`kulcs`, `ertek boolean`, `modositotta`, `modositva`). Olvasni minden bejelentkezett felhasználó tudja, írni csak a developer az `admin_beallitas_mentese(kulcs_in, ertek_in)` RPC-vel. (A `public.app_beallitasok` a FELADAT12 számértékű beállításait tárolja, pl. a képkorlátot; az külön tábla.)
 
 | Kulcs | Mit kapcsol |
 |---|---|
@@ -58,17 +58,17 @@ Az `admin/` oldal (`js/pages/admin/admin.js`, `css/pages/admin.css`) csak a supe
 | `funkcio_uj_csoport` | Új csoport létrehozása |
 | `funkcio_tartozas_felvetel` | Új tartozás felvétele |
 | `funkcio_csoportcsatlakozas` | Csatlakozás csoportkóddal |
-| `ranglista_uj_kinezet` | Beállítás (alapból ki): bekapcsolva a Ranglista új kinézete (tier-betű a sor bal szélén, telefonon soronként 4 kisebb ital, kis márkanév). Mindenkinek egységes, **a superadminoknak is**: a `ranglista.js` közvetlenül az értéket olvassa, és a `body`-ra teszi az `rl-uj-kinezet` osztályt |
+| `ranglista_uj_kinezet` | Beállítás (alapból ki): bekapcsolva a Ranglista új kinézete (tier-betű a sor bal szélén, telefonon soronként 4 kisebb ital, kis márkanév). Mindenkinek egységes, **a developereknak is**: a `ranglista.js` közvetlenül az értéket olvassa, és a `body`-ra teszi az `rl-uj-kinezet` osztályt |
 
-**A superadminokra az oldal- és funkció-kapcsolók nem vonatkoznak**: minden oldalt látnak és minden funkciót használhatnak. (Kivétel a `ranglista_uj_kinezet` megjelenési beállítás, ami rájuk is érvényes.)
+**A developerekre az oldal- és funkció-kapcsolók nem vonatkoznak**: minden oldalt látnak és minden funkciót használhatnak. (Kivétel a `ranglista_uj_kinezet` megjelenési beállítás, ami rájuk is érvényes.)
 
 **Működés**
 - Az oldalak listája egy helyen van: `js/segedek/oldalak.js` (a nav-bar és az admin oldal is ezt használja).
-- A `hitelesites.js` a bejelentkezéskor betölti a kapcsolókat (`state.beallitasok`, a munkamenet-pillanatképben legfeljebb 60 másodpercig), és kiadja az `oldalEngedelyezett(kulcs)` és `funkcioEngedelyezett(kulcs)` segédet; mindkettő igaz superadminnak.
-- Menü: egy oldal látszik, ha (superadmin) VAGY (a csoport `enabled_pages`-ében benne van ÉS a globális kapcsolója be van kapcsolva).
+- A `hitelesites.js` a bejelentkezéskor betölti a kapcsolókat (`state.beallitasok`, a munkamenet-pillanatképben legfeljebb 60 másodpercig), és kiadja az `oldalEngedelyezett(kulcs)` és `funkcioEngedelyezett(kulcs)` segédet; mindkettő igaz developernek.
+- Menü: egy oldal látszik, ha (developer) VAGY (a csoport `enabled_pages`-ében benne van ÉS a globális kapcsolója be van kapcsolva).
 - Közvetlen megnyitás: a kapcsolható oldalak `<body data-oldal="...">` attribútuma alapján a `js/segedek/oldal-orzo.js` az `app/` oldalra irányít („Ez az oldal jelenleg nem elérhető.”). Kijelentkezve a kapcsolók nem olvashatók, ezért a publikus Ranglistát ilyenkor nem korlátozza.
 - Funkciók: a `js/segedek/funkcio-kapcsolo.js` letiltja a gombot, és mellé írja: „Ez a funkció jelenleg ki van kapcsolva.”
-- **Szerveroldali kikényszerítés** (a felület elrejtése csak kozmetika): `public.funkcio_engedelyezve(kulcs)` (superadminnak mindig igaz). A képfeltöltést, az italjavaslatot és a tartozás felvételét RESTRICTIVE INSERT policyk ellenőrzik (`storage.objects` a `kepek` bucketre, `kepek`, `ital_katalogus`, `tartozasok`), a csoportlétrehozást és a csatlakozást a `create_new_group` és a `join_group_with_code` RPC.
+- **Szerveroldali kikényszerítés** (a felület elrejtése csak kozmetika): `public.funkcio_engedelyezve(kulcs)` (developernek mindig igaz). A képfeltöltést, az italjavaslatot és a tartozás felvételét RESTRICTIVE INSERT policyk ellenőrzik (`storage.objects` a `kepek` bucketre, `kepek`, `ital_katalogus`, `tartozasok`), a csoportlétrehozást és a csatlakozást a `create_new_group` és a `join_group_with_code` RPC.
 
 ---
 
@@ -81,11 +81,11 @@ Az `admin/` oldal (`js/pages/admin/admin.js`, `css/pages/admin.css`) csak a supe
 | `public.italok` | A katalógus: `id`, `marka`, `nev`, `kategoria_id`, `alkategoria_id` + `alkategoria_kezi` (kézi felülírás; kézi és üres = egyik sem), `zero` (üres = automatikus a névből: zero, sugar free, cukormentes; a Ranglistán „Cukormentes” jelvény), `alkohol_fok`, `kiszereles` (sörnél: `dobozos` = 0,5 l, `dobozos_330` = 0,33 l, `uveges`), `recept_mod` (`arany`/`pontos`), `jovahagyva`, `javasolta_id`, `created_at`. Az azonosítók a régi `ital_katalogus` azonosítói, így a mentett ranglisták (`ital_ranglista.id = 'ital-<id>'`) érvényesek. |
 | `public.ital_osszetevok` | Koktél/fröccs recept: egy sor egy hozzávaló (`ital_id`, `sorrend`, `nev`, `mennyiseg`, `egyseg`). |
 
-Az alkategória-szabály és a zero felismerése egy helyen van: `js/segedek/ital-kategoriak.js` (a Ranglista és az admin oldal is ezt használja). Jogosultság: olvasni mindenki tudja (a jóvá nem hagyott italt csak a javasló, a csoporttársai és a superadmin), új italt bejelentkezett felhasználó javasolhat (a `funkcio_italjavaslat` kapcsoló mellett), kategóriát és besorolást csak a superadmin módosíthat (RLS).
+Az alkategória-szabály és a zero felismerése egy helyen van: `js/segedek/ital-kategoriak.js` (a Ranglista és az admin oldal is ezt használja). Jogosultság: olvasni mindenki tudja (a jóvá nem hagyott italt csak a javasló, a csoporttársai és a developer), új italt bejelentkezett felhasználó javasolhat (a `funkcio_italjavaslat` kapcsoló mellett), kategóriát és besorolást csak a developer módosíthat (RLS).
 
-**Admin oldal → Italjavaslatok**: a jóváhagyásra váró italok (kategória, márka, kiszerelés, alkoholfok, recept, javasló), jóváhagyás vagy elutasítás (`list_pending_drinks`, `approve_drink`, `reject_drink` RPC; korábban a beállítások ablakában volt).
+**Developer oldal → Italjavaslatok**: a jóváhagyásra váró italok (kategória, márka, kiszerelés, alkoholfok, recept, javasló), jóváhagyás vagy elutasítás (`list_pending_drinks`, `approve_drink`, `reject_drink` RPC; korábban a beállítások ablakában volt).
 
-**Admin oldal → Italkategóriák**: alkategória létrehozása, szerkesztése, törlése egy főkategórián belül (szabály: márka vagy névkezdet), és italonként az alkategória és a zero kézi felülírása.
+**Developer oldal → Italkategóriák**: alkategória létrehozása, szerkesztése, törlése egy főkategórián belül (szabály: márka vagy névkezdet), és italonként az alkategória és a zero kézi felülírása.
 
 **Szűrés (Ranglista)**
 - Mindenki maga választja ki a „Mit mutasson?” ablakban, mely főkategóriák látszanak, és zero-szűrős kategóriánál mind / csak cukormentes / csak cukros. Alapból minden látszik. A beállítás csak a böngészőben él, csoportonként külön (`localStorage` `goats_ranglista_szuro_<csoportkód>`), kijelentkezéskor törlődik. Csoportszintű (mentett) szűrő nincs.

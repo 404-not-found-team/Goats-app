@@ -386,7 +386,7 @@ function italReszletek(kartya) {
     jelenlegiHely(kartya, ital);
     szavazatokKirajzolasa(kartya, ital);
 
-    document.getElementById('modal-szerkesztes-gomb').hidden = !window.goatsAuth?.isSuperadmin?.();
+    document.getElementById('modal-szerkesztes-gomb').hidden = !window.goatsAuth?.isDeveloper?.();
 
     // háttérre kattintás és Esc: a közös goatsAblak.nyit (js/segedek/ablakok.js)
     goatsAblak.nyit('italErtekelesModal', { bezaras: zardItalErtekelesModal });

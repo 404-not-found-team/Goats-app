@@ -6,7 +6,7 @@ import {
 import { debounce } from '../segedek/keslelteto.js';
 import { IKON } from './beallitasok-sablonok.js';
 import { ut } from '../segedek/utvonal.js';
-import { meghivoMegosztasa } from '../segedek/meghivo.js';
+import { meghivoMegosztasa, meghivoLink } from '../segedek/meghivo.js';
 import { kezdoLepesKesz } from '../segedek/kezdo-lepesek.js';
 
 // Csoport nélkül (kilépés, törlés után) a Főoldalra megyünk, ahol a beallitasok-modal.js azonnal
@@ -208,6 +208,48 @@ export function initGroupDetails() {
     if (eredmeny === 'masolva') setStatus(tr('invite_link_copied', 'A meghívó link a vágólapra került.'), '#10b981');
     if (eredmeny === 'hiba') setStatus(tr('err_copy', 'A másolás nem sikerült, jelöld ki kézzel.'), '#ef4444');
     if (eredmeny === 'masolva' || eredmeny === 'megosztva') kezdoLepesKesz('meghivo');
+  });
+
+  // QR-kód a meghívó linkkel: a könyvtár (QRCode, MIT licenc) csak az első kattintáskor töltődik be.
+  // Fekete-fehér, fehér kerettel, hogy minden telefon kamerája beolvassa (sötét témában is).
+  let qrKonyvtar = null;
+  function qrBetoltese() {
+    if (window.QRCode) return Promise.resolve(window.QRCode);
+    if (!qrKonyvtar) {
+      qrKonyvtar = new Promise((siker, hiba) => {
+        const script = document.createElement('script');
+        script.src = ut('js/kulso/qrcode-1.4.4.min.js');
+        script.onload = () => (window.QRCode ? siker(window.QRCode) : hiba(new Error('QRCode hiányzik')));
+        script.onerror = () => { qrKonyvtar = null; hiba(new Error('A QR-könyvtár nem töltődött be')); };
+        document.head.append(script);
+      });
+    }
+    return qrKonyvtar;
+  }
+  get('meghivo-qr-btn')?.addEventListener('click', async (e) => {
+    const gomb = e.currentTarget;
+    const doboz = get('meghivo-qr');
+    const { group } = getState();
+    if (!doboz || !group) return;
+    if (!doboz.hidden) {
+      doboz.hidden = true;
+      gomb.setAttribute('aria-expanded', 'false');
+      return;
+    }
+    try {
+      const QRCode = await qrBetoltese();
+      // mindig a mostani kódból, így új kód generálása után sem a régi link látszik
+      const kep = get('meghivo-qr-kep');
+      kep.src = await QRCode.toDataURL(meghivoLink(group.group_code), {
+        width: 440, margin: 2, errorCorrectionLevel: 'M', color: { dark: '#000000', light: '#ffffff' },
+      });
+      kep.alt = tr('invite_qr_alt', 'Meghívó QR-kód: {group}', { group: group.group_name || '' });
+      doboz.hidden = false;
+      gomb.setAttribute('aria-expanded', 'true');
+    } catch (err) {
+      console.error('QR-kód hiba:', err);
+      setStatus(tr('err_qr', 'A QR-kód elkészítése nem sikerült.'), '#ef4444');
+    }
   });
   document.addEventListener('click', async (e) => {
     if (e.target.closest?.('#toggle-group-code-visibility')) {

@@ -5,8 +5,8 @@
 // - A részleteket (összeg, név, nyelv) a service role-lal maga kérdezi le az azonosítók alapján,
 //   a hívó által küldött szövegben nem bízik.
 // - Címzettek: tartozásnál az adós (ha nem ő maga vette fel); jelentésnél és jóváhagyásra váró italnál
-//   a superadminok (profiles.system_role = 'superadmin'); új naptáreseménynél a csoport tagjai, kivéve
-//   aki felvette (esemenyek.felvette_id); Hány napja sablonnál függő javaslatkor a superadminok, jóváhagyáskor
+//   a developerek (profiles.system_role = 'developer'); új naptáreseménynél a csoport tagjai, kivéve
+//   aki felvette (esemenyek.felvette_id); Hány napja sablonnál függő javaslatkor a developerek, jóváhagyáskor
 //   a javasló; Hány napja mérföldkőnél (1, 2, 4 hét, 2, 3, 6 hónap, majd évente; a napi pg_cron feladat jelzi) a számláló gazdája.
 // - Nyelv (magyar, angol, német): profiles.language, ha üres, a feliratkozáskor rögzített eszköznyelv,
 //   végül magyar.
@@ -58,8 +58,8 @@ async function nevek(idk: string[]): Promise<Map<string, string>> {
     return new Map((data || []).map(p => [p.id, p.display_name || '?']));
 }
 
-async function superadminok(): Promise<string[]> {
-    const { data } = await admin.from('profiles').select('id').eq('system_role', 'superadmin');
+async function developerek(): Promise<string[]> {
+    const { data } = await admin.from('profiles').select('id').eq('system_role', 'developer');
     return (data || []).map(p => p.id);
 }
 
@@ -93,7 +93,7 @@ async function tartozasok(idk: number[]): Promise<Kuldendo[]> {
 async function jelentesek(idk: string[]): Promise<Kuldendo[]> {
     const { data, error } = await admin.from('jelentesek').select('id, ok, cel_tipus').in('id', idk);
     if (error) throw error;
-    const cimzettek = await superadminok();
+    const cimzettek = await developerek();
     return (data || []).flatMap(j => cimzettek.map(userId => ({
         userId,
         uzenet: (ny: Nyelv) => ({
@@ -102,7 +102,7 @@ async function jelentesek(idk: string[]): Promise<Kuldendo[]> {
                 `Egy felhasználó jelentett egy ${j.cel_tipus === 'kep' ? 'képet' : 'tartalmat'} (${JELENTES_OK[j.ok]?.hu || j.ok}).`,
                 `A user reported ${j.cel_tipus === 'kep' ? 'a picture' : 'some content'} (${JELENTES_OK[j.ok]?.en || j.ok}).`,
                 `Ein Nutzer hat ${j.cel_tipus === 'kep' ? 'ein Bild' : 'einen Inhalt'} gemeldet (${JELENTES_OK[j.ok]?.de || j.ok}).`),
-            url: 'oldalak/admin.html#jelentesek',
+            url: 'developer/#jelentesek',
             tag: `jelentes-${j.id}`,
         }),
     })));
@@ -113,13 +113,13 @@ async function italok(idk: number[]): Promise<Kuldendo[]> {
     if (error) throw error;
     const varakozok = (data || []).filter(i => !i.jovahagyva);
     if (varakozok.length === 0) return [];
-    const cimzettek = await superadminok();
+    const cimzettek = await developerek();
     return varakozok.flatMap(i => cimzettek.filter(id => id !== i.javasolta_id).map(userId => ({
         userId,
         uzenet: (ny: Nyelv) => ({
             cim: sz(ny, 'Jóváhagyásra váró ital', 'Drink awaiting approval', 'Getränk wartet auf Freigabe'),
             szoveg: sz(ny, `Új italjavaslat: ${i.nev}`, `New drink suggestion: ${i.nev}`, `Neuer Getränkevorschlag: ${i.nev}`),
-            url: 'oldalak/admin.html#javaslatok',
+            url: 'developer/#javaslatok',
             tag: `ital-${i.id}`,
         }),
     })));
@@ -134,14 +134,14 @@ async function hnSablonok(idk: string[]): Promise<Kuldendo[]> {
     if (error) throw error;
     const sorok = data || [];
     const fuggok = sorok.filter(s => !s.jovahagyva);
-    const cimzettek = fuggok.length ? await superadminok() : [];
+    const cimzettek = fuggok.length ? await developerek() : [];
     return [
         ...fuggok.flatMap(s => cimzettek.filter(id => id !== s.javasolta_id).map(userId => ({
             userId,
             uzenet: (ny: Nyelv) => ({
                 cim: sz(ny, 'Jóváhagyásra váró sablon', 'Template awaiting approval', 'Vorlage wartet auf Freigabe'),
                 szoveg: sz(ny, `Új Hány napja javaslat: ${s.nev}`, `New counter suggestion: ${s.nev}`, `Neuer Zähler-Vorschlag: ${s.nev}`),
-                url: 'oldalak/admin.html#javaslatok',
+                url: 'developer/#javaslatok',
                 tag: `hn-sablon-${s.id}`,
             }),
         }))),

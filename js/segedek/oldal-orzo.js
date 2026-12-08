@@ -1,6 +1,6 @@
 // Globálisan kikapcsolt oldal közvetlen megnyitásának kivédése (FELADAT15).
 // Az oldal a <body data-oldal="..."> attribútummal jelzi magát (lásd js/segedek/oldalak.js).
-// Ha ki van kapcsolva, és a felhasználó be van jelentkezve, de nem superadmin, az app.html-re
+// Ha ki van kapcsolva, és a felhasználó be van jelentkezve, de nem developer, az app.html-re
 // irányít, ott pedig egyszer megjelenik: "Ez az oldal jelenleg nem elérhető."
 // Csak kozmetika: az adatokat a szerver (RLS) védi. Kijelentkezve a kapcsolók nem olvashatók,
 // ezért a publikus oldalakat (pl. Ranglista) ilyenkor nem korlátozza.

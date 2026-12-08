@@ -23,7 +23,7 @@
 - 2026-12-01 (Claude, helyi mappa – Zolcs commitolja; CACHE_NEV goats-v150):
   - Ranglista ital-adatlap: sima ital és koktél ugyanúgy néz ki; nagy kép (ital-kep.js kitoltes(): a forma átlátszó széleit lemérve nagyít, adoptedStyleSheets szabállyal, inline stílus nélkül); jelvények (alkohol %, kategória); recept; lenyitható ÉS becsukható napló („Ide tette / Kivette / Eltávolította”); alul rögzített „Hova kerüljön?” sáv (most: X, Kivesz).
   - „Új ital” ablak az új alapon: Ital fajta / kiszerelés lenyíló sorral (goatsAblak.lenyilo), % utótag, Kinézet szakasz (forma csempék, Színek csoport, Minta rádiósorok), Koktél szakasz.
-  - Formák italfajtánként (KATEGORIA_FORMAK az ital-kep.js-ben; superadmin sem kivétel): energiaital/üdítő → dobozok; sör/cider → dobozok + üveg; vodka, whisky, rum, likőr/bitter → saját üvegek; bor, fröccs, koktél → saját; egyéb → mind. Fajtaváltáskor a nem engedett forma visszaáll; a régi, nem illő forma szerkesztésnél a lista végén megmarad.
+  - Formák italfajtánként (KATEGORIA_FORMAK az ital-kep.js-ben; developer sem kivétel): energiaital/üdítő → dobozok; sör/cider → dobozok + üveg; vodka, whisky, rum, likőr/bitter → saját üvegek; bor, fröccs, koktél → saját; egyéb → mind. Fajtaváltáskor a nem engedett forma visszaáll; a régi, nem illő forma szerkesztésnél a lista végén megmarad.
   - ablak.css: natív select/number kinézet (nyíl, option színek, spinner nélkül), szegmens-vezérlő új stílus (semleges „pill”, nem accent), a látható első/utolsó sor kiemelése is lekerekített (:nth-child(… of :not([hidden]))).
   - Tervek: egy csoportosított kártya-lista (kerek pipa, „Felvette”, kuka), kész tételek alul áthúzva, üres állapot; új terv ablak („Mi a terv?”, Enter = hozzáad). Hiba javítva: nem létező zardUjJatekModal/lenyilokZarasa hívás.
   - Hány napja: „Mit?” lenyíló sor, új javaslat sor, dátum sor; gépen rácsos elrendezés; szegmens az új stílusban.
@@ -68,7 +68,7 @@
 - Ablakok („C terv”): telefonon teljes képernyő (× · cím · fő gomb), gépen középső kártya; igen/nem kérdés → kis középső ablak; választás lenyíló sorral (.ablak-lenyilo / goatsAblak.lenyilo), NEM chipekkel; „Több” menü alsó lap, Profil menü lenyíló, Játékmód marad.
 - A „Több” menühöz, az Újdonságokhoz és a Feltételek újraelfogadásához Zolcs kérésére nem nyúlunk.
 - Tartozásoknál a kifizetés és az egyenlítés nem vonható vissza; az előzmények maradnak.
-- Formakorlátozás italfajtánként, superadmin kivétel nélkül.
+- Formakorlátozás italfajtánként, developer kivétel nélkül.
 - Fejlécgomb rejtéséhez 3 osztályos szabály kell (specificitás).
 - Magyar elnevezések és kommentek.
 

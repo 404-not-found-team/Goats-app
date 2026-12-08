@@ -8,7 +8,7 @@
 // gyökerét e script helyéből számoljuk (js/segedek/ -> ../../), lásd js/segedek/utvonal.js.
 (function () {
     const GYOKER = new URL('../../', document.currentScript.src);
-    const OLDALAK = ['app', 'admin', 'goatsgame', 'hanynapja', 'jatekszabalyok', 'kepek', 'ranglista',
+    const OLDALAK = ['app', 'developer', 'goatsgame', 'hanynapja', 'jatekszabalyok', 'kepek', 'ranglista',
         'tartozasok', 'tervek', 'tesztelok', 'ujdonsagok'];
     const JOGI = ['privacy', 'felhasznalasi-feltetelek', 'fiok-torles', 'impresszum'];
 
@@ -19,6 +19,10 @@
     for (const o of OLDALAK) {
         for (const regi of [`${o}.html`, `oldalak/${o}.html`, `html/pages/${o}.html`]) UJ_HELY[regi] = `${o}/`;
         UJ_HELY[o] = `${o}/`;
+    }
+    // az Admin oldal neve Developer lett: a régi admin címek is oda visznek
+    for (const regi of ['admin', 'admin/', 'admin/index.html', 'admin.html', 'oldalak/admin.html', 'html/pages/admin.html']) {
+        UJ_HELY[regi] = 'developer/';
     }
     for (const j of JOGI) {
         for (const regi of [`${j}.html`, `jogi/${j}.html`, `html/jogi/${j}.html`]) UJ_HELY[regi] = `jogi/${j}/`;

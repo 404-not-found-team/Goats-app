@@ -1,6 +1,6 @@
 // Globálisan kikapcsolt funkciók gombjainak letiltása (FELADAT15). Csak kozmetika: a tiltást a
 // szerver kényszeríti ki (public.funkcio_engedelyezve() a policykban és az RPC-kben).
-// A superadminra nem vonatkozik (a funkcioEngedelyezett() neki mindig igaz).
+// A developerre nem vonatkozik (a funkcioEngedelyezett() neki mindig igaz).
 // Modul: a main.js importálja; a klasszikus oldalscriptek a window.goatsKapcsolok-on érik el.
 import { onChange, funkcioEngedelyezett, oldalEngedelyezett } from '../hitelesites.js';
 

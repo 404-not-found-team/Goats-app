@@ -1,0 +1,826 @@
+/* ==========================================================================
+   DEVELOPER OLDAL (developer/): globális oldal- és funkció-kapcsolók (FELADAT15)
+   ========================================================================== */
+
+/* Lapos elrendezés: nincs kártya a tartalom körül és keret a listák körül (nincs "doboz a dobozban"),
+   a szekciókat a térköz, a sorokat egy vékony vonal választja el */
+.developer-oldal {
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 4px 24px;
+    box-sizing: border-box;
+}
+
+.developer-oldal h1 {
+    margin: 0 0 6px;
+    text-align: left;
+}
+
+.developer-bevezeto,
+.developer-szekcio-leiras {
+    margin: 0 0 14px;
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+}
+
+/* Kiemelt sor, ha bármi ki van kapcsolva */
+.developer-figyelmeztetes {
+    margin: 0 0 14px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(245, 158, 11, 0.6);
+    background: rgba(245, 158, 11, 0.15);
+    color: var(--text-primary);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+}
+
+.developer-allapot {
+    min-height: 1.4em;
+    margin: 0 0 10px;
+    font-size: var(--fs-sm);
+    color: var(--text-secondary);
+}
+
+.developer-allapot.allapot-ok {
+    color: var(--ok-color);
+}
+
+.developer-allapot.allapot-hiba {
+    color: var(--hiba-color);
+}
+
+.developer-szekcio {
+    margin-top: 22px;
+}
+
+.developer-szekcio h2 {
+    margin: 0 0 4px;
+    font-size: var(--fs-lg, 1.2rem);
+}
+
+/* A navbar.css globális ul-szabályát (flex sor, háttér, árnyék) felülírjuk: függőleges lista */
+.developer-lista {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    border-top: 1px solid var(--border-color);
+}
+
+.developer-sor {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 0;
+}
+
+.developer-sor + .developer-sor {
+    border-top: 1px solid var(--border-color);
+}
+
+.developer-sor-szoveg {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.developer-sor-nev {
+    font-size: var(--fs-base);
+    color: var(--text-primary);
+}
+
+.developer-sor-leiras {
+    font-size: var(--fs-xs);
+    color: var(--text-secondary);
+}
+
+/* Kapcsoló (checkbox role="switch") */
+.developer-kapcsolo {
+    position: relative;
+    flex-shrink: 0;
+    width: 46px;
+    height: 26px;
+    cursor: pointer;
+}
+
+.developer-kapcsolo input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 1;
+}
+
+.developer-kapcsolo-csuszka {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background: var(--border-color);
+    transition: background 0.2s ease;
+}
+
+.developer-kapcsolo-csuszka::before {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--kapcsolo-gomb);
+    transition: transform 0.2s ease;
+}
+
+.developer-kapcsolo input:checked + .developer-kapcsolo-csuszka {
+    background: var(--ok-color);
+}
+
+.developer-kapcsolo input:checked + .developer-kapcsolo-csuszka::before {
+    transform: translateX(20px);
+}
+
+.developer-kapcsolo input:focus-visible + .developer-kapcsolo-csuszka {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+}
+
+.developer-kapcsolo input:disabled + .developer-kapcsolo-csuszka {
+    opacity: 0.6;
+}
+
+/* Italkategóriák szekció: választó, űrlapok, italok besorolása */
+.developer-alcim {
+    margin: 18px 0 8px;
+    font-size: var(--fs-base);
+    color: var(--text-primary);
+}
+
+.developer-mezo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 6px 0 4px;
+    font-size: var(--fs-sm);
+    color: var(--text-secondary);
+}
+
+.developer-bemenet {
+    min-width: 0;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background: var(--input-bg);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: var(--fs-sm);
+}
+
+.developer-szam {
+    width: 70px;
+}
+
+.developer-kereso {
+    width: 100%;
+    box-sizing: border-box;
+    margin-bottom: 8px;
+}
+
+.developer-urlap {
+    margin-top: 6px;
+}
+
+.developer-urlap-sor {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    width: 100%;
+}
+
+.developer-urlap-sor > .developer-bemenet:first-child {
+    flex: 1 1 140px;
+}
+
+.developer-gomb {
+    padding: 8px 14px;
+    border: none;
+    border-radius: 8px;
+    background: var(--accent-color);
+    color: var(--on-accent);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.developer-gomb.masodlagos {
+    background: var(--inner-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+}
+
+.developer-gomb.veszelyes {
+    background: transparent;
+    color: var(--hiba-color);
+    border: 1px solid var(--hiba-color);
+}
+
+.developer-sor-gombok {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: flex-end;
+}
+
+.developer-mozgat-gomb {
+    padding: 8px 10px;
+    min-width: 0;
+}
+
+.developer-mozgat-gomb:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+.developer-sor.szerkesztes {
+    display: block;
+}
+
+.developer-ures {
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+}
+
+.developer-italok {
+    max-height: 480px;
+    overflow-y: auto;
+}
+
+/* Jóváhagyásra váró italok száma a címben */
+.developer-darab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 7px;
+    margin-left: 6px;
+    border-radius: 999px;
+    background: var(--accent-color);
+    color: var(--on-accent);
+    font-size: var(--fs-xs);
+    vertical-align: middle;
+}
+
+@media (max-width: 600px) {
+    .developer-sor.developer-javaslat,
+    .developer-sor.developer-ital,
+    .developer-sor.developer-alkategoria {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .developer-sor-gombok {
+        justify-content: flex-start;
+    }
+
+    .developer-sor-gombok .developer-bemenet {
+        flex: 1 1 100%;
+    }
+}
+
+
+/* ---------- Jelentések (js/pages/developer-jelentesek.js) ---------- */
+
+.developer-jelentes-szuro {
+    margin-bottom: 10px;
+}
+
+/* rács: kép | szöveg | gombok; keskeny képernyőn a gombok a teljes szélességben, a kép és a szöveg alatt */
+.developer-sor.developer-jelentes {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 12px 16px;
+}
+
+.developer-jelentes-kep {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 96px;
+    height: 96px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--input-bg);
+    color: var(--text-secondary);
+    font-size: var(--fs-xs);
+}
+
+.developer-jelentes-kep img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+@media (max-width: 600px) {
+    .developer-sor.developer-jelentes {
+        grid-template-columns: 80px minmax(0, 1fr);
+    }
+
+    .developer-jelentes .developer-jelentes-kep {
+        width: 80px;
+        height: 80px;
+    }
+
+    .developer-jelentes .developer-sor-gombok {
+        grid-column: 1 / -1;
+        justify-content: stretch;
+    }
+
+    .developer-jelentes .developer-sor-gombok .developer-gomb {
+        flex: 1 1 0;
+    }
+}
+
+.developer-jelentes-kep a {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.developer-jelentes-leiras {
+    margin-top: 4px;
+    font-size: var(--fs-sm);
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+}
+
+/* ---------- Javaslatok fül (js/pages/developer/developer-javaslatok.js) ---------- */
+
+/* Alfülek: Italok | Hány napja */
+.developer-alful {
+    display: flex;
+    gap: 4px;
+    margin-top: 8px;
+    padding: 4px;
+    border-radius: 12px;
+    background: var(--inner-bg);
+}
+
+.developer-alful-gomb {
+    flex: 1;
+    min-height: 40px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.developer-alful-gomb[aria-selected="true"] {
+    background: var(--card-bg);
+    color: var(--text-primary);
+}
+
+.developer-alful-gomb:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+}
+
+.developer-alful-db {
+    color: var(--accent-text);
+}
+
+/* Jóváhagyásra váró sor: szöveg, mezők, gombok egymás alatt */
+.developer-sor.developer-javaslat {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+}
+
+.developer-sor.developer-javaslat .developer-sor-gombok {
+    justify-content: flex-start;
+}
+
+/* Név-mezők (ital: név, márka; sablon: magyar, angol, német): egymás mellett, telefonon egymás alatt */
+.developer-mezok {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.developer-mezok.harom {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 600px) {
+    .developer-mezok,
+    .developer-mezok.harom {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Ceruza és kuka a sor végén */
+.developer-ikon-gombok {
+    display: flex;
+    flex-shrink: 0;
+    gap: 4px;
+}
+
+.developer-ikon-gomb {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+}
+
+.developer-ikon-gomb:hover {
+    background: var(--inner-bg);
+    color: var(--text-primary);
+}
+
+.developer-ikon-gomb.veszelyes {
+    color: var(--hiba-color);
+}
+
+.developer-ikon-gomb:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+}
+
+.developer-ikon-gomb:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+/* ==========================================================================
+   Statisztika fül (developer-statisztika.js)
+   ========================================================================== */
+
+.developer-stat-kartyak {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+@media (min-width: 600px) {
+    .developer-stat-kartyak {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+.developer-stat-kartya {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    background: var(--card-bg);
+}
+
+.developer-stat-cimke,
+.developer-stat-megjegyzes {
+    font-size: var(--fs-xs);
+    color: var(--text-secondary);
+}
+
+.developer-stat-ertek {
+    font-size: var(--fs-xxl);
+    font-weight: 700;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Oszlopdiagram: az oszlop magassága osztályból jön (developer-stat-m0 … m10), inline stílus nélkül */
+.developer-stat-grafikon {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 120px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.developer-stat-oszlop {
+    flex: 1 1 0;
+    min-width: 2px;
+    border-radius: 3px 3px 0 0;
+    background: color-mix(in srgb, var(--accent-color) 40%, var(--inner-bg));
+}
+
+.developer-stat-oszlop--utolso {
+    background: var(--accent-color);
+}
+
+.developer-stat-m0 {
+    height: 2px;
+}
+
+.developer-stat-m1 {
+    height: 10%;
+}
+
+.developer-stat-m2 {
+    height: 20%;
+}
+
+.developer-stat-m3 {
+    height: 30%;
+}
+
+.developer-stat-m4 {
+    height: 40%;
+}
+
+.developer-stat-m5 {
+    height: 50%;
+}
+
+.developer-stat-m6 {
+    height: 60%;
+}
+
+.developer-stat-m7 {
+    height: 70%;
+}
+
+.developer-stat-m8 {
+    height: 80%;
+}
+
+.developer-stat-m9 {
+    height: 90%;
+}
+
+.developer-stat-m10 {
+    height: 100%;
+}
+
+.developer-stat-tengely {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+    font-size: var(--fs-xs);
+    color: var(--text-secondary);
+}
+
+.developer-stat-szekcio-fej {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 4px;
+}
+
+.developer-stat-szekcio-fej h2 {
+    margin: 0;
+}
+
+/* az Összesítő fejlécében: alatta az állapotsor (Betöltés… / Frissítve: 17:05) */
+.developer-stat-szekcio-fej + .developer-allapot {
+    margin-bottom: 8px;
+}
+
+.developer-stat-rendezes {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--fs-xs);
+    color: var(--text-secondary);
+}
+
+.developer-stat-csoport {
+    justify-content: flex-start;
+    gap: 12px;
+}
+
+.developer-stat-csoport .developer-sor-szoveg,
+.developer-stat-funkcio {
+    flex: 1 1 auto;
+    gap: 5px;
+}
+
+.developer-stat-funkcio {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.developer-stat-monogram {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid var(--border-color);
+    background: var(--inner-bg);
+    color: var(--accent-text);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+}
+
+.developer-stat-sor-fej {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.developer-stat-sor-fej .developer-sor-leiras {
+    white-space: nowrap;
+}
+
+.developer-stat-darab {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Vízszintes sáv: <meter>, a böngészők saját megjelenése nélkül */
+.developer-stat-sav {
+    display: block;
+    width: 100%;
+    height: 6px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--inner-bg);
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.developer-stat-sav::-webkit-meter-bar {
+    height: 6px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--inner-bg);
+}
+
+.developer-stat-sav::-webkit-meter-optimum-value {
+    border-radius: 999px;
+    background: var(--accent-color);
+}
+
+.developer-stat-sav::-moz-meter-bar {
+    border-radius: 999px;
+    background: var(--accent-color);
+}
+
+.developer-stat-sav--zold::-webkit-meter-optimum-value {
+    background: var(--ok-color);
+}
+
+.developer-stat-sav--zold::-moz-meter-bar {
+    background: var(--ok-color);
+}
+
+.developer-stat-labjegyzet {
+    margin-top: 18px;
+    font-size: var(--fs-xs);
+}
+
+/* A csoport sora: a sor nagy része egy gomb (részletek), mellette a kuka */
+.developer-stat-csoport-gomb {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.developer-stat-csoport-gomb:hover .developer-sor-nev {
+    color: var(--accent-text);
+}
+
+.developer-stat-csoport-gomb:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+}
+
+.developer-stat-csoport-gomb .developer-sor-szoveg,
+.developer-stat-csoport-gomb .developer-stat-sor-fej {
+    display: flex;
+}
+
+/* Egy csoport részletei */
+.developer-stat-vissza {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--accent-text);
+    font: inherit;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.developer-stat-vissza:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+    border-radius: 6px;
+}
+
+.developer-stat-csoport-fej {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 6px 0 12px;
+}
+
+.developer-stat-csoport-fej h2 {
+    margin: 0;
+    font-size: var(--fs-xxl);
+}
+
+.developer-stat-csoport-fej h2:focus {
+    outline: none;
+}
+
+.developer-stat-monogram--nagy {
+    width: 52px;
+    height: 52px;
+    font-size: var(--fs-lg);
+}
+
+.developer-stat-kartyak--harom {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (min-width: 600px) {
+    .developer-stat-kartyak--harom {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.developer-stat-ertek--szoveg {
+    font-size: var(--fs-xl);
+}
+
+/* Heti grafikon: oszloponként a szám felül, alatta az oszlop */
+.developer-stat-grafikon--heti {
+    gap: 6px;
+}
+
+.developer-stat-het {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-end;
+    gap: 4px;
+    flex: 1 1 0;
+    height: 100%;
+}
+
+.developer-stat-het-szam {
+    font-size: var(--fs-xs);
+    color: var(--text-secondary);
+    text-align: center;
+}
+
+.developer-stat-het .developer-stat-oszlop {
+    flex: 0 0 auto;
+    border-radius: 4px 4px 0 0;
+}
+
+.developer-stat-adat {
+    font-size: var(--fs-sm);
+}
+
+.developer-stat-torles {
+    margin-top: 22px;
+}

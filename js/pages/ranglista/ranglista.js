@@ -127,7 +127,7 @@ function elhelyezes() {
 }
 
 // A kapcsoló csak csoporttagnak látszik (kijelentkezve / csoport nélkül nincs kinek a szavazata), és csak ha
-// a superadmin bekapcsolta (app_kapcsolok.ranglista_sajat_nezet, alapból ki). Kikapcsolva mindenki a csoport
+// a developer bekapcsolta (app_kapcsolok.ranglista_sajat_nezet, alapból ki). Kikapcsolva mindenki a csoport
 // ranglistáját látja, a korábban megjegyzett "Saját" választás sem érvényes.
 function nezetValasztoBekotese() {
     const doboz = document.getElementById('rl-nezet');

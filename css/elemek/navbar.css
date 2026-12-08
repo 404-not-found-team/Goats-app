@@ -314,12 +314,12 @@ ul#navBar .teljes-szoveg {
     --ikon: url("../../img/nav/testers_filled.webp");
 }
 
-.nav-ikon-admin {
-    --ikon: url("../../img/nav/admin.webp");
+.nav-ikon-developer {
+    --ikon: url("../../img/nav/developer.webp");
 }
 
-.active .nav-ikon-admin {
-    --ikon: url("../../img/nav/admin_filled.webp");
+.active .nav-ikon-developer {
+    --ikon: url("../../img/nav/developer_filled.webp");
 }
 
 ul#navBar .nav-ikon {

@@ -148,7 +148,15 @@ const CSOPORT_ADATOK_MODAL = `
           </div>
 
           <!-- Meghívó link (js/segedek/meghivo.js): bárki küldheti a csoportból -->
-          <button id="meghivo-kuldes-btn" type="button" class="auth-gomb auth-gomb-fo csoport-meghivo-gomb">${tr('send_invite', 'Meghívó küldése')}</button>
+          <div class="csoport-meghivo-sor">
+            <button id="meghivo-kuldes-btn" type="button" class="auth-gomb auth-gomb-fo csoport-meghivo-gomb">${tr('send_invite', 'Meghívó küldése')}</button>
+            <!-- QR-kód a meghívó linkkel (js/kulso/qrcode-1.4.4.min.js, első kattintáskor töltődik be) -->
+            <button id="meghivo-qr-btn" type="button" class="auth-gomb csoport-meghivo-gomb csoport-qr-gomb" aria-expanded="false" aria-controls="meghivo-qr">${tr('invite_qr', 'QR-kód')}</button>
+          </div>
+          <div id="meghivo-qr" class="meghivo-qr" hidden>
+            <img id="meghivo-qr-kep" class="meghivo-qr-kep" width="220" height="220" alt="" />
+            <p class="szoveg-kicsi beall-leiras">${tr('invite_qr_hint', 'Olvassa be a telefonja kamerájával, és egy koppintással csatlakozik.')}</p>
+          </div>
           <p class="szoveg-kicsi beall-leiras">${tr('send_invite_hint', 'A linkkel egy koppintással csatlakoznak, nem kell begépelni a kódot.')}</p>
 
           <div class="csoport-kod-sor">

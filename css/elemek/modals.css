@@ -758,7 +758,46 @@
     margin-top: 12px;
 }
 
-#group-content .csoport-meghivo-gomb + .beall-leiras {
+/* Meghívó küldése + QR-kód egy sorban; a QR-kód gomb a keskenyebb */
+.csoport-meghivo-sor {
+    display: flex;
+    gap: 8px;
+}
+
+.csoport-meghivo-sor .csoport-meghivo-gomb {
+    flex: 1 1 auto;
+}
+
+.csoport-meghivo-sor .csoport-qr-gomb {
+    flex: 0 0 auto;
+    width: auto;
+    padding-inline: 16px;
+}
+
+/* A QR-kód: mindig fekete a fehéren (a kép maga is fehér kerettel készül), hogy a kamera beolvassa */
+.meghivo-qr {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    text-align: center;
+}
+
+.meghivo-qr[hidden] {
+    display: none;
+}
+
+.meghivo-qr-kep {
+    width: 220px;
+    height: 220px;
+    border-radius: 12px;
+    background: #ffffff;
+    image-rendering: pixelated;
+}
+
+#group-content .csoport-meghivo-sor + .beall-leiras,
+#group-content .meghivo-qr + .beall-leiras {
     margin-top: 6px;
 }
 

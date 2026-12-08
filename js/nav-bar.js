@@ -1,6 +1,6 @@
-import { ready, getState, onChange, isSuperadmin, oldalEngedelyezett } from './hitelesites.js';
+import { ready, getState, onChange, isDeveloper, oldalEngedelyezett } from './hitelesites.js';
 import { jeloles } from './segedek/teljesitmeny.js';
-import { OLDALAK, ADMIN_OLDAL, MENUK } from './segedek/oldalak.js';
+import { OLDALAK, DEVELOPER_OLDAL, MENUK } from './segedek/oldalak.js';
 import { ut, aktualisOldal } from './segedek/utvonal.js';
 
 // Az alsó sáv ikonjai: a menüpont kulcsa -> az img/nav/<alapnev>.webp fajl.
@@ -12,7 +12,7 @@ const NAV_IKON = {
     tervek: 'plans',
     jatekok: 'games',
     tesztelok: 'testers',
-    admin: 'admin',
+    developer: 'developer',
 };
 
 // Az utoljára kirajzolt menü azonosítója: a háttérfrissítés (onChange) csak változáskor rajzol újra
@@ -33,13 +33,13 @@ function rajzol() {
     if (!navBar) return;
     const { user, group } = getState();
 
-    // Egy oldal látszik, ha (superadmin) VAGY a globális kapcsolója be van kapcsolva. Csoport nélkül
-    // (kijelentkezve vagy még nincs csoport) csak a publikus oldalak. Az Admin csak superadminnak.
+    // Egy oldal látszik, ha (developer) VAGY a globális kapcsolója be van kapcsolva. Csoport nélkül
+    // (kijelentkezve vagy még nincs csoport) csak a publikus oldalak. A Developer oldal csak developernek.
     // (A groups.enabled_pages csoportonkénti listáját már nem nézzük: abba az új oldalak nem kerültek
     // bele maguktól, így a globálisan bekapcsolt új oldal sem jelent meg a csoportoknál.)
-    const superadmin = isSuperadmin();
+    const developer = isDeveloper();
     const lathato = (o) => {
-        if (superadmin) return true;
+        if (developer) return true;
         if (!group) return !!o.publikus;
         return oldalEngedelyezett(o.kulcs);
     };
@@ -54,7 +54,7 @@ function rajzol() {
         const tagok = lathatoOldalak.filter(t => t.menu === o.menu);
         menuOldalak.push({ ...MENUK[o.menu], fajl: tagok[0].fajl, tagok });
     }
-    if (superadmin) menuOldalak.push(ADMIN_OLDAL);
+    if (developer) menuOldalak.push(DEVELOPER_OLDAL);
 
     const menuAzonosito = JSON.stringify([!!user, menuOldalak.map(o => [o.kulcs, (o.tagok || []).map(t => t.kulcs)])]);
     if (menuAzonosito === kirajzoltMenu) return;

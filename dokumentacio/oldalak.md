@@ -22,7 +22,7 @@ A kezdőlap (`index.html`) és a `404.html` a repó gyökerében van (a manifest
 | `kepek/` | A csoport összes képe, feltöltés, jelentés | `js/pages/kepek/` | `css/pages/kepek.css` |
 | `goatsgame/` | Goats Game pontozótábla | `js/pages/goatsgame/` | `css/pages/goatsgame.css` |
 | `jatekszabalyok/` | Játékszabályok és szerkesztőjük | `js/pages/jatekszabalyok/` | `css/pages/jatekszabalyok.css` |
-| `admin/` | Csak superadminnak: kapcsolók, javaslatok, jelentések, kategóriák | `js/pages/admin/` | `css/pages/admin.css` |
+| `developer/` | Csak developernek: kapcsolók, javaslatok, jelentések, kategóriák | `js/pages/developer/` | `css/pages/developer.css` |
 | `tesztelok/` | Nyilvános: útmutató a Play Áruházas zárt teszthez + újdonságok | `js/pages/tesztelok/` | `css/pages/tesztelok.css` |
 | `ujdonsagok/` | Nyilvános változásnapló | `js/pages/tesztelok/ujdonsagok.js` | `css/pages/jogi.css` |
 

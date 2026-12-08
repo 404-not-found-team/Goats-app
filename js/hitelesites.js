@@ -36,22 +36,22 @@ let signingOut = false;
 
 export const getState = () => state;
 export const hasGroup = () => !!state.group;
-export const isSuperadmin = () => state.profile?.system_role === 'superadmin';
+export const isDeveloper = () => state.profile?.system_role === 'developer';
 
-// Globális kapcsolók (FELADAT15). A superadminra egyik sem vonatkozik. Ismeretlen vagy be nem
+// Globális kapcsolók (FELADAT15). A developerre egyik sem vonatkozik. Ismeretlen vagy be nem
 // töltött kulcsnál engedélyezett (a tényleges tiltást úgyis a szerver kényszeríti ki).
 const kapcsoloErtek = (kulcs) => state.beallitasok?.[kulcs] !== false;
 
 // Oldal: a page-kulcs ('kepek') vagy a kapcsoló kulcsa ('oldal_kepek'); a nem kapcsolható oldal mindig igaz
 export function oldalEngedelyezett(kulcs) {
-  if (isSuperadmin()) return true;
+  if (isDeveloper()) return true;
   const kapcsolo = String(kulcs).startsWith('oldal_') ? kulcs : oldalKulcsbol(kulcs)?.kapcsolo;
   return !kapcsolo || kapcsoloErtek(kapcsolo);
 }
 
 // Funkció: 'funkcio_kepfeltoltes' vagy röviden 'kepfeltoltes'
 export function funkcioEngedelyezett(kulcs) {
-  if (isSuperadmin()) return true;
+  if (isDeveloper()) return true;
   return kapcsoloErtek(String(kulcs).startsWith('funkcio_') ? kulcs : `funkcio_${kulcs}`);
 }
 // Igaz, ha a felhasználó be van jelentkezve, és a nála rögzített (accept_tos-szal mentett)
@@ -374,5 +374,5 @@ client.auth.onAuthStateChange((event) => {
 // Nem-modul oldalscriptek (pl. index.js) számára
 window.goatsAuth = {
   ready, refresh, getState, onChange, signOut, joinGroup, createGroup, leaveGroup, callRpc,
-  isSuperadmin, oldalEngedelyezett, funkcioEngedelyezett,
+  isDeveloper, oldalEngedelyezett, funkcioEngedelyezett,
 };
